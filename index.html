@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoxStudio TTS — Lector de Texto a Voz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    input[type="range"] {
+      accent-color: #6366f1;
+    }
+
+    /* Tipografía y métricas idénticas entre el backdrop y el textarea para alineación exacta */
+    .editor-metrics {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 1.0625rem;
+      line-height: 1.75;
+      letter-spacing: normal;
+      word-spacing: normal;
+      padding: 1.25rem;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      box-sizing: border-box;
+    }
+
+    .active-chunk-mark {
+      background-color: rgba(99, 102, 241, 0.35);
+      border-bottom: 2px solid #818cf8;
+      border-radius: 4px;
+      color: transparent;
+      padding: 2px 0;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <!-- Barra superior -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-10">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" x2="12" y1="19" y2="22"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg tracking-tight text-white">De Texto a Voz ✨ Gratis ✨ <span class="text-indigo-400">TTS</span></h1>
+          <p class="text-xs text-slate-400 hidden sm:block">Lectura continua desde el cursor con resaltado sincronizado</p>
+        </div>
+      </div>
+
+      <!-- Indicador de estado -->
+      <div class="flex items-center gap-2.5 bg-slate-800/80 border border-slate-700/80 px-3.5 py-1.5 rounded-full">
+        <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-slate-500 transition-colors"></span>
+        <span id="statusText" class="text-xs font-medium text-slate-300">Listo</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-5">
+
+    <!-- Panel del Editor -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl flex flex-col flex-1 overflow-hidden">
+      
+      <!-- Barra de herramientas del editor -->
+      <div class="px-4 py-3 border-b border-slate-800 bg-slate-900/50 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs text-slate-400">
+          <kbd class="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-300 font-mono">Enter</kbd>
+          <span>Leer desde cursor</span>
+          <span class="text-slate-600">•</span>
+          <kbd class="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-300 font-mono">Shift + Enter</kbd>
+          <span>Salto de línea</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="autoScrollToggle" type="checkbox" checked class="accent-indigo-500 rounded cursor-pointer" />
+            <span>Auto-scroll</span>
+          </label>
+          <button id="pasteBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+            Pegar
+          </button>
+          <button id="clearBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-950/60 hover:text-rose-300 hover:border-rose-800/60 text-slate-300 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            Limpiar
+          </button>
+        </div>
+      </div>
+
+      <!-- Contenedor Superpuesto: Capa de Resaltado + Textarea -->
+      <div class="relative flex-1 min-h-[340px] sm:min-h-[400px] bg-slate-900/40">
+        <!-- Capa trasera que dibuja el resaltado sincronizado -->
+        <div
+          id="highlightBackdrop"
+          aria-hidden="true"
+          class="editor-metrics absolute inset-0 overflow-y-auto pointer-events-none text-transparent select-none"
+        ></div>
+
+        <!-- Textarea transparente encima -->
+        <textarea
+          id="textInput"
+          class="editor-metrics relative w-full h-full min-h-[340px] sm:min-h-[400px] bg-transparent text-slate-100 placeholder-slate-500 resize-none focus:outline-none overflow-y-auto"
+          placeholder="Escribe o pega aquí un texto. Haz clic en cualquier palabra para empezar a leer desde allí, o presiona Enviar / Leer para iniciar desde el principio..."
+        ></textarea>
+      </div>
+
+      <!-- Barra de progreso -->
+      <div class="w-full h-1.5 bg-slate-800 overflow-hidden">
+        <div id="progressBar" class="h-full bg-indigo-500 transition-all duration-300 w-0"></div>
+      </div>
+
+      <!-- Pie del editor con métricas -->
+      <div class="px-5 py-2.5 bg-slate-950/60 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+        <div class="flex items-center gap-4">
+          <span><strong id="charCount" class="text-slate-200 font-medium">0</strong> caracteres</span>
+          <span><strong id="wordCount" class="text-slate-200 font-medium">0</strong> palabras</span>
+        </div>
+        <div id="chunkIndicator" class="text-indigo-400 font-medium">
+          Sin cola activa
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel de Controles de Audio y Velocidad -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+      
+      <!-- Botones principales de reproducción -->
+      <div class="lg:col-span-5 flex flex-wrap items-center gap-2.5">
+        <button
+          id="speakBtn"
+          type="button"
+          class="flex-1 sm:flex-none px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-semibold text-sm shadow-lg shadow-indigo-600/20 transition flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span>Enviar / Leer</span>
+        </button>
+
+        <button
+          id="pauseBtn"
+          type="button"
+          disabled
+          class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-medium text-sm border border-slate-700 transition flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <svg id="pauseIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          <span id="pauseText">Pausar</span>
+        </button>
+
+        <button
+          id="stopBtn"
+          type="button"
+          disabled
+          class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-rose-950/70 hover:text-rose-300 hover:border-rose-800 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-medium text-sm border border-slate-700 transition flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+          <span>Detener</span>
+        </button>
+      </div>
+
+      <!-- Control de Velocidad -->
+      <div class="lg:col-span-4 bg-slate-950/60 border border-slate-800 rounded-xl p-3 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-400">Velocidad de lectura</span>
+          <button
+            id="resetRateBtn"
+            type="button"
+            title="Restablecer a 1.0x"
+            class="text-xs font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30 transition cursor-pointer"
+          >
+            <span id="rateValue">1.0</span>x
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button
+            id="decreaseRateBtn"
+            type="button"
+            title="Disminuir velocidad (-0.1x)"
+            class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold flex items-center justify-center border border-slate-700 transition cursor-pointer"
+          >
+            −
+          </button>
+
+          <input
+            id="rateSlider"
+            type="range"
+            min="0.5"
+            max="2.5"
+            step="0.1"
+            value="1.0"
+            class="flex-1 h-1.5 bg-slate-700 rounded-lg cursor-pointer"
+          />
+
+          <button
+            id="increaseRateBtn"
+            type="button"
+            title="Aumentar velocidad (+0.1x)"
+            class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold flex items-center justify-center border border-slate-700 transition cursor-pointer"
+          >
+            +
+          </button>
+        </div>
+      </div>
+
+      <!-- Selector de Voz -->
+      <div class="lg:col-span-3 flex flex-col gap-1.5">
+        <label for="voiceSelect" class="text-xs font-medium text-slate-400">Voz del sistema</label>
+        <select
+          id="voiceSelect"
+          class="w-full bg-slate-950 border border-slate-700 text-slate-200 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigo-500"
+        >
+          <option value="">Cargando voces...</option>
+        </select>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    const synth = window.speechSynthesis;
+
+    // Elementos del DOM
+    const textInput = document.getElementById('textInput');
+    const highlightBackdrop = document.getElementById('highlightBackdrop');
+    const autoScrollToggle = document.getElementById('autoScrollToggle');
+    const speakBtn = document.getElementById('speakBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const pauseText = document.getElementById('pauseText');
+    const stopBtn = document.getElementById('stopBtn');
+    const pasteBtn = document.getElementById('pasteBtn');
+    const clearBtn = document.getElementById('clearBtn');
+
+    const rateSlider = document.getElementById('rateSlider');
+    const rateValue = document.getElementById('rateValue');
+    const decreaseRateBtn = document.getElementById('decreaseRateBtn');
+    const increaseRateBtn = document.getElementById('increaseRateBtn');
+    const resetRateBtn = document.getElementById('resetRateBtn');
+    const voiceSelect = document.getElementById('voiceSelect');
+
+    const charCount = document.getElementById('charCount');
+    const wordCount = document.getElementById('wordCount');
+    const chunkIndicator = document.getElementById('chunkIndicator');
+    const progressBar = document.getElementById('progressBar');
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+
+    // Estado de reproducción por bloques con índices exactos
+    let voices = [];
+    let chunks = []; // Array de objetos { text, start, end }
+    let currentChunkIndex = 0;
+    let isPlaying = false;
+    let isPaused = false;
+    let speechSessionId = 0;
+    let hasValidCursor = false; // Rastrea si el usuario colocó activamente el cursor dentro del textarea
+
+    // Cargar voces disponibles priorizando español
+    function populateVoices() {
+      voices = synth.getVoices();
+      if (!voices.length) return;
+
+      const sortedVoices = [...voices].sort((a, b) => {
+        const aEs = a.lang.toLowerCase().startsWith('es');
+        const bEs = b.lang.toLowerCase().startsWith('es');
+        if (aEs && !bEs) return -1;
+        if (!aEs && bEs) return 1;
+        return a.name.localeCompare(b.name);
+      });
+
+      const previousSelection = voiceSelect.value;
+      voiceSelect.innerHTML = '';
+
+      sortedVoices.forEach((voice) => {
+        const option = document.createElement('option');
+        option.value = voice.name;
+        option.textContent = `${voice.name} (${voice.lang})`;
+        voiceSelect.appendChild(option);
+      });
+
+      if (previousSelection && sortedVoices.some(v => v.name === previousSelection)) {
+        voiceSelect.value = previousSelection;
+      }
+    }
+
+    populateVoices();
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+      speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    // Marcar cuando el usuario interactúa y coloca su cursor en el textarea
+    ['click', 'keyup', 'focus'].forEach((evt) => {
+      textInput.addEventListener(evt, () => {
+        hasValidCursor = true;
+      });
+    });
+
+    // Sincronizar scroll manual del textarea con la capa trasera de resaltado
+    textInput.addEventListener('scroll', () => {
+      highlightBackdrop.scrollTop = textInput.scrollTop;
+      highlightBackdrop.scrollLeft = textInput.scrollLeft;
+    });
+
+    // Actualizar contadores y limpiar resaltado si el usuario edita el texto
+    function updateMetrics() {
+      const text = textInput.value;
+      charCount.textContent = text.length.toLocaleString('es-ES');
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      wordCount.textContent = words.toLocaleString('es-ES');
+    }
+
+    textInput.addEventListener('input', () => {
+      hasValidCursor = true;
+      updateMetrics();
+      if (isPlaying) {
+        stopSpeech();
+      } else {
+        clearHighlight();
+      }
+    });
+
+    // Escapar caracteres HTML para renderizado seguro en la capa de resaltado
+    function escapeHTML(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // Resaltar el rango exacto [start, end] y mover el scroll hacia él
+    function highlightRange(start, end) {
+      const fullText = textInput.value;
+      const before = escapeHTML(fullText.slice(0, start));
+      const active = escapeHTML(fullText.slice(start, end));
+      const after = escapeHTML(fullText.slice(end));
+
+      highlightBackdrop.innerHTML = `${before}<mark id="activeMark" class="active-chunk-mark">${active}</mark>${after}\n`;
+
+      const markEl = document.getElementById('activeMark');
+      if (markEl && autoScrollToggle.checked) {
+        const containerHeight = textInput.clientHeight;
+        const markTop = markEl.offsetTop;
+        const markHeight = markEl.offsetHeight;
+
+        const targetScrollTop = Math.max(0, markTop - (containerHeight / 2) + (markHeight / 2));
+
+        textInput.scrollTo({
+          top: targetScrollTop,
+          behavior: 'smooth'
+        });
+        highlightBackdrop.scrollTo({
+          top: targetScrollTop,
+          behavior: 'smooth'
+        });
+      }
+    }
+
+    function clearHighlight() {
+      highlightBackdrop.innerHTML = '';
+    }
+
+    // Determinar el índice exacto de inicio de palabra según el cursor
+    function getStartIndexFromCursor(rawText) {
+      if (!hasValidCursor) return 0;
+
+      const cursorPos = textInput.selectionStart;
+
+      // Si el cursor es inválido o está al final (o en espacios finales), empezar desde el principio
+      if (typeof cursorPos !== 'number' || cursorPos <= 0 || cursorPos >= rawText.length) {
+        return 0;
+      }
+
+      const remainingAfterCursor = rawText.slice(cursorPos);
+      if (!remainingAfterCursor.trim()) {
+        return 0;
+      }
+
+      // Si el cursor está justo en medio de una palabra, retroceder al inicio de esa misma palabra
+      let wordStart = cursorPos;
+      if (!/\s/.test(rawText[cursorPos])) {
+        while (wordStart > 0 && !/\s/.test(rawText[wordStart - 1])) {
+          wordStart--;
+        }
+      } else {
+        // Si está en un espacio entre palabras, avanzar hasta la siguiente palabra
+        while (wordStart < rawText.length && /\s/.test(rawText[wordStart])) {
+          wordStart++;
+        }
+      }
+
+      return wordStart >= rawText.length ? 0 : wordStart;
+    }
+
+    // Divide el texto a partir de startOffset conservando las posiciones exactas (start, end)
+    function splitTextIntoIndexedChunks(rawText, startOffset = 0, maxLength = 180) {
+      const result = [];
+      const subText = rawText.slice(startOffset);
+      const sentenceRegex = /[^.!?\n]+[.!?\n]*/g;
+      let match;
+
+      while ((match = sentenceRegex.exec(subText)) !== null) {
+        const segment = match[0];
+        const baseOffset = startOffset + match.index;
+
+        if (!segment.trim()) continue;
+
+        if (segment.length <= maxLength) {
+          const leadingSpaces = segment.match(/^\s*/)[0].length;
+          const trailingSpaces = segment.match(/\s*$/)[0].length;
+          result.push({
+            text: segment.trim(),
+            start: baseOffset + leadingSpaces,
+            end: baseOffset + segment.length - trailingSpaces
+          });
+        } else {
+          let localOffset = 0;
+          while (localOffset < segment.length) {
+            let sliceLen = Math.min(maxLength, segment.length - localOffset);
+
+            if (localOffset + sliceLen < segment.length) {
+              const sub = segment.slice(localOffset, localOffset + sliceLen);
+              const delimiters = ['; ', ', ', ' - ', ' '];
+              for (const delim of delimiters) {
+                const idx = sub.lastIndexOf(delim);
+                if (idx > maxLength * 0.4) {
+                  sliceLen = idx + delim.length;
+                  break;
+                }
+              }
+            }
+
+            const piece = segment.slice(localOffset, localOffset + sliceLen);
+            if (piece.trim()) {
+              const leadingSpaces = piece.match(/^\s*/)[0].length;
+              const trailingSpaces = piece.match(/\s*$/)[0].length;
+              result.push({
+                text: piece.trim(),
+                start: baseOffset + localOffset + leadingSpaces,
+                end: baseOffset + localOffset + piece.length - trailingSpaces
+              });
+            }
+            localOffset += sliceLen;
+          }
+        }
+      }
+
+      return result;
+    }
+
+    // Actualizar UI según el estado
+    function setUIState(state) {
+      if (state === 'playing') {
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+        statusText.textContent = 'Leyendo';
+        pauseBtn.disabled = false;
+        stopBtn.disabled = false;
+        pauseText.textContent = 'Pausar';
+      } else if (state === 'paused') {
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        statusText.textContent = 'En pausa';
+        pauseBtn.disabled = false;
+        stopBtn.disabled = false;
+        pauseText.textContent = 'Reanudar';
+      } else {
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
+        statusText.textContent = 'Listo';
+        pauseBtn.disabled = true;
+        stopBtn.disabled = true;
+        pauseText.textContent = 'Pausar';
+      }
+    }
+
+    // Reproducir un bloque específico y resaltarlo
+    function speakChunk(index, sessionId) {
+      if (sessionId !== speechSessionId) return;
+
+      if (index >= chunks.length) {
+        isPlaying = false;
+        isPaused = false;
+        progressBar.style.width = '100%';
+        chunkIndicator.textContent = `Lectura completada (${chunks.length} bloques)`;
+        clearHighlight();
+        setUIState('idle');
+        return;
+      }
+
+      currentChunkIndex = index;
+      const chunkObj = chunks[index];
+
+      // Resaltar visualmente y seguir con el scroll
+      highlightRange(chunkObj.start, chunkObj.end);
+
+      const utterance = new SpeechSynthesisUtterance(chunkObj.text);
+
+      const selectedVoice = voices.find(v => v.name === voiceSelect.value);
+      if (selectedVoice) {
+        utterance.voice = selectedVoice;
+      }
+
+      utterance.rate = parseFloat(rateSlider.value);
+
+      const progressPercent = Math.round(((index + 1) / chunks.length) * 100);
+      progressBar.style.width = `${progressPercent}%`;
+      chunkIndicator.textContent = `Bloque ${index + 1} de ${chunks.length}`;
+
+      utterance.onend = () => {
+        if (sessionId === speechSessionId && isPlaying && !isPaused) {
+          speakChunk(index + 1, sessionId);
+        }
+      };
+
+      utterance.onerror = (event) => {
+        if (event.error !== 'interrupted' && event.error !== 'canceled') {
+          console.error('Error en síntesis de voz:', event.error);
+          stopSpeech();
+        }
+      };
+
+      synth.speak(utterance);
+    }
+
+    // Iniciar lectura desde el cursor o desde el principio
+    function startSpeech() {
+      const rawText = textInput.value;
+      if (!rawText.trim()) {
+        textInput.focus();
+        return;
+      }
+
+      const startOffset = getStartIndexFromCursor(rawText);
+
+      speechSessionId++;
+      const currentSession = speechSessionId;
+      synth.cancel();
+
+      chunks = splitTextIntoIndexedChunks(rawText, startOffset, 180);
+      currentChunkIndex = 0;
+      isPlaying = true;
+      isPaused = false;
+
+      setUIState('playing');
+      speakChunk(0, currentSession);
+    }
+
+    // Pausar o reanudar
+    function togglePause() {
+      if (!isPlaying) return;
+
+      if (!isPaused) {
+        synth.pause();
+        isPaused = true;
+        setUIState('paused');
+      } else {
+        synth.resume();
+        isPaused = false;
+        setUIState('playing');
+      }
+    }
+
+    // Detener lectura por completo
+    function stopSpeech() {
+      speechSessionId++;
+      synth.cancel();
+      isPlaying = false;
+      isPaused = false;
+      currentChunkIndex = 0;
+      progressBar.style.width = '0%';
+      chunkIndicator.textContent = 'Sin cola activa';
+      clearHighlight();
+      setUIState('idle');
+    }
+
+    // Cambiar velocidad en tiempo real aplicando desde el bloque actual
+    function updateRate(newRate) {
+      const clamped = Math.min(2.5, Math.max(0.5, parseFloat(newRate.toFixed(1))));
+      rateSlider.value = clamped;
+      rateValue.textContent = clamped.toFixed(1);
+
+      if (isPlaying && !isPaused) {
+        speechSessionId++;
+        const currentSession = speechSessionId;
+        synth.cancel();
+        speakChunk(currentChunkIndex, currentSession);
+      }
+    }
+
+    // Eventos de botones y atajos de teclado
+    speakBtn.addEventListener('click', startSpeech);
+    pauseBtn.addEventListener('click', togglePause);
+    stopBtn.addEventListener('click', stopSpeech);
+
+    textInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        startSpeech();
+      }
+    });
+
+    rateSlider.addEventListener('input', (e) => {
+      updateRate(parseFloat(e.target.value));
+    });
+
+    decreaseRateBtn.addEventListener('click', () => {
+      updateRate(parseFloat(rateSlider.value) - 0.1);
+    });
+
+    increaseRateBtn.addEventListener('click', () => {
+      updateRate(parseFloat(rateSlider.value) + 0.1);
+    });
+
+    resetRateBtn.addEventListener('click', () => {
+      updateRate(1.0);
+    });
+
+    voiceSelect.addEventListener('change', () => {
+      if (isPlaying && !isPaused) {
+        speechSessionId++;
+        const currentSession = speechSessionId;
+        synth.cancel();
+        speakChunk(currentChunkIndex, currentSession);
+      }
+    });
+
+    pasteBtn.addEventListener('click', async () => {
+      try {
+        const clipboardText = await navigator.clipboard.readText();
+        textInput.value = clipboardText;
+        hasValidCursor = false; // Al pegar con el botón, el cursor queda al final por defecto; resetear para leer desde el inicio
+        updateMetrics();
+        clearHighlight();
+      } catch (err) {
+        alert('No se pudo acceder al portapapeles. Usa Ctrl+V dentro del cuadro de texto.');
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      stopSpeech();
+      textInput.value = '';
+      hasValidCursor = false;
+      updateMetrics();
+      textInput.focus();
+    });
+
+    window.addEventListener('beforeunload', () => {
+      synth.cancel();
+    });
+  </script>
+</body>
+</html>

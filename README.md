@@ -1,41 +1,64 @@
-# Project Name
+# VoxStudio TTS — Lector de Texto a Voz Inteligente ✨ Gratis ✨
 
-> One paragraph statement about the project.
+> **VoxStudio TTS** es una aplicación web moderna y ligera de síntesis de voz (Text-to-Speech) construida con JavaScript puro y la API nativa `Web Speech`. Permite convertir cualquier texto escrito o pegado en locución natural directamente en el navegador, con control de velocidad en tiempo real (`0.5x` a `2.5x`), atajos de teclado inteligentes y privacidad total sin envío de datos a servidores externos.
 
-![Static Badge](https://img.shields.io/badge/linux-FCC624?style=for-the-badge&logo=linux&logoColor=FCC624&logoSize=auto&labelColor=black) ![Static Badge](https://img.shields.io/badge/ubuntu-E95420?style=for-the-badge&logo=ubuntu&logoColor=E95420&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/kali%20linux-557C94?style=for-the-badge&logo=kalilinux&logoColor=557C94&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/gnu%20bash-4EAA25?style=for-the-badge&logo=gnubash&logoColor=4EAA25&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/git-F05032?style=for-the-badge&logo=git&logoColor=F05032&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/github-181717?style=for-the-badge&logo=github&logoColor=181717&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/visual%20studio%20code-007ACC?style=for-the-badge&logo=visualstudiocode&logoColor=007ACC&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/html%205-E34F26?style=for-the-badge&logo=html5&logoColor=E34F26&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/css%203-1572B6?style=for-the-badge&logo=css3&logoColor=1572B6&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/lighthouse-F44B21?style=for-the-badge&logo=lighthouse&logoColor=F44B21&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/javascript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=F7DF1E&logoSize=auto&labelColor=black) ![Static Badge](https://img.shields.io/badge/node.js-5FA04E?style=for-the-badge&logo=nodedotjs&logoColor=5FA04E&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/npm-CB3837?style=for-the-badge&logo=npm&logoColor=CB3837&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/jest-C21325?style=for-the-badge&logo=jest&logoColor=C21325&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/ruby-CC342D?style=for-the-badge&logo=ruby&logoColor=CC342D&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/ruby%20gems-E9573F?style=for-the-badge&logo=rubygems&logoColor=E9573F&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/rubo%20cop-000000?style=for-the-badge&logo=rubocop&logoColor=000000&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/svg-FFB13B?style=for-the-badge&logo=svg&logoColor=FFB13B&logoSize=auto&labelColor=black) ![Static Badge](https://img.shields.io/badge/postgresql-4169E1?style=for-the-badge&logo=postgresql&logoColor=4169E1&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/mysql-4479A1?style=for-the-badge&logo=mysql&logoColor=4479A1&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/Ruby%20on%20Rails-D30001?style=for-the-badge&logo=rubyonrails&logoColor=D30001&labelColor=white) ![Static Badge](https://img.shields.io/badge/react-61DAFB?style=for-the-badge&logo=react&logoColor=61DAFB&logoSize=auto&labelColor=black) ![Static Badge](https://img.shields.io/badge/mongo%20db-47A248?style=for-the-badge&logo=mongodb&logoColor=47A248&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/express-000000?style=for-the-badge&logo=express&logoColor=000000&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/mongoose-880000?style=for-the-badge&logo=mongoose&logoColor=880000&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/.env-ECD53F?style=for-the-badge&logo=dotenv&logoColor=ECD53F&logoSize=auto&labelColor=black) ![Static Badge](https://img.shields.io/badge/bootstrap-7952B3?style=for-the-badge&logo=bootstrap&logoColor=7952B3&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/jquery-0769AD?style=for-the-badge&logo=jquery&logoColor=0769AD&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/sass-CC6699?style=for-the-badge&logo=sass&logoColor=CC6699&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/redux-764ABC?style=for-the-badge&logo=redux&logoColor=764ABC&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/json-000000?style=for-the-badge&logo=json&logoColor=000000&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/chai-A30701?style=for-the-badge&logo=chai&logoColor=A30701&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/python-3776AB?style=for-the-badge&logo=python&logoColor=3776AB&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/numpy-013243?style=for-the-badge&logo=numpy&logoColor=013243&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/tensorflow-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=FF6F00&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/csharp-512BD4?style=for-the-badge&logo=csharp&logoColor=512BD4&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/xampp-FB7A24?style=for-the-badge&logo=xampp&logoColor=%23FB7A24&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/php-%23777BB4?style=for-the-badge&logo=php&logoColor=%23777BB4&logoSize=auto&labelColor=white) ![Static Badge](https://img.shields.io/badge/phpmyadmin-%236C78AF?style=for-the-badge&logo=phpmyadmin&logoColor=%236C78AF&logoSize=auto&labelColor=white)
+![HTML5](https://img.shields.io/badge/html%205-E34F26?style=for-the-badge&logo=html5&logoColor=E34F26&logoSize=auto&labelColor=white) ![CSS3](https://img.shields.io/badge/css%203-1572B6?style=for-the-badge&logo=css3&logoColor=1572B6&logoSize=auto&labelColor=white) ![TailwindCSS](https://img.shields.io/badge/tailwindcss-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=06B6D4&logoSize=auto&labelColor=black) ![JavaScript](https://img.shields.io/badge/javascript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=F7DF1E&logoSize=auto&labelColor=black) ![Git](https://img.shields.io/badge/git-F05032?style=for-the-badge&logo=git&logoColor=F05032&logoSize=auto&labelColor=white) ![GitHub](https://img.shields.io/badge/github-181717?style=for-the-badge&logo=github&logoColor=181717&logoSize=auto&labelColor=white) ![VS Code](https://img.shields.io/badge/visual%20studio%20code-007ACC?style=for-the-badge&logo=visualstudiocode&logoColor=007ACC&logoSize=auto&labelColor=white)
 
 ![screenshot](./app_screenshot.png)
 
-Additional description about the project and its features.
+### ✨ Características Principales
+
+- **Editor Amplio con Atajos de Teclado:** Presiona `Enter` para iniciar la lectura inmediatamente o `Shift + Enter` para insertar nuevos párrafos y saltos de línea.
+- **Control de Velocidad en Vivo (`0.5x` — `2.5x`):** Ajusta la rapidez de lectura mediante botones de incremento/disminución (`+` / `−`), un control deslizante (*slider*) o el botón de restablecimiento rápido (`1.0x`). Al cambiar la velocidad durante la lectura, la reproducción continúa fluidamente desde la palabra actual.
+- **Selector Inteligente de Voces:** Detecta y ordena automáticamente las voces disponibles en el sistema, priorizando las voces en español (`es-*`) seguidas del resto de idiomas.
+- **Controles Completos de Reproducción:** Botones dedicados para **Leer / Enviar**, **Pausar / Reanudar** y **Detener**, acompañados de un indicador de estado visual y barra de progreso palabra por palabra.
+- **Métricas en Tiempo Real y Privacidad Local:** Contador dinámico de palabras y caracteres. Todo el procesamiento ocurre 100 % en el navegador del usuario sin dependencias de backend ni APIs de pago.
 
 ## Built With
 
-- Major languages
-- Frameworks
-- Technologies used
+- **HTML5** (Estructura semántica de archivo único)
+- **CSS3 / Tailwind CSS** (Diseño responsivo y tema oscuro moderno vía CDN)
+- **JavaScript (ES6+)** (Lógica de estado, eventos de teclado y control de flujo)
+- **Web Speech API (`window.speechSynthesis`)** (Motor nativo de síntesis de voz del navegador)
+- **Google Fonts (Inter)** (Tipografía de interfaz)
 
 ## Live Demo
 
-[Live Demo Link](https://livedemo.com)
+[Live Demo Link](https://aristides1000.github.io/voxstudio-tts/) *(Actualiza este enlace una vez actives GitHub Pages)*
 
 ## Getting Started
 
-**This is an example of how you may give instructions on setting up your project locally.**
-**Modify this file to match your project, remove sections that don't apply. For example: delete the testing section if the currect project doesn't require testing.**
-
-To get a local copy up and running follow these simple example steps.
+Este proyecto no requiere compilación, servidores backend ni instalación de paquetes externos (`npm`/`node`). Para obtener una copia local y ejecutarla, sigue estos sencillos pasos:
 
 ### Prerequisites
 
+- Un navegador web moderno compatible con `SpeechSynthesis` (Google Chrome, Microsoft Edge, Firefox, Safari o Brave).
+- Tener instaladas voces de síntesis de texto en tu sistema operativo (Windows, macOS o Linux).
+
 ### Setup
 
-### Install
+Clona este repositorio en tu máquina local:
+
+```bash
+git clone https://github.com/aristides1000/voxstudio-tts.git
+cd voxstudio-tts
+```
 
 ### Usage
 
-### Run tests
+1. Abre el archivo `lector_tts.html` (o `index.html` si lo renombras) haciendo doble clic sobre él o mediante una extensión como **Live Server** en Visual Studio Code.
+2. Selecciona la voz de tu preferencia en el menú desplegable superior.
+3. Escribe o pega el texto que deseas escuchar en el área principal (o haz clic en **"Texto de ejemplo"**).
+4. Presiona la tecla **`Enter`** o haz clic en **"Leer / Enviar"**.
+5. Utiliza los controles **`−`**, **`+`** o el deslizador para modificar la velocidad de lectura en cualquier momento.
 
 ### Deployment
+
+Puedes desplegar esta aplicación gratuitamente en minutos usando **GitHub Pages**:
+
+1. Renombra `lector_tts.html` a `index.html` en la raíz del repositorio.
+2. Ve a **Settings > Pages** en tu repositorio de GitHub.
+3. En la sección **Build and deployment**, selecciona la rama `main` y la carpeta `/ (root)`, luego haz clic en **Save**.
 
 ## Authors
 
@@ -44,12 +67,6 @@ To get a local copy up and running follow these simple example steps.
 - GitHub: [@aristides1000](https://github.com/aristides1000)
 - Twitter: [@aristides_1000](https://twitter.com/aristides_1000)
 - LinkedIn: [LinkedIn](https://www.linkedin.com/in/aristides-molina/)
-
-👤 **Author2**
-
-- GitHub: [@githubhandle](https://github.com/githubhandle)
-- Twitter: [@twitterhandle](https://twitter.com/twitterhandle)
-- LinkedIn: [LinkedIn](https://linkedin.com/linkedinhandle)
 
 ## 🤝 Contributing
 
@@ -63,9 +80,8 @@ Give a ⭐️ if you like this project!
 
 ## Acknowledgments
 
-- Hat tip to anyone whose code was used
-- Inspiration
-- etc
+- Documentación oficial de [MDN Web Docs — Web Speech API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API).
+- Iconografía SVG inspirada en Heroicons.
 
 ## 📝 License
 
