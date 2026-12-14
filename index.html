@@ -86,12 +86,15 @@
       
       <!-- Barra de herramientas del editor -->
       <div class="px-4 py-3 border-b border-slate-800 bg-slate-900/50 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2 text-xs text-slate-400">
+        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400">
           <kbd class="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-300 font-mono">Enter</kbd>
           <span>Leer desde cursor</span>
           <span class="text-slate-600">•</span>
           <kbd class="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-300 font-mono">Shift + Enter</kbd>
           <span>Salto de línea</span>
+          <span class="text-slate-600">•</span>
+          <kbd class="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-indigo-300 font-mono">Enter / Espacio</kbd>
+          <span class="text-slate-300">Pausar o reanudar al leer</span>
         </div>
 
         <div class="flex items-center gap-2">
@@ -162,7 +165,8 @@
           id="pauseBtn"
           type="button"
           disabled
-          class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-medium text-sm border border-slate-700 transition flex items-center justify-center gap-2 cursor-pointer"
+          title="Atajo activo: Enter o Espacio para pausar/reanudar"
+          class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-medium text-sm border border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition flex items-center justify-center gap-2 cursor-pointer"
         >
           <svg id="pauseIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
           <span id="pauseText">Pausar</span>
@@ -268,10 +272,10 @@
 
     // Estado de reproducción continua con pre-encolado (Lookahead Buffer)
     let voices = [];
-    let chunks = []; // Array de objetos { text, start, end }
-    let currentChunkIndex = 0; // Bloque que está sonando actualmente
-    let nextQueueIndex = 0;    // Siguiente bloque por enviar al búfer nativo
-    const LOOKAHEAD_SIZE = 3;  // Mantiene 3 bloques pre-encolados para eliminar pausas entre ellos
+    let chunks = [];
+    let currentChunkIndex = 0;
+    let nextQueueIndex = 0;
+    const LOOKAHEAD_SIZE = 3;
     let isPlaying = false;
     let isPaused = false;
     let speechSessionId = 0;
@@ -412,7 +416,6 @@
     function splitTextIntoIndexedChunks(rawText, startOffset = 0, maxLength = 250) {
       const result = [];
       const subText = rawText.slice(startOffset);
-      // Agrupa por oraciones completas incluyendo sus signos de cierre (. ! ? …) y saltos de párrafo
       const sentenceRegex = /[^.!?\n]+(?:[.!?…]+["'»”)]*|\n+|$)/g;
       let match;
 
@@ -431,7 +434,6 @@
             end: baseOffset + segment.length - trailingSpaces
           });
         } else {
-          // Si una oración supera los 250 caracteres, dividir únicamente en pausas naturales de puntuación (; : , —)
           let localOffset = 0;
           while (localOffset < segment.length) {
             let sliceLen = Math.min(maxLength, segment.length - localOffset);
@@ -442,7 +444,6 @@
               for (const delim of delimiters) {
                 const idx = sub.lastIndexOf(delim);
                 if (idx > maxLength * 0.35) {
-                  // Incluye el signo de puntuación dentro del bloque para conservar la entonación
                   sliceLen = idx + delim.trimEnd().length;
                   break;
                 }
@@ -489,8 +490,6 @@
       }
     }
 
-    // Mantiene siempre pre-encolados hasta LOOKAHEAD_SIZE bloques en el motor nativo
-    // para que el cambio entre bloques sea continuo y sin silencios artificiales
     function fillSpeechQueue(sessionId) {
       if (sessionId !== speechSessionId || !isPlaying) return;
 
@@ -507,7 +506,6 @@
         }
         utterance.rate = parseFloat(rateSlider.value);
 
-        // Cuando este bloque comienza a sonar realmente, actualizar resaltado y barra de progreso
         utterance.onstart = () => {
           if (sessionId !== speechSessionId) return;
           currentChunkIndex = idx;
@@ -518,7 +516,6 @@
           chunkIndicator.textContent = `Bloque ${idx + 1} de ${chunks.length}`;
         };
 
-        // Al terminar el bloque, alimentar inmediatamente el búfer para mantener la fluidez
         utterance.onend = () => {
           if (sessionId !== speechSessionId) return;
 
@@ -545,8 +542,8 @@
       }
     }
 
-    // Iniciar lectura desde el cursor o desde el principio
-    function startSpeech(fromChunkIndex = null) {
+    // Iniciar lectura desde el cursor o desde el principio y transferir el foco a Pausar
+    function startSpeech(fromChunkIndex = null, moveFocusToPause = true) {
       const rawText = textInput.value;
       if (!rawText.trim()) {
         textInput.focus();
@@ -573,6 +570,11 @@
       isPaused = false;
 
       setUIState('playing');
+
+      if (moveFocusToPause) {
+        pauseBtn.focus();
+      }
+
       fillSpeechQueue(currentSession);
     }
 
@@ -612,19 +614,19 @@
       rateValue.textContent = clamped.toFixed(1);
 
       if (isPlaying && !isPaused) {
-        startSpeech(currentChunkIndex);
+        startSpeech(currentChunkIndex, false);
       }
     }
 
     // Eventos de botones y atajos de teclado
-    speakBtn.addEventListener('click', () => startSpeech(null));
+    speakBtn.addEventListener('click', () => startSpeech(null, true));
     pauseBtn.addEventListener('click', togglePause);
     stopBtn.addEventListener('click', stopSpeech);
 
     textInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
-        startSpeech(null);
+        startSpeech(null, true);
       }
     });
 
@@ -646,7 +648,7 @@
 
     voiceSelect.addEventListener('change', () => {
       if (isPlaying && !isPaused) {
-        startSpeech(currentChunkIndex);
+        startSpeech(currentChunkIndex, false);
       }
     });
 
