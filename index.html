@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VoxStudio TTS — Lector de Texto a Voz</title>
+  <title>De Texto a Voz ✨ Gratis ✨ TTS</title>
+
+  <!-- Favicon SVG embebido (Ícono en la pestaña del navegador) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 14a7 7 0 0 0-7 7v14a7 7 0 0 0 14 0V21a7 7 0 0 0-7-7Z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M46 31v4a14 14 0 0 1-28 0v-4M32 49v5M24 54h16' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     ::-webkit-scrollbar {
@@ -62,7 +66,7 @@
         </div>
         <div>
           <h1 class="font-bold text-lg tracking-tight text-white">De Texto a Voz ✨ Gratis ✨ <span class="text-indigo-400">TTS</span></h1>
-          <p class="text-xs text-slate-400 hidden sm:block">Lectura continua desde el cursor con resaltado sincronizado</p>
+          <p class="text-xs text-slate-400 hidden sm:block">Lectura fluida sin pausas entre bloques con resaltado sincronizado</p>
         </div>
       </div>
 
@@ -262,14 +266,16 @@
     const statusDot = document.getElementById('statusDot');
     const statusText = document.getElementById('statusText');
 
-    // Estado de reproducción por bloques con índices exactos
+    // Estado de reproducción continua con pre-encolado (Lookahead Buffer)
     let voices = [];
     let chunks = []; // Array de objetos { text, start, end }
-    let currentChunkIndex = 0;
+    let currentChunkIndex = 0; // Bloque que está sonando actualmente
+    let nextQueueIndex = 0;    // Siguiente bloque por enviar al búfer nativo
+    const LOOKAHEAD_SIZE = 3;  // Mantiene 3 bloques pre-encolados para eliminar pausas entre ellos
     let isPlaying = false;
     let isPaused = false;
     let speechSessionId = 0;
-    let hasValidCursor = false; // Rastrea si el usuario colocó activamente el cursor dentro del textarea
+    let hasValidCursor = false;
 
     // Cargar voces disponibles priorizando español
     function populateVoices() {
@@ -335,7 +341,6 @@
       }
     });
 
-    // Escapar caracteres HTML para renderizado seguro en la capa de resaltado
     function escapeHTML(str) {
       return str
         .replace(/&/g, '&amp;')
@@ -380,8 +385,6 @@
       if (!hasValidCursor) return 0;
 
       const cursorPos = textInput.selectionStart;
-
-      // Si el cursor es inválido o está al final (o en espacios finales), empezar desde el principio
       if (typeof cursorPos !== 'number' || cursorPos <= 0 || cursorPos >= rawText.length) {
         return 0;
       }
@@ -391,14 +394,12 @@
         return 0;
       }
 
-      // Si el cursor está justo en medio de una palabra, retroceder al inicio de esa misma palabra
       let wordStart = cursorPos;
       if (!/\s/.test(rawText[cursorPos])) {
         while (wordStart > 0 && !/\s/.test(rawText[wordStart - 1])) {
           wordStart--;
         }
       } else {
-        // Si está en un espacio entre palabras, avanzar hasta la siguiente palabra
         while (wordStart < rawText.length && /\s/.test(rawText[wordStart])) {
           wordStart++;
         }
@@ -407,11 +408,12 @@
       return wordStart >= rawText.length ? 0 : wordStart;
     }
 
-    // Divide el texto a partir de startOffset conservando las posiciones exactas (start, end)
-    function splitTextIntoIndexedChunks(rawText, startOffset = 0, maxLength = 180) {
+    // Divide el texto respetando íntegramente los signos de puntuación y sin cortar oraciones innecesariamente
+    function splitTextIntoIndexedChunks(rawText, startOffset = 0, maxLength = 250) {
       const result = [];
       const subText = rawText.slice(startOffset);
-      const sentenceRegex = /[^.!?\n]+[.!?\n]*/g;
+      // Agrupa por oraciones completas incluyendo sus signos de cierre (. ! ? …) y saltos de párrafo
+      const sentenceRegex = /[^.!?\n]+(?:[.!?…]+["'»”)]*|\n+|$)/g;
       let match;
 
       while ((match = sentenceRegex.exec(subText)) !== null) {
@@ -429,17 +431,19 @@
             end: baseOffset + segment.length - trailingSpaces
           });
         } else {
+          // Si una oración supera los 250 caracteres, dividir únicamente en pausas naturales de puntuación (; : , —)
           let localOffset = 0;
           while (localOffset < segment.length) {
             let sliceLen = Math.min(maxLength, segment.length - localOffset);
 
             if (localOffset + sliceLen < segment.length) {
               const sub = segment.slice(localOffset, localOffset + sliceLen);
-              const delimiters = ['; ', ', ', ' - ', ' '];
+              const delimiters = ['; ', ': ', ', ', ' — ', ' - ', ' '];
               for (const delim of delimiters) {
                 const idx = sub.lastIndexOf(delim);
-                if (idx > maxLength * 0.4) {
-                  sliceLen = idx + delim.length;
+                if (idx > maxLength * 0.35) {
+                  // Incluye el signo de puntuación dentro del bloque para conservar la entonación
+                  sliceLen = idx + delim.trimEnd().length;
                   break;
                 }
               }
@@ -463,7 +467,6 @@
       return result;
     }
 
-    // Actualizar UI según el estado
     function setUIState(state) {
       if (state === 'playing') {
         statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
@@ -486,76 +489,91 @@
       }
     }
 
-    // Reproducir un bloque específico y resaltarlo
-    function speakChunk(index, sessionId) {
-      if (sessionId !== speechSessionId) return;
+    // Mantiene siempre pre-encolados hasta LOOKAHEAD_SIZE bloques en el motor nativo
+    // para que el cambio entre bloques sea continuo y sin silencios artificiales
+    function fillSpeechQueue(sessionId) {
+      if (sessionId !== speechSessionId || !isPlaying) return;
 
-      if (index >= chunks.length) {
-        isPlaying = false;
-        isPaused = false;
-        progressBar.style.width = '100%';
-        chunkIndicator.textContent = `Lectura completada (${chunks.length} bloques)`;
-        clearHighlight();
-        setUIState('idle');
-        return;
-      }
+      while (nextQueueIndex < chunks.length && (nextQueueIndex - currentChunkIndex) < LOOKAHEAD_SIZE) {
+        const idx = nextQueueIndex;
+        nextQueueIndex++;
 
-      currentChunkIndex = index;
-      const chunkObj = chunks[index];
+        const chunkObj = chunks[idx];
+        const utterance = new SpeechSynthesisUtterance(chunkObj.text);
 
-      // Resaltar visualmente y seguir con el scroll
-      highlightRange(chunkObj.start, chunkObj.end);
-
-      const utterance = new SpeechSynthesisUtterance(chunkObj.text);
-
-      const selectedVoice = voices.find(v => v.name === voiceSelect.value);
-      if (selectedVoice) {
-        utterance.voice = selectedVoice;
-      }
-
-      utterance.rate = parseFloat(rateSlider.value);
-
-      const progressPercent = Math.round(((index + 1) / chunks.length) * 100);
-      progressBar.style.width = `${progressPercent}%`;
-      chunkIndicator.textContent = `Bloque ${index + 1} de ${chunks.length}`;
-
-      utterance.onend = () => {
-        if (sessionId === speechSessionId && isPlaying && !isPaused) {
-          speakChunk(index + 1, sessionId);
+        const selectedVoice = voices.find(v => v.name === voiceSelect.value);
+        if (selectedVoice) {
+          utterance.voice = selectedVoice;
         }
-      };
+        utterance.rate = parseFloat(rateSlider.value);
 
-      utterance.onerror = (event) => {
-        if (event.error !== 'interrupted' && event.error !== 'canceled') {
-          console.error('Error en síntesis de voz:', event.error);
-          stopSpeech();
-        }
-      };
+        // Cuando este bloque comienza a sonar realmente, actualizar resaltado y barra de progreso
+        utterance.onstart = () => {
+          if (sessionId !== speechSessionId) return;
+          currentChunkIndex = idx;
+          highlightRange(chunkObj.start, chunkObj.end);
 
-      synth.speak(utterance);
+          const progressPercent = Math.round(((idx + 1) / chunks.length) * 100);
+          progressBar.style.width = `${progressPercent}%`;
+          chunkIndicator.textContent = `Bloque ${idx + 1} de ${chunks.length}`;
+        };
+
+        // Al terminar el bloque, alimentar inmediatamente el búfer para mantener la fluidez
+        utterance.onend = () => {
+          if (sessionId !== speechSessionId) return;
+
+          if (idx === chunks.length - 1) {
+            isPlaying = false;
+            isPaused = false;
+            progressBar.style.width = '100%';
+            chunkIndicator.textContent = `Lectura completada (${chunks.length} bloques)`;
+            clearHighlight();
+            setUIState('idle');
+          } else {
+            fillSpeechQueue(sessionId);
+          }
+        };
+
+        utterance.onerror = (event) => {
+          if (event.error !== 'interrupted' && event.error !== 'canceled') {
+            console.error('Error en síntesis de voz:', event.error);
+            stopSpeech();
+          }
+        };
+
+        synth.speak(utterance);
+      }
     }
 
     // Iniciar lectura desde el cursor o desde el principio
-    function startSpeech() {
+    function startSpeech(fromChunkIndex = null) {
       const rawText = textInput.value;
       if (!rawText.trim()) {
         textInput.focus();
         return;
       }
 
-      const startOffset = getStartIndexFromCursor(rawText);
-
       speechSessionId++;
       const currentSession = speechSessionId;
       synth.cancel();
 
-      chunks = splitTextIntoIndexedChunks(rawText, startOffset, 180);
-      currentChunkIndex = 0;
+      if (fromChunkIndex === null) {
+        const startOffset = getStartIndexFromCursor(rawText);
+        chunks = splitTextIntoIndexedChunks(rawText, startOffset, 250);
+        currentChunkIndex = 0;
+        nextQueueIndex = 0;
+      } else {
+        currentChunkIndex = fromChunkIndex;
+        nextQueueIndex = fromChunkIndex;
+      }
+
+      if (!chunks.length) return;
+
       isPlaying = true;
       isPaused = false;
 
       setUIState('playing');
-      speakChunk(0, currentSession);
+      fillSpeechQueue(currentSession);
     }
 
     // Pausar o reanudar
@@ -580,35 +598,33 @@
       isPlaying = false;
       isPaused = false;
       currentChunkIndex = 0;
+      nextQueueIndex = 0;
       progressBar.style.width = '0%';
       chunkIndicator.textContent = 'Sin cola activa';
       clearHighlight();
       setUIState('idle');
     }
 
-    // Cambiar velocidad en tiempo real aplicando desde el bloque actual
+    // Cambiar velocidad en tiempo real regenerando la cola desde el bloque en curso
     function updateRate(newRate) {
       const clamped = Math.min(2.5, Math.max(0.5, parseFloat(newRate.toFixed(1))));
       rateSlider.value = clamped;
       rateValue.textContent = clamped.toFixed(1);
 
       if (isPlaying && !isPaused) {
-        speechSessionId++;
-        const currentSession = speechSessionId;
-        synth.cancel();
-        speakChunk(currentChunkIndex, currentSession);
+        startSpeech(currentChunkIndex);
       }
     }
 
     // Eventos de botones y atajos de teclado
-    speakBtn.addEventListener('click', startSpeech);
+    speakBtn.addEventListener('click', () => startSpeech(null));
     pauseBtn.addEventListener('click', togglePause);
     stopBtn.addEventListener('click', stopSpeech);
 
     textInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
-        startSpeech();
+        startSpeech(null);
       }
     });
 
@@ -630,10 +646,7 @@
 
     voiceSelect.addEventListener('change', () => {
       if (isPlaying && !isPaused) {
-        speechSessionId++;
-        const currentSession = speechSessionId;
-        synth.cancel();
-        speakChunk(currentChunkIndex, currentSession);
+        startSpeech(currentChunkIndex);
       }
     });
 
@@ -641,7 +654,7 @@
       try {
         const clipboardText = await navigator.clipboard.readText();
         textInput.value = clipboardText;
-        hasValidCursor = false; // Al pegar con el botón, el cursor queda al final por defecto; resetear para leer desde el inicio
+        hasValidCursor = false;
         updateMetrics();
         clearHighlight();
       } catch (err) {
