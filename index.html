@@ -193,6 +193,38 @@
         </div>
       </div>
 
+      <!-- Barra de límite de caracteres por bloque (10 a 600 caracteres) -->
+      <div class="px-5 py-2.5 bg-slate-900/80 border-t border-slate-800/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+        <div class="flex items-center gap-2 text-slate-300">
+          <label for="maxCharsSlider" class="font-medium text-slate-300 whitespace-nowrap">
+            Máx. caracteres por bloque:
+          </label>
+          <span id="maxCharsValue" class="font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">
+            600 car.
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3 flex-1 sm:max-w-md">
+          <input
+            id="maxCharsSlider"
+            type="range"
+            min="10"
+            max="600"
+            step="10"
+            value="600"
+            class="flex-1 h-1.5 bg-slate-700 rounded-lg cursor-pointer"
+          />
+          <button
+            id="resetMaxCharsBtn"
+            type="button"
+            title="Restablecer límite por bloque a 600 caracteres"
+            class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-medium transition cursor-pointer shrink-0"
+          >
+            600 máx.
+          </button>
+        </div>
+      </div>
+
       <!-- Barra de progreso -->
       <div class="w-full h-1.5 bg-slate-800 overflow-hidden">
         <div id="progressBar" class="h-full bg-indigo-500 transition-all duration-300 w-0"></div>
@@ -203,6 +235,7 @@
         <div class="flex items-center gap-4">
           <span><strong id="charCount" class="text-slate-200 font-medium">0</strong> caracteres</span>
           <span><strong id="wordCount" class="text-slate-200 font-medium">0</strong> palabras</span>
+          <span id="activeLimitInfo" class="text-indigo-300/90"></span>
         </div>
         <div id="chunkIndicator" class="text-indigo-400 font-medium">
           Sin cola activa
@@ -586,6 +619,11 @@
     const clearBtn = document.getElementById('clearBtn');
     const clearPasteReadBtn = document.getElementById('clearPasteReadBtn');
 
+    const maxCharsSlider = document.getElementById('maxCharsSlider');
+    const maxCharsValue = document.getElementById('maxCharsValue');
+    const resetMaxCharsBtn = document.getElementById('resetMaxCharsBtn');
+    const activeLimitInfo = document.getElementById('activeLimitInfo');
+
     const decreaseFontBtn = document.getElementById('decreaseFontBtn');
     const increaseFontBtn = document.getElementById('increaseFontBtn');
     const resetFontBtn = document.getElementById('resetFontBtn');
@@ -632,6 +670,12 @@
     const MAX_FONT_SIZE = 34;
     let currentFontSize = DEFAULT_FONT_SIZE;
 
+    // Límite de caracteres por bloque (10 a 600 caracteres)
+    const MIN_CHUNK_CHARS = 10;
+    const MAX_CHUNK_CHARS = 600;
+    const DEFAULT_CHUNK_CHARS = 600;
+    let chunkMaxChars = DEFAULT_CHUNK_CHARS;
+
     // Estado de reproducción continua
     let voices = [];
     let chunks = [];
@@ -651,36 +695,10 @@
     // CATÁLOGO DE LIBROS: BÚSQUEDA ASISTIDA CON IA EN GOOGLE + OPEN LIBRARY + GOOGLE BOOKS
     // =========================================================================
     const CURATED_SPANISH_WORDS = [
-      'amor',
-      'historia',
-      'tiempo',
-      'vida',
-      'noche',
-      'camino',
-      'sombra',
-      'fuego',
-      'mar',
-      'viaje',
-      'verdad',
-      'sueño',
-      'casa',
-      'luz',
-      'sol',
-      'tierra',
-      'secreto',
-      'destino',
-      'ciudad',
-      'palabra',
-      'memoria',
-      'silencio',
-      'libertad',
-      'esperanza',
-      'novela',
-      'cuentos',
-      'poesía',
-      'filosofía',
-      'ciencia',
-      'misterio'
+      'amor', 'historia', 'tiempo', 'vida', 'noche', 'camino', 'sombra', 'fuego',
+      'mar', 'viaje', 'verdad', 'sueño', 'casa', 'luz', 'sol', 'tierra', 'secreto',
+      'destino', 'ciudad', 'palabra', 'memoria', 'silencio', 'libertad', 'esperanza',
+      'novela', 'cuentos', 'poesía', 'filosofía', 'ciencia', 'misterio'
     ];
 
     const CATEGORY_TRANSLATIONS_ES = {
@@ -784,8 +802,7 @@
       const normalizedExclude = String(excludeWord || '').trim().toLowerCase();
       const pool = CURATED_SPANISH_WORDS.filter(w => w.toLowerCase() !== normalizedExclude);
       const candidates = pool.length ? pool : CURATED_SPANISH_WORDS;
-      const index = Math.floor(Math.random() * candidates.length);
-      return candidates[index];
+      return candidates[Math.floor(Math.random() * candidates.length)];
     }
 
     function getSessionSpanishWord() {
@@ -813,8 +830,6 @@
       }
     }
 
-    // Construye la URL de búsqueda en Google con IA (udm=50&hl=es) preguntando
-    // con qué título salió a la venta el libro en español y el formato filetype:pdf
     function buildGoogleAiBookSearchUrl(title, authorsText) {
       const cleanTitle = (title || '').trim();
       const firstAuthor = (authorsText || '').split(',')[0].trim();
@@ -850,9 +865,7 @@
     }
 
     function normalizeCategoryTag(rawCat) {
-      return String(rawCat || '')
-        .replace(/\s+/g, ' ')
-        .trim();
+      return String(rawCat || '').replace(/\s+/g, ' ').trim();
     }
 
     function buildBookDedupeKey(book) {
@@ -952,7 +965,6 @@
         card.className =
           'group bg-slate-950/75 hover:bg-slate-950 border border-slate-800 hover:border-indigo-500/60 rounded-2xl overflow-hidden flex items-stretch transition shadow-md min-h-[190px]';
 
-        // Portada ocupando todo el lado izquierdo de la tarjeta cuando existe
         if (book.coverUrl) {
           const leftCover = document.createElement('div');
           leftCover.className = 'w-28 sm:w-32 shrink-0 bg-slate-900 border-r border-slate-800/80 overflow-hidden';
@@ -968,7 +980,6 @@
           card.appendChild(leftCover);
         }
 
-        // Información del libro en el lado derecho
         const rightContent = document.createElement('div');
         rightContent.className = 'p-3.5 flex-1 min-w-0 flex flex-col justify-between gap-2.5';
 
@@ -1185,7 +1196,6 @@
         .filter(Boolean);
     }
 
-    // Ordenar de mejor rating a peor rating, y al final los que no tienen rating
     function sortByRatingDescNullsLast(a, b) {
       const hasRatingA = typeof a.ratingNum === 'number' && !Number.isNaN(a.ratingNum);
       const hasRatingB = typeof b.ratingNum === 'number' && !Number.isNaN(b.ratingNum);
@@ -1201,7 +1211,6 @@
       return Number(b.isEs) - Number(a.isEs);
     }
 
-    // Filtra usando el valor exacto de categoría sin romperlo
     function getFilteredCatalog() {
       const selectedCategory = categorySelect.value.trim().toLowerCase();
       const minRating = parseFloat(minRatingSelect.value || '0') || 0;
@@ -1408,6 +1417,7 @@
         const payload = {
           fontSize: currentFontSize,
           rate: parseFloat(rateSlider.value),
+          chunkMaxChars,
           text: textInput.value,
           cursorPos,
           lastReadOffset: Math.max(0, Math.min(textInput.value.length, lastReadOffset)),
@@ -1442,7 +1452,6 @@
     let recordedLeftChannel = [];
     let recordedSampleRate = 48000;
 
-    // Limpiar texto pegado o extraído para evitar cortes por saltos de línea, símbolos corruptos y viñetas sueltas
     function cleanTextForTTS(rawText) {
       if (!rawText) return '';
 
@@ -1718,24 +1727,71 @@
       }
     }
 
+    // Límite de caracteres por bloque (10 a 600) persistido en localStorage
+    function setChunkMaxChars(newLimit, shouldSave = true, rebuildActiveQueue = true) {
+      const parsed = Number(newLimit);
+      const safeNum = Number.isFinite(parsed) ? parsed : DEFAULT_CHUNK_CHARS;
+      const snapped = Math.round(safeNum / 10) * 10;
+      const clamped = Math.min(MAX_CHUNK_CHARS, Math.max(MIN_CHUNK_CHARS, snapped));
+
+      chunkMaxChars = clamped;
+      maxCharsSlider.value = String(clamped);
+      maxCharsValue.textContent = `${clamped} car.`;
+
+      updateMetrics();
+      if (shouldSave) {
+        saveState();
+      }
+
+      if (rebuildActiveQueue && isPlaying && !isPaused && textInput.value.trim()) {
+        const currentOffset = (chunks[currentChunkIndex] && typeof chunks[currentChunkIndex].start === 'number')
+          ? chunks[currentChunkIndex].start
+          : getStartIndexFromCursor(textInput.value);
+        lastReadOffset = currentOffset;
+        pendingCursorPos = currentOffset;
+        chunks = splitTextIntoIndexedChunks(textInput.value, currentOffset, chunkMaxChars);
+        currentChunkIndex = 0;
+        nextQueueIndex = 0;
+        speechSessionId++;
+        const currentSession = speechSessionId;
+        synth.cancel();
+        fillSpeechQueue(currentSession);
+      }
+    }
+
+    // Selección de voces compatible con Android (Google / TTS del sistema) y Apple (iOS / iPadOS / macOS)
     function populateVoices() {
-      const allVoices = synth.getVoices();
+      if (!synth || typeof synth.getVoices !== 'function') return;
+      const allVoices = synth.getVoices() || [];
       if (!allVoices.length) return;
 
-      // Filtrar únicamente voces de Google en español (es) e inglés (en)
-      voices = allVoices.filter((voice) => {
-        const isGoogle = /google/i.test(voice.name);
+      const googleEsEn = allVoices.filter((voice) => {
+        const isGoogle = /google/i.test(voice.name || '');
         const lang = (voice.lang || '').toLowerCase();
-        const isEsOrEn = lang.startsWith('es') || lang.startsWith('en');
-        return isGoogle && isEsOrEn;
+        return isGoogle && (lang.startsWith('es') || lang.startsWith('en'));
+      });
+
+      const deviceEsEn = allVoices.filter((voice) => {
+        const lang = (voice.lang || '').toLowerCase();
+        return lang.startsWith('es') || lang.startsWith('en');
+      });
+
+      const candidateVoices = googleEsEn.length ? googleEsEn : (deviceEsEn.length ? deviceEsEn : allVoices);
+
+      const seen = new Set();
+      voices = candidateVoices.filter((v) => {
+        const key = `${v.name}__${v.lang}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
       });
 
       const sortedVoices = [...voices].sort((a, b) => {
-        const aEs = a.lang.toLowerCase().startsWith('es');
-        const bEs = b.lang.toLowerCase().startsWith('es');
+        const aEs = (a.lang || '').toLowerCase().startsWith('es');
+        const bEs = (b.lang || '').toLowerCase().startsWith('es');
         if (aEs && !bEs) return -1;
         if (!aEs && bEs) return 1;
-        return a.name.localeCompare(b.name);
+        return (a.name || '').localeCompare(b.name || '', 'es');
       });
 
       const desiredVoice = voiceSelect.value || savedVoiceName;
@@ -1744,7 +1800,7 @@
       if (!sortedVoices.length) {
         const option = document.createElement('option');
         option.value = '';
-        option.textContent = 'No hay voces de Google (es/en) disponibles';
+        option.textContent = 'No hay voces disponibles en este dispositivo';
         voiceSelect.appendChild(option);
         return;
       }
@@ -1752,23 +1808,39 @@
       sortedVoices.forEach((voice) => {
         const option = document.createElement('option');
         option.value = voice.name;
-        const cleanName = voice.name.replace(/^google\s+/i, '').trim();
-        option.textContent = `${cleanName} (${voice.lang})`;
+        const cleanName = (voice.name || 'Voz').replace(/^google\s+/i, '').trim();
+        const localTag = voice.localService === false ? ' • Red' : '';
+        option.textContent = `${cleanName} (${voice.lang || 'default'}${localTag})`;
         voiceSelect.appendChild(option);
       });
 
       if (desiredVoice && sortedVoices.some(v => v.name === desiredVoice)) {
         voiceSelect.value = desiredVoice;
         savedVoiceName = desiredVoice;
-      } else if (voiceSelect.value) {
-        savedVoiceName = voiceSelect.value;
+      } else {
+        const firstSpanish = sortedVoices.find(v => (v.lang || '').toLowerCase().startsWith('es'));
+        const chosen = firstSpanish ? firstSpanish.name : sortedVoices[0].name;
+        voiceSelect.value = chosen;
+        savedVoiceName = chosen;
       }
+    }
+
+    function scheduleVoiceRefresh() {
+      populateVoices();
+      [150, 500, 1200, 2500].forEach((delay) => {
+        setTimeout(() => {
+          if (!voices.length) {
+            populateVoices();
+          }
+        }, delay);
+      });
     }
 
     function applyInitialSavedState() {
       const saved = loadSavedState();
       if (!saved) {
         updateFontSize(DEFAULT_FONT_SIZE, false);
+        setChunkMaxChars(DEFAULT_CHUNK_CHARS, false, false);
         updateMetrics();
         return;
       }
@@ -1784,6 +1856,13 @@
         rateSlider.value = clampedRate;
         rateValue.textContent = clampedRate.toFixed(1);
       }
+
+      const persistedChunkLimit = typeof saved.chunkMaxChars === 'number' && !Number.isNaN(saved.chunkMaxChars)
+        ? saved.chunkMaxChars
+        : (typeof saved.maxCharsLimit === 'number' && !Number.isNaN(saved.maxCharsLimit)
+            ? saved.maxCharsLimit
+            : DEFAULT_CHUNK_CHARS);
+      setChunkMaxChars(persistedChunkLimit, false, false);
 
       if (typeof saved.text === 'string') {
         textInput.value = saved.text;
@@ -1809,10 +1888,12 @@
     }
 
     applyInitialSavedState();
-    populateVoices();
-    if (speechSynthesis.onvoiceschanged !== undefined) {
-      speechSynthesis.onvoiceschanged = populateVoices;
+    scheduleVoiceRefresh();
+    if (synth && 'onvoiceschanged' in synth) {
+      synth.onvoiceschanged = populateVoices;
     }
+    voiceSelect.addEventListener('focus', populateVoices);
+    voiceSelect.addEventListener('touchstart', populateVoices, { passive: true });
 
     ['click', 'keyup', 'select'].forEach((evt) => {
       textInput.addEventListener(evt, () => {
@@ -1820,6 +1901,7 @@
           pendingCursorPos = Math.max(0, Math.min(textInput.value.length, textInput.selectionStart));
           lastReadOffset = pendingCursorPos;
           hasValidCursor = true;
+          updateMetrics();
           saveState();
         }
       });
@@ -1847,6 +1929,14 @@
       charCount.textContent = text.length.toLocaleString('es-ES');
       const words = text.trim() ? text.trim().split(/\s+/).length : 0;
       wordCount.textContent = words.toLocaleString('es-ES');
+
+      if (text.length > 0) {
+        const startPos = getStartIndexFromCursor(text);
+        const previewChunks = splitTextIntoIndexedChunks(text, startPos, chunkMaxChars);
+        activeLimitInfo.textContent = `${previewChunks.length} bloque(s) desde cursor (máx. ${chunkMaxChars} car./bloque)`;
+      } else {
+        activeLimitInfo.textContent = '';
+      }
     }
 
     textInput.addEventListener('input', () => {
@@ -1864,7 +1954,6 @@
       }
     });
 
-    // Intercepta Ctrl+V / pegado para limpiar el texto automáticamente
     textInput.addEventListener('paste', (e) => {
       const clipboardData = e.clipboardData || window.clipboardData;
       if (!clipboardData) return;
@@ -1946,68 +2035,112 @@
       return wordStart >= rawText.length ? 0 : wordStart;
     }
 
-    // Divide el texto en bloques priorizando puntos finales (., !, ?, …) y evitando cortar en comas o guiones
-    function splitTextIntoIndexedChunks(rawText, startOffset = 0, maxLength = 750) {
-      const result = [];
-      const subText = rawText.slice(startOffset);
-      const sentenceRegex = /[^.!?…]+(?:[.!?…]+["'»”)\]]*|$)/g;
-      let match;
+    // Divide un fragmento largo en unidades respetando puntuación intermedia y límites de palabra
+    function splitLongUnitByPunctuationAndWords(unitText, unitStart, unitEnd, maxLen) {
+      const units = [];
+      if (unitText.length <= maxLen) {
+        units.push({ text: unitText, start: unitStart, end: unitEnd });
+        return units;
+      }
 
-      const pendingSentences = [];
+      // 1) Intentar cortar por pausas de puntuación interna (, ; : — –) manteniendo la puntuación pegada a la cláusula
+      const clauseRegex = /[^,;:—–]+(?:[,;:—–]+|$)/g;
+      let clauseMatch;
+      const clauses = [];
 
-      while ((match = sentenceRegex.exec(subText)) !== null) {
-        const segment = match[0];
-        const baseOffset = startOffset + match.index;
-        if (!segment.trim()) continue;
+      while ((clauseMatch = clauseRegex.exec(unitText)) !== null) {
+        const rawClause = clauseMatch[0];
+        if (!rawClause.trim()) continue;
+        const leadWS = rawClause.match(/^\s*/)[0].length;
+        const trailWS = rawClause.match(/\s*$/)[0].length;
+        const trimmedClause = rawClause.trim();
+        const cStart = unitStart + clauseMatch.index + leadWS;
+        const cEnd = unitStart + clauseMatch.index + rawClause.length - trailWS;
+        clauses.push({ text: trimmedClause, start: cStart, end: cEnd });
+      }
 
-        const leadingSpaces = segment.match(/^\s*/)[0].length;
-        const trailingSpaces = segment.match(/\s*$/)[0].length;
-        const start = baseOffset + leadingSpaces;
-        const end = baseOffset + segment.length - trailingSpaces;
-        const text = segment.trim();
+      // 2) Si alguna cláusula aún supera maxLen, cortarla en límite de palabra (espacios)
+      for (const clause of clauses) {
+        if (clause.text.length <= maxLen) {
+          units.push(clause);
+          continue;
+        }
 
-        if (text.length <= maxLength) {
-          pendingSentences.push({ text, start, end });
-        } else {
-          let localOffset = 0;
-          while (localOffset < text.length) {
-            let sliceLen = Math.min(maxLength, text.length - localOffset);
-
-            if (localOffset + sliceLen < text.length) {
-              const windowSlice = text.slice(localOffset, localOffset + sliceLen);
-              const lastSpace = windowSlice.lastIndexOf(' ');
-              if (lastSpace > maxLength * 0.4) {
-                sliceLen = lastSpace;
-              }
-            }
-
-            const piece = text.slice(localOffset, localOffset + sliceLen).trim();
-            if (piece) {
-              const pieceStart = start + localOffset + text.slice(localOffset, localOffset + sliceLen).search(/\S/);
-              pendingSentences.push({
-                text: piece,
-                start: Math.max(start, pieceStart),
-                end: Math.min(end, Math.max(start, pieceStart) + piece.length)
-              });
-            }
-            localOffset += sliceLen;
-            while (localOffset < text.length && /\s/.test(text[localOffset])) {
-              localOffset++;
-            }
+        let localIdx = 0;
+        while (localIdx < clause.text.length) {
+          while (localIdx < clause.text.length && /\s/.test(clause.text[localIdx])) {
+            localIdx++;
           }
+          if (localIdx >= clause.text.length) break;
+
+          const remaining = clause.text.length - localIdx;
+          if (remaining <= maxLen) {
+            const piece = clause.text.slice(localIdx).trim();
+            if (piece) {
+              const pStart = clause.start + localIdx;
+              units.push({ text: piece, start: pStart, end: pStart + piece.length });
+            }
+            break;
+          }
+
+          const candidateEnd = localIdx + maxLen;
+          let cutIdx = clause.text.lastIndexOf(' ', candidateEnd);
+          if (cutIdx <= localIdx) {
+            const nextSpace = clause.text.indexOf(' ', candidateEnd);
+            cutIdx = nextSpace !== -1 ? nextSpace : clause.text.length;
+          }
+
+          const piece = clause.text.slice(localIdx, cutIdx).trim();
+          if (piece) {
+            const pStart = clause.start + localIdx;
+            units.push({ text: piece, start: pStart, end: pStart + piece.length });
+          }
+          localIdx = cutIdx;
         }
       }
 
+      return units;
+    }
+
+    // Construye todos los bloques de lectura continua con máximo `maxBlockChars` (10..600) por bloque
+    function splitTextIntoIndexedChunks(rawText, startOffset = 0, maxBlockChars = DEFAULT_CHUNK_CHARS) {
+      const maxLen = Math.min(MAX_CHUNK_CHARS, Math.max(MIN_CHUNK_CHARS, Number(maxBlockChars) || DEFAULT_CHUNK_CHARS));
+      const result = [];
+      const subText = rawText.slice(startOffset);
+
+      // Separar por oraciones completas (., !, ?, …) conservando signos de cierre
+      const sentenceRegex = /[^.!?…]+(?:[.!?…]+["'»”)\]]*|$)/g;
+      let match;
+      const atomicUnits = [];
+
+      while ((match = sentenceRegex.exec(subText)) !== null) {
+        const segment = match[0];
+        if (!segment.trim()) continue;
+
+        const baseOffset = startOffset + match.index;
+        const leadingSpaces = segment.match(/^\s*/)[0].length;
+        const trailingSpaces = segment.match(/\s*$/)[0].length;
+        const sStart = baseOffset + leadingSpaces;
+        const sEnd = baseOffset + segment.length - trailingSpaces;
+        const sentenceText = segment.trim();
+
+        const subUnits = splitLongUnitByPunctuationAndWords(sentenceText, sStart, sEnd, maxLen);
+        for (const u of subUnits) {
+          atomicUnits.push(u);
+        }
+      }
+
+      // Agrupar unidades consecutivas en el mismo bloque mientras quepan dentro de `maxLen`
       let currentGroup = null;
-      for (const item of pendingSentences) {
+      for (const unit of atomicUnits) {
         if (!currentGroup) {
-          currentGroup = { ...item };
-        } else if (currentGroup.text.length + 1 + item.text.length <= maxLength) {
-          currentGroup.text = `${currentGroup.text} ${item.text}`;
-          currentGroup.end = item.end;
+          currentGroup = { ...unit };
+        } else if (currentGroup.text.length + 1 + unit.text.length <= maxLen) {
+          currentGroup.text = `${currentGroup.text} ${unit.text}`;
+          currentGroup.end = unit.end;
         } else {
           result.push(currentGroup);
-          currentGroup = { ...item };
+          currentGroup = { ...unit };
         }
       }
       if (currentGroup) {
@@ -2051,6 +2184,7 @@
 
     function fillSpeechQueue(sessionId) {
       if (sessionId !== speechSessionId || !isPlaying) return;
+      if (!voices.length) populateVoices();
 
       while (nextQueueIndex < chunks.length && (nextQueueIndex - currentChunkIndex) < LOOKAHEAD_SIZE) {
         const idx = nextQueueIndex;
@@ -2062,6 +2196,11 @@
         const selectedVoice = voices.find(v => v.name === voiceSelect.value);
         if (selectedVoice) {
           utterance.voice = selectedVoice;
+          if (selectedVoice.lang) {
+            utterance.lang = selectedVoice.lang;
+          }
+        } else {
+          utterance.lang = 'es-ES';
         }
         utterance.rate = parseFloat(rateSlider.value);
 
@@ -2126,6 +2265,10 @@
         return;
       }
 
+      if (!voices.length) {
+        populateVoices();
+      }
+
       speechSessionId++;
       const currentSession = speechSessionId;
       synth.cancel();
@@ -2137,7 +2280,7 @@
         hasValidCursor = true;
         saveState();
 
-        chunks = splitTextIntoIndexedChunks(rawText, startOffset, 750);
+        chunks = splitTextIntoIndexedChunks(rawText, startOffset, chunkMaxChars);
         currentChunkIndex = 0;
         nextQueueIndex = 0;
       } else {
@@ -2385,7 +2528,19 @@
       }, 50);
     }
 
-    // Eventos de botones y modal
+    // Eventos de botones, barra de límite y modal
+    maxCharsSlider.addEventListener('input', (e) => {
+      setChunkMaxChars(parseInt(e.target.value, 10), true, false);
+    });
+
+    maxCharsSlider.addEventListener('change', (e) => {
+      setChunkMaxChars(parseInt(e.target.value, 10), true, true);
+    });
+
+    resetMaxCharsBtn.addEventListener('click', () => {
+      setChunkMaxChars(DEFAULT_CHUNK_CHARS, true, true);
+    });
+
     decreaseFontBtn.addEventListener('click', () => updateFontSize(currentFontSize - 2));
     increaseFontBtn.addEventListener('click', () => updateFontSize(currentFontSize + 2));
     resetFontBtn.addEventListener('click', () => updateFontSize(DEFAULT_FONT_SIZE));
