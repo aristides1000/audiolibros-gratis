@@ -9,7 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 14a7 7 0 0 0-7 7v14a7 7 0 0 0 14 0V21a7 7 0 0 0-7-7Z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M46 31v4a14 14 0 0 1-28 0v-4M32 49v5M24 54h16' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Codificador MP3 en JavaScript puro -->
+  <!-- Codificador MP3 local en JavaScript puro -->
   <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
 
   <style>
@@ -68,7 +68,7 @@
         </div>
         <div>
           <h1 class="font-bold text-lg tracking-tight text-white">De Texto a Voz ✨ Gratis ✨ <span class="text-indigo-400">TTS</span></h1>
-          <p class="text-xs text-slate-400 hidden sm:block">Lectura fluida sin pausas entre bloques y descarga local en MP3</p>
+          <p class="text-xs text-slate-400 hidden sm:block">Lectura fluida en vivo y exportación directa a MP3 100 % gratuita</p>
         </div>
       </div>
 
@@ -117,14 +117,12 @@
 
       <!-- Contenedor Superpuesto: Capa de Resaltado + Textarea -->
       <div class="relative flex-1 min-h-[340px] sm:min-h-[400px] bg-slate-900/40">
-        <!-- Capa trasera que dibuja el resaltado sincronizado -->
         <div
           id="highlightBackdrop"
           aria-hidden="true"
           class="editor-metrics absolute inset-0 overflow-y-auto pointer-events-none text-transparent select-none"
         ></div>
 
-        <!-- Textarea transparente encima -->
         <textarea
           id="textInput"
           class="editor-metrics relative w-full h-full min-h-[340px] sm:min-h-[400px] bg-transparent text-slate-100 placeholder-slate-500 resize-none focus:outline-none overflow-y-auto"
@@ -187,7 +185,7 @@
         <button
           id="downloadMp3Btn"
           type="button"
-          title="Genera el audio neuronal localmente en tu navegador (sin CORS) y lo descarga en MP3"
+          title="Muestra la guía para capturar el audio del sistema y guardarlo en MP3"
           class="px-4 py-3 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 active:bg-emerald-700 disabled:opacity-50 disabled:pointer-events-none text-white font-semibold text-sm shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2 cursor-pointer"
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -245,8 +243,8 @@
       </div>
 
       <!-- Selector de Voz -->
-      <div class="lg:col-span-3 flex flex-col gap-1">
-        <label for="voiceSelect" class="text-xs font-medium text-slate-400">Voz del sistema</label>
+      <div class="lg:col-span-3 flex flex-col gap-1.5">
+        <label for="voiceSelect" class="text-xs font-medium text-slate-400">Voz (lectura en vivo y MP3)</label>
         <select
           id="voiceSelect"
           class="w-full bg-slate-950 border border-slate-700 text-slate-200 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigo-500"
@@ -257,6 +255,108 @@
 
     </section>
   </main>
+
+  <!-- Modal Educativo: Cómo habilitar la captura de Pantalla Completa + Audio del Sistema -->
+  <div
+    id="captureGuideModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="captureModalTitle"
+  >
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-6 shadow-2xl flex flex-col gap-5 my-auto">
+      
+      <!-- Encabezado del modal -->
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+              <line x1="8" y1="21" x2="16" y2="21"/>
+              <line x1="12" y1="17" x2="12" y2="21"/>
+            </svg>
+          </div>
+          <div>
+            <h2 id="captureModalTitle" class="text-base sm:text-lg font-bold text-white">Cómo guardar el audio en MP3</h2>
+            <p class="text-xs text-slate-400">Sigue estos 3 pasos en la ventana que abrirá tu navegador</p>
+          </div>
+        </div>
+        <button id="closeGuideModalBtn" type="button" class="text-slate-400 hover:text-white p-1 rounded-lg transition cursor-pointer" aria-label="Cerrar">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Esquema visual paso a paso -->
+      <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col gap-4 text-sm">
+        
+        <!-- Paso 1 -->
+        <div class="flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+          <div class="w-full">
+            <p class="font-semibold text-slate-100">Elige la pestaña <span class="text-indigo-400">«Toda la pantalla»</span> (<em class="text-slate-300">Entire Screen</em>)</p>
+            <p class="text-xs text-slate-400 mt-0.5">En la parte superior de la ventana emergente del navegador verás 3 pestañas; haz clic en la tercera y selecciona tu monitor:</p>
+            <!-- Simulación visual de las pestañas de Chrome -->
+            <div class="mt-2 grid grid-cols-3 gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800 text-[11px] text-center">
+              <span class="py-1 text-slate-500">Pestaña</span>
+              <span class="py-1 text-slate-500">Ventana</span>
+              <span class="py-1 rounded bg-indigo-600/30 border border-indigo-500/60 text-indigo-200 font-semibold">Toda la pantalla ✓</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Paso 2 -->
+        <div class="flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+          <div class="w-full">
+            <p class="font-semibold text-emerald-300">Activa el interruptor de audio del sistema</p>
+            <p class="text-xs text-slate-400 mt-0.5">En la esquina inferior izquierda de esa ventana, enciende la opción para incluir el sonido del equipo (necesario para que el MP3 no quede en silencio):</p>
+            <!-- Vista previa simulada del switch -->
+            <div class="mt-2 px-3 py-2 rounded-lg bg-slate-900 border border-emerald-500/50 flex items-center justify-between gap-2">
+              <span class="text-xs text-slate-200 font-medium">Compartir también el audio del sistema <span class="text-slate-400">(Also share system audio)</span></span>
+              <span class="w-9 h-5 rounded-full bg-emerald-500 relative inline-flex items-center px-0.5 shrink-0">
+                <span class="w-4 h-4 rounded-full bg-white translate-x-4 transition"></span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Paso 3 -->
+        <div class="flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+          <div>
+            <p class="font-semibold text-slate-100">Haz clic en <span class="text-indigo-400">«Compartir»</span> (<em class="text-slate-300">Share</em>)</p>
+            <p class="text-xs text-slate-400 mt-0.5">La lectura iniciará automáticamente desde la posición del cursor. Al terminar (o si pulsas <strong>Detener</strong>), se descargará el archivo <strong>.mp3</strong> y se cerrará la captura.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Nota informativa sobre compatibilidad -->
+      <div class="px-3.5 py-2.5 rounded-xl bg-amber-950/30 border border-amber-800/40 text-xs text-amber-200/90 leading-relaxed">
+        <strong>Nota:</strong> Funciona en navegadores de escritorio (Chrome, Edge, Brave, Opera en Windows, Linux y macOS). Mientras graba, evita reproducir otros sonidos en el equipo para que el MP3 salga limpio.
+      </div>
+
+      <!-- Botones de acción -->
+      <div class="flex items-center justify-end gap-2.5 pt-1">
+        <button
+          id="cancelGuideBtn"
+          type="button"
+          class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium border border-slate-700 transition cursor-pointer"
+        >
+          Cancelar
+        </button>
+        <button
+          id="confirmStartCaptureBtn"
+          type="button"
+          class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-lg shadow-emerald-600/20 transition flex items-center gap-2 cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>
+          <span>Confirmar e iniciar captura</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
 
   <script>
     const synth = window.speechSynthesis;
@@ -288,7 +388,13 @@
     const statusDot = document.getElementById('statusDot');
     const statusText = document.getElementById('statusText');
 
-    // Estado de reproducción continua con pre-encolado (Lookahead Buffer)
+    // Modal de guía de captura
+    const captureGuideModal = document.getElementById('captureGuideModal');
+    const closeGuideModalBtn = document.getElementById('closeGuideModalBtn');
+    const cancelGuideBtn = document.getElementById('cancelGuideBtn');
+    const confirmStartCaptureBtn = document.getElementById('confirmStartCaptureBtn');
+
+    // Estado de reproducción continua
     let voices = [];
     let chunks = [];
     let currentChunkIndex = 0;
@@ -296,14 +402,28 @@
     const LOOKAHEAD_SIZE = 3;
     let isPlaying = false;
     let isPaused = false;
-    let isExporting = false;
     let speechSessionId = 0;
     let hasValidCursor = false;
 
-    // Cargar voces disponibles priorizando español
+    // Estado de captura de audio del sistema
+    let isRecordingMp3 = false;
+    let captureStream = null;
+    let audioContext = null;
+    let audioProcessor = null;
+    let recordedLeftChannel = [];
+    let recordedSampleRate = 48000;
+
     function populateVoices() {
-      voices = synth.getVoices();
-      if (!voices.length) return;
+      const allVoices = synth.getVoices();
+      if (!allVoices.length) return;
+
+      // Filtrar únicamente voces de Google en español (es) e inglés (en)
+      voices = allVoices.filter((voice) => {
+        const isGoogle = /google/i.test(voice.name);
+        const lang = (voice.lang || '').toLowerCase();
+        const isEsOrEn = lang.startsWith('es') || lang.startsWith('en');
+        return isGoogle && isEsOrEn;
+      });
 
       const sortedVoices = [...voices].sort((a, b) => {
         const aEs = a.lang.toLowerCase().startsWith('es');
@@ -316,10 +436,19 @@
       const previousSelection = voiceSelect.value;
       voiceSelect.innerHTML = '';
 
+      if (!sortedVoices.length) {
+        const option = document.createElement('option');
+        option.value = '';
+        option.textContent = 'No hay voces de Google (es/en) disponibles';
+        voiceSelect.appendChild(option);
+        return;
+      }
+
       sortedVoices.forEach((voice) => {
         const option = document.createElement('option');
         option.value = voice.name;
-        option.textContent = `${voice.name} (${voice.lang})`;
+        const cleanName = voice.name.replace(/^google\s+/i, '').trim();
+        option.textContent = `${cleanName} (${voice.lang})`;
         voiceSelect.appendChild(option);
       });
 
@@ -355,7 +484,7 @@
       hasValidCursor = true;
       updateMetrics();
       if (isPlaying) {
-        stopSpeech();
+        stopSpeech(false);
       } else {
         clearHighlight();
       }
@@ -476,7 +605,15 @@
     }
 
     function setUIState(state) {
-      if (state === 'playing') {
+      if (state === 'recording') {
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping';
+        statusText.textContent = 'Grabando MP3...';
+        pauseBtn.disabled = false;
+        stopBtn.disabled = false;
+        pauseText.textContent = 'Pausar';
+        downloadMp3Btn.disabled = true;
+        downloadMp3Text.textContent = 'Grabando...';
+      } else if (state === 'playing') {
         statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
         statusText.textContent = 'Leyendo';
         pauseBtn.disabled = false;
@@ -488,12 +625,6 @@
         pauseBtn.disabled = false;
         stopBtn.disabled = false;
         pauseText.textContent = 'Reanudar';
-      } else if (state === 'exporting') {
-        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-indigo-400 animate-ping';
-        statusText.textContent = 'Generando MP3...';
-        pauseBtn.disabled = true;
-        stopBtn.disabled = true;
-        downloadMp3Btn.disabled = true;
       } else {
         statusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
         statusText.textContent = 'Listo';
@@ -528,7 +659,9 @@
 
           const progressPercent = Math.round(((idx + 1) / chunks.length) * 100);
           progressBar.style.width = `${progressPercent}%`;
-          chunkIndicator.textContent = `Bloque ${idx + 1} de ${chunks.length}`;
+          chunkIndicator.textContent = isRecordingMp3
+            ? `Grabando bloque ${idx + 1} de ${chunks.length}...`
+            : `Bloque ${idx + 1} de ${chunks.length}`;
         };
 
         utterance.onend = () => {
@@ -538,9 +671,16 @@
             isPlaying = false;
             isPaused = false;
             progressBar.style.width = '100%';
-            chunkIndicator.textContent = `Lectura completada (${chunks.length} bloques)`;
             clearHighlight();
-            setUIState('idle');
+
+            if (isRecordingMp3) {
+              setTimeout(() => {
+                finishAndExportCapturedMp3(true);
+              }, 300);
+            } else {
+              chunkIndicator.textContent = `Lectura completada (${chunks.length} bloques)`;
+              setUIState('idle');
+            }
           } else {
             fillSpeechQueue(sessionId);
           }
@@ -549,7 +689,7 @@
         utterance.onerror = (event) => {
           if (event.error !== 'interrupted' && event.error !== 'canceled') {
             console.error('Error en síntesis de voz:', event.error);
-            stopSpeech();
+            stopSpeech(false);
           }
         };
 
@@ -558,7 +698,6 @@
     }
 
     function startSpeech(fromChunkIndex = null, moveFocusToPause = true) {
-      if (isExporting) return;
       const rawText = textInput.value;
       if (!rawText.trim()) {
         textInput.focus();
@@ -584,7 +723,7 @@
       isPlaying = true;
       isPaused = false;
 
-      setUIState('playing');
+      setUIState(isRecordingMp3 ? 'recording' : 'playing');
 
       if (moveFocusToPause) {
         pauseBtn.focus();
@@ -603,21 +742,26 @@
       } else {
         synth.resume();
         isPaused = false;
-        setUIState('playing');
+        setUIState(isRecordingMp3 ? 'recording' : 'playing');
       }
     }
 
-    function stopSpeech() {
+    function stopSpeech(saveIfRecording = true) {
       speechSessionId++;
       synth.cancel();
       isPlaying = false;
       isPaused = false;
       currentChunkIndex = 0;
       nextQueueIndex = 0;
-      progressBar.style.width = '0%';
-      chunkIndicator.textContent = 'Sin cola activa';
       clearHighlight();
-      setUIState('idle');
+
+      if (isRecordingMp3) {
+        finishAndExportCapturedMp3(saveIfRecording);
+      } else {
+        progressBar.style.width = '0%';
+        chunkIndicator.textContent = 'Sin cola activa';
+        setUIState('idle');
+      }
     }
 
     function updateRate(newRate) {
@@ -631,208 +775,208 @@
     }
 
     // =========================================================================
-    // MOTOR LOCAL CON SOPORTE ESPAÑOL REAL (meSpeak + lamejs) - SIN CORS
+    // CAPTURA DE PANTALLA COMPLETA + AUDIO DEL SISTEMA Y EXPORTACIÓN A MP3
     // =========================================================================
-    let meSpeakReady = false;
-    let loadedLangVoice = null;
-
-    function loadExternalScript(src) {
-      return new Promise((resolve, reject) => {
-        if (document.querySelector(`script[src="${src}"]`)) {
-          resolve();
-          return;
-        }
-        const script = document.createElement('script');
-        script.src = src;
-        script.onload = resolve;
-        script.onerror = () => reject(new Error(`No se pudo cargar ${src}`));
-        document.head.appendChild(script);
-      });
-    }
-
-    function getTargetMeSpeakVoice() {
-      const selectedVoice = voices.find(v => v.name === voiceSelect.value);
-      const lang = selectedVoice?.lang?.toLowerCase() || 'es';
-      if (lang.startsWith('es-mx') || lang.startsWith('es-419') || lang.startsWith('es-us')) return 'es-la';
-      if (lang.startsWith('es')) return 'es';
-      if (lang.startsWith('en-gb')) return 'en/en-rp';
-      if (lang.startsWith('en')) return 'en/en-us';
-      if (lang.startsWith('pt')) return 'pt';
-      if (lang.startsWith('fr')) return 'fr';
-      if (lang.startsWith('it')) return 'it';
-      return 'es';
-    }
-
-    async function ensureMeSpeakEngine(voiceCode) {
-      const cdnCandidates = [
-        'https://cdn.jsdelivr.net/npm/mespeak',
-        'https://unpkg.com/mespeak'
-      ];
-
-      let workingCdn = null;
-
-      if (!meSpeakReady) {
-        downloadMp3Text.textContent = 'Cargando motor...';
-        chunkIndicator.textContent = 'Cargando sintetizador local...';
-
-        for (const cdn of cdnCandidates) {
-          try {
-            await loadExternalScript(`${cdn}/mespeak.js`);
-            workingCdn = cdn;
-            break;
-          } catch (e) {
-            // Probar siguiente CDN
-          }
-        }
-
-        if (!workingCdn || !window.meSpeak) {
-          throw new Error('No se pudo descargar el sintetizador desde los CDN públicos.');
-        }
-
-        window.meSpeak._activeCdn = workingCdn;
-        await new Promise((resolve) => {
-          window.meSpeak.loadConfig(`${workingCdn}/mespeak_config.json`, resolve);
-        });
-        meSpeakReady = true;
-      }
-
-      if (loadedLangVoice !== voiceCode) {
-        const cdn = window.meSpeak._activeCdn || cdnCandidates[0];
-        downloadMp3Text.textContent = 'Cargando voz...';
-        chunkIndicator.textContent = `Cargando paquete de voz (${voiceCode})...`;
-        await new Promise((resolve) => {
-          window.meSpeak.loadVoice(`${cdn}/voices/${voiceCode}.json`, resolve);
-        });
-        loadedLangVoice = voiceCode;
-      }
-    }
-
-    function synthesizeChunkRawWav(text, voiceCode, speedMultiplier) {
-      return new Promise((resolve) => {
-        // meSpeak usa palabras por minuto (175 wpm equivale a 1.0x)
-        const wpmSpeed = Math.round(175 * speedMultiplier);
-        const wavBytes = window.meSpeak.speak(text, {
-          voice: voiceCode,
-          speed: wpmSpeed,
-          rawdata: 'array'
-        });
-        resolve(wavBytes);
-      });
-    }
-
-    async function exportTextToMp3() {
-      if (isExporting) return;
-
+    function openCaptureGuideModal() {
       const rawText = textInput.value;
       if (!rawText.trim()) {
         textInput.focus();
         return;
       }
-
-      if (!window.lamejs) {
-        alert('El codificador MP3 aún está cargando. Inténtalo de nuevo en un segundo.');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        alert('Tu navegador actual no soporta captura de audio de pantalla. Usa Chrome, Edge o Brave en computadora.');
         return;
       }
+      if (!window.lamejs) {
+        alert('El codificador MP3 aún se está cargando. Inténtalo de nuevo en un segundo.');
+        return;
+      }
+      captureGuideModal.classList.remove('hidden');
+      captureGuideModal.classList.add('flex');
+      confirmStartCaptureBtn.focus();
+    }
 
-      if (isPlaying) stopSpeech();
+    function closeCaptureGuideModal() {
+      captureGuideModal.classList.add('hidden');
+      captureGuideModal.classList.remove('flex');
+    }
 
-      const startOffset = getStartIndexFromCursor(rawText);
-      const exportChunks = splitTextIntoIndexedChunks(rawText, startOffset, 250);
-      if (!exportChunks.length) return;
+    async function startScreenAudioCaptureAndRead() {
+      closeCaptureGuideModal();
 
-      isExporting = true;
-      setUIState('exporting');
-      progressBar.style.width = '5%';
-
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      const audioCtx = new AudioCtx();
+      if (isPlaying) {
+        stopSpeech(false);
+      }
 
       try {
-        const voiceCode = getTargetMeSpeakVoice();
-        await ensureMeSpeakEngine(voiceCode);
+        // Sin preferCurrentTab y con systemAudio: 'include' para habilitar
+        // "Toda la pantalla (Entire Screen)" + "Compartir también el audio del sistema"
+        captureStream = await navigator.mediaDevices.getDisplayMedia({
+          video: {
+            displaySurface: 'monitor'
+          },
+          audio: {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false
+          },
+          systemAudio: 'include'
+        });
 
-        const speed = parseFloat(rateSlider.value);
-        const decodedBuffers = [];
-
-        for (let i = 0; i < exportChunks.length; i++) {
-          const pct = Math.round(((i + 1) / exportChunks.length) * 85);
-          progressBar.style.width = `${pct}%`;
-          downloadMp3Text.textContent = `${pct}%`;
-          chunkIndicator.textContent = `Sintetizando bloque ${i + 1} de ${exportChunks.length}...`;
-
-          await new Promise(resolve => setTimeout(resolve, 10));
-
-          const wavArray = await synthesizeChunkRawWav(exportChunks[i].text, voiceCode, speed);
-          const uint8Wav = new Uint8Array(wavArray);
-          const audioBuffer = await audioCtx.decodeAudioData(uint8Wav.buffer);
-          decodedBuffers.push(audioBuffer);
+        const audioTracks = captureStream.getAudioTracks();
+        if (!audioTracks || audioTracks.length === 0) {
+          captureStream.getTracks().forEach(t => t.stop());
+          captureStream = null;
+          alert(
+            'No se recibió audio en la captura.\n\n' +
+            'Vuelve a pulsar "Guardar MP3", selecciona la pestaña "Toda la pantalla" (Entire Screen) y asegúrate de encender el interruptor inferior "Compartir también el audio del sistema".'
+          );
+          return;
         }
 
-        // Codificar PCM a MP3 (128 kbps)
-        chunkIndicator.textContent = 'Codificando archivo MP3...';
-        downloadMp3Text.textContent = 'Codificando...';
-        progressBar.style.width = '95%';
-        await new Promise(resolve => setTimeout(resolve, 10));
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        audioContext = new AudioCtx();
+        recordedSampleRate = audioContext.sampleRate;
+        recordedLeftChannel = [];
 
-        const sampleRate = decodedBuffers[0].sampleRate;
-        const mp3Encoder = new lamejs.Mp3Encoder(1, sampleRate, 128);
-        const mp3Blocks = [];
-        const blockSize = 1152;
+        const audioOnlyStream = new MediaStream(audioTracks);
+        const source = audioContext.createMediaStreamSource(audioOnlyStream);
 
-        for (const audioBuf of decodedBuffers) {
-          const channelData = audioBuf.getChannelData(0);
-          const samples = new Int16Array(channelData.length);
+        audioProcessor = audioContext.createScriptProcessor(4096, 1, 1);
+        audioProcessor.onaudioprocess = (event) => {
+          if (!isRecordingMp3 || isPaused) return;
+          const inputData = event.inputBuffer.getChannelData(0);
+          recordedLeftChannel.push(new Float32Array(inputData));
+        };
 
-          for (let j = 0; j < channelData.length; j++) {
-            const s = Math.max(-1, Math.min(1, channelData[j]));
-            samples[j] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+        source.connect(audioProcessor);
+        audioProcessor.connect(audioContext.destination);
+
+        audioTracks[0].onended = () => {
+          if (isRecordingMp3) {
+            stopSpeech(true);
           }
+        };
 
-          for (let j = 0; j < samples.length; j += blockSize) {
-            const sampleChunk = samples.subarray(j, j + blockSize);
-            const mp3buf = mp3Encoder.encodeBuffer(sampleChunk);
-            if (mp3buf.length > 0) {
-              mp3Blocks.push(mp3buf);
-            }
-          }
-        }
-
-        const endBuf = mp3Encoder.flush();
-        if (endBuf.length > 0) {
-          mp3Blocks.push(endBuf);
-        }
-
-        // Descargar MP3
-        const mp3Blob = new Blob(mp3Blocks, { type: 'audio/mp3' });
-        const downloadUrl = URL.createObjectURL(mp3Blob);
-        const link = document.createElement('a');
-        const dateStamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-
-        link.href = downloadUrl;
-        link.download = `texto-a-voz-${dateStamp}.mp3`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(downloadUrl);
-
-        progressBar.style.width = '100%';
-        chunkIndicator.textContent = `MP3 descargado (${exportChunks.length} bloques)`;
-      } catch (error) {
-        console.error('Error generando MP3:', error);
-        chunkIndicator.textContent = 'Error al generar MP3';
-        alert(`No se pudo generar el archivo MP3: ${error.message}`);
-      } finally {
-        await audioCtx.close().catch(() => {});
-        isExporting = false;
+        isRecordingMp3 = true;
+        // Pequeña espera de 200 ms para estabilizar el stream antes de empezar a hablar
+        setTimeout(() => {
+          startSpeech(null, true);
+        }, 200);
+      } catch (err) {
+        console.warn('Captura cancelada o no permitida:', err);
+        cleanupCaptureResources();
+        isRecordingMp3 = false;
         setUIState('idle');
       }
     }
 
-    // Eventos de botones y atajos de teclado
+    function cleanupCaptureResources() {
+      if (audioProcessor) {
+        try { audioProcessor.disconnect(); } catch (_) {}
+        audioProcessor = null;
+      }
+      if (audioContext) {
+        audioContext.close().catch(() => {});
+        audioContext = null;
+      }
+      if (captureStream) {
+        captureStream.getTracks().forEach(track => track.stop());
+        captureStream = null;
+      }
+    }
+
+    function finishAndExportCapturedMp3(shouldDownload = true) {
+      isRecordingMp3 = false;
+      cleanupCaptureResources();
+
+      if (!shouldDownload || recordedLeftChannel.length === 0) {
+        recordedLeftChannel = [];
+        progressBar.style.width = '0%';
+        chunkIndicator.textContent = 'Grabación cancelada';
+        setUIState('idle');
+        return;
+      }
+
+      chunkIndicator.textContent = 'Codificando audio capturado a MP3...';
+      downloadMp3Text.textContent = 'Codificando...';
+
+      setTimeout(() => {
+        try {
+          const mp3Encoder = new lamejs.Mp3Encoder(1, recordedSampleRate, 128);
+          const mp3Blocks = [];
+          const blockSize = 1152;
+
+          for (const floatChunk of recordedLeftChannel) {
+            const samples = new Int16Array(floatChunk.length);
+            for (let i = 0; i < floatChunk.length; i++) {
+              const s = Math.max(-1, Math.min(1, floatChunk[i]));
+              samples[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+            }
+
+            for (let i = 0; i < samples.length; i += blockSize) {
+              const sampleSlice = samples.subarray(i, i + blockSize);
+              const mp3buf = mp3Encoder.encodeBuffer(sampleSlice);
+              if (mp3buf.length > 0) {
+                mp3Blocks.push(mp3buf);
+              }
+            }
+          }
+
+          const endBuf = mp3Encoder.flush();
+          if (endBuf.length > 0) {
+            mp3Blocks.push(endBuf);
+          }
+
+          const mp3Blob = new Blob(mp3Blocks, { type: 'audio/mp3' });
+          const downloadUrl = URL.createObjectURL(mp3Blob);
+          const link = document.createElement('a');
+          const dateStamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+          const cleanVoiceName = (voiceSelect.value || 'voz-tts')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '');
+
+          link.href = downloadUrl;
+          link.download = `${cleanVoiceName}-${dateStamp}.mp3`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(downloadUrl), 2000);
+
+          chunkIndicator.textContent = 'MP3 guardado correctamente';
+        } catch (err) {
+          console.error('Error al codificar MP3:', err);
+          chunkIndicator.textContent = 'Error al codificar MP3';
+          alert(`Ocurrió un error al generar el MP3: ${err.message}`);
+        } finally {
+          recordedLeftChannel = [];
+          setUIState('idle');
+        }
+      }, 50);
+    }
+
+    // Eventos de botones y modal
     speakBtn.addEventListener('click', () => startSpeech(null, true));
     pauseBtn.addEventListener('click', togglePause);
-    stopBtn.addEventListener('click', stopSpeech);
-    downloadMp3Btn.addEventListener('click', exportTextToMp3);
+    stopBtn.addEventListener('click', () => stopSpeech(true));
+    downloadMp3Btn.addEventListener('click', openCaptureGuideModal);
+
+    closeGuideModalBtn.addEventListener('click', closeCaptureGuideModal);
+    cancelGuideBtn.addEventListener('click', closeCaptureGuideModal);
+    confirmStartCaptureBtn.addEventListener('click', startScreenAudioCaptureAndRead);
+
+    captureGuideModal.addEventListener('click', (e) => {
+      if (e.target === captureGuideModal) {
+        closeCaptureGuideModal();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !captureGuideModal.classList.contains('hidden')) {
+        closeCaptureGuideModal();
+      }
+    });
 
     textInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) {
@@ -876,7 +1020,7 @@
     });
 
     clearBtn.addEventListener('click', () => {
-      stopSpeech();
+      stopSpeech(false);
       textInput.value = '';
       hasValidCursor = false;
       updateMetrics();
@@ -885,6 +1029,7 @@
 
     window.addEventListener('beforeunload', () => {
       synth.cancel();
+      cleanupCaptureResources();
     });
   </script>
 </body>
