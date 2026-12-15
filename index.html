@@ -99,7 +99,7 @@
 
     <!-- Panel del Editor -->
     <section class="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl flex flex-col overflow-hidden">
-      
+
       <!-- Barra de herramientas del editor -->
       <div class="px-4 py-3 border-b border-slate-800 bg-slate-900/50 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400">
@@ -213,7 +213,7 @@
     <!-- Panel de Controles de Audio, Velocidad y Carga de PDF -->
     <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col gap-4">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-        
+
         <!-- Botones principales de reproducción y descarga -->
         <div class="lg:col-span-6 flex flex-wrap items-center gap-2">
           <button
@@ -339,20 +339,20 @@
 
     <!-- Sección Inferior: Catálogo de Libros -->
     <section id="seccion-libros" class="scroll-mt-20 bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col gap-5">
-      
+
       <div class="flex flex-col gap-1 border-b border-slate-800 pb-4">
         <span class="inline-block w-fit text-[11px] font-semibold uppercase tracking-wider text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 px-2.5 py-0.5 rounded-full mb-1">
-          Títulos y Ediciones en Español • Ordenado por Rating • Open Library + Google Books
+          Búsqueda Asistida con IA en Google • Open Library + Google Books
         </span>
         <h2 class="text-xl font-bold text-white">Catálogo de libros por búsqueda, categoría y rating</h2>
         <p class="text-xs sm:text-sm text-slate-400">
-          Haz clic en cualquier tarjeta para abrir Google en una pestaña nueva con <code class="text-indigo-300 font-mono">"Título" filetype:pdf</code>.
+          Haz clic en cualquier tarjeta para abrir Google (<code class="text-indigo-300 font-mono">udm=50&amp;hl=es</code>) consultando el título con el que salió a la venta en español y el formato <code class="text-indigo-300 font-mono">filetype:pdf</code>.
         </p>
       </div>
 
       <!-- Controles de búsqueda + Palabra aleatoria + Categoría desde API + Rating -->
       <form id="booksFilterForm" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end bg-slate-950/60 border border-slate-800/90 rounded-2xl p-4">
-        
+
         <!-- Campo de búsqueda + colocador de palabra aleatoria -->
         <div class="md:col-span-5 flex flex-col gap-1.5">
           <div class="flex items-center justify-between gap-2">
@@ -376,10 +376,10 @@
           />
         </div>
 
-        <!-- Categoría cargada desde la API -->
+        <!-- Categoría cargada desde la API (traducida visualmente al español manteniendo el valor original) -->
         <div class="md:col-span-4 flex flex-col gap-1.5">
           <label for="categorySelect" class="text-xs font-medium text-slate-300">
-            Categoría (desde API)
+            Categoría (traducida al español)
           </label>
           <select
             id="categorySelect"
@@ -457,7 +457,7 @@
     aria-labelledby="captureModalTitle"
   >
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-6 shadow-2xl flex flex-col gap-5 my-auto">
-      
+
       <!-- Encabezado del modal -->
       <div class="flex items-start justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -480,7 +480,7 @@
 
       <!-- Esquema visual paso a paso -->
       <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col gap-4 text-sm">
-        
+
         <!-- Paso 1 -->
         <div class="flex items-start gap-3">
           <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
@@ -648,7 +648,7 @@
     let isLoadingPdfSource = false;
 
     // =========================================================================
-    // CATÁLOGO DE LIBROS: LISTADO CURADO EN ESPAÑOL + SCROLL + RATING
+    // CATÁLOGO DE LIBROS: BÚSQUEDA ASISTIDA CON IA EN GOOGLE + OPEN LIBRARY + GOOGLE BOOKS
     // =========================================================================
     const CURATED_SPANISH_WORDS = [
       'amor',
@@ -683,13 +683,102 @@
       'misterio'
     ];
 
+    const CATEGORY_TRANSLATIONS_ES = {
+      'fiction': 'Ficción',
+      'juvenile fiction': 'Ficción juvenil',
+      'adventure and adventurers, fiction': 'Aventura y aventureros',
+      'adventure and adventurers': 'Aventura y aventureros',
+      'mystery and detective stories': 'Misterio y detectives',
+      'detective and mystery stories': 'Detectives y misterio',
+      'children\'s stories': 'Cuentos infantiles',
+      'graphic novels': 'Novela gráfica',
+      'time travel': 'Viajes en el tiempo',
+      'ghosts': 'Fantasmas',
+      'history': 'Historia',
+      'science': 'Ciencia',
+      'philosophy': 'Filosofía',
+      'poetry': 'Poesía',
+      'love': 'Amor',
+      'time': 'Tiempo',
+      'life': 'Vida',
+      'night': 'Noche',
+      'journey': 'Viaje',
+      'truth': 'Verdad',
+      'dreams': 'Sueños',
+      'house': 'Casa',
+      'light': 'Luz',
+      'sun': 'Sol',
+      'earth': 'Tierra',
+      'secrets': 'Secretos',
+      'destiny': 'Destino',
+      'cities and towns': 'Ciudades',
+      'memory': 'Memoria',
+      'silence': 'Silencio',
+      'liberty': 'Libertad',
+      'hope': 'Esperanza',
+      'slavery': 'Esclavitud',
+      'good and evil': 'El bien y el mal',
+      'indians of mexico': 'Pueblos de México'
+    };
+
+    const CATEGORY_WORD_REPLACEMENTS_ES = [
+      [/\bmystery\b/gi, 'misterio'],
+      [/\bsecret\b/gi, 'secreto'],
+      [/\badventure(s)?\b/gi, (_, p) => (p ? 'aventuras' : 'aventura')],
+      [/\badventurers\b/gi, 'aventureros'],
+      [/\bjuvenile\b/gi, 'juvenil'],
+      [/\bfiction\b/gi, 'ficción'],
+      [/\bstories\b/gi, 'historias'],
+      [/\bstory\b/gi, 'historia'],
+      [/\bhistory\b/gi, 'historia'],
+      [/\bscience\b/gi, 'ciencia'],
+      [/\bphilosophy\b/gi, 'filosofía'],
+      [/\bpoetry\b/gi, 'poesía'],
+      [/\bnovel(s)?\b/gi, (_, p) => (p ? 'novelas' : 'novela')],
+      [/\bghost(s)?\b/gi, (_, p) => (p ? 'fantasmas' : 'fantasma')],
+      [/\btime travel\b/gi, 'viajes en el tiempo'],
+      [/\btime\b/gi, 'tiempo'],
+      [/\blove\b/gi, 'amor'],
+      [/\blife\b/gi, 'vida'],
+      [/\bnight\b/gi, 'noche'],
+      [/\bjourney\b/gi, 'viaje'],
+      [/\btruth\b/gi, 'verdad'],
+      [/\bdream(s)?\b/gi, (_, p) => (p ? 'sueños' : 'sueño')],
+      [/\blight\b/gi, 'luz'],
+      [/\bsun\b/gi, 'sol'],
+      [/\bearth\b/gi, 'tierra'],
+      [/\bmemory\b/gi, 'memoria'],
+      [/\bsilence\b/gi, 'silencio'],
+      [/\bhope\b/gi, 'esperanza'],
+      [/\bslavery\b/gi, 'esclavitud'],
+      [/\bof the\b/gi, 'de los'],
+      [/\bof\b/gi, 'de'],
+      [/\band\b/gi, 'y'],
+      [/\bthe\b/gi, 'el']
+    ];
+
+    function translateCategoryToSpanish(rawCategory) {
+      const clean = String(rawCategory || '').replace(/\s+/g, ' ').trim();
+      if (!clean) return '';
+      const lower = clean.toLowerCase();
+      if (CATEGORY_TRANSLATIONS_ES[lower]) {
+        return CATEGORY_TRANSLATIONS_ES[lower];
+      }
+
+      let out = clean;
+      for (const [regex, replacement] of CATEGORY_WORD_REPLACEMENTS_ES) {
+        out = out.replace(regex, replacement);
+      }
+      out = out.replace(/\s{2,}/g, ' ').trim();
+      return out.charAt(0).toUpperCase() + out.slice(1);
+    }
+
     let cachedBooksCatalog = [];
     let visibleLimit = PAGE_SIZE;
     let apiPageIndex = 1;
     let googleStartIndex = 0;
     let isFetchingMoreBooks = false;
     let canFetchMoreFromApi = true;
-    let activeSearchSignature = '';
 
     function pickRandomSpanishWord(excludeWord = '') {
       const normalizedExclude = String(excludeWord || '').trim().toLowerCase();
@@ -724,13 +813,24 @@
       }
     }
 
-    function buildGooglePdfSearchUrl(title, authorsText) {
+    // Construye la URL de búsqueda en Google con IA (udm=50&hl=es) preguntando
+    // con qué título salió a la venta el libro en español y el formato filetype:pdf
+    function buildGoogleAiBookSearchUrl(title, authorsText) {
       const cleanTitle = (title || '').trim();
       const firstAuthor = (authorsText || '').split(',')[0].trim();
-      const query = firstAuthor
-        ? `"${cleanTitle}" ${firstAuthor} filetype:pdf`
-        : `"${cleanTitle}" filetype:pdf`;
-      return `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+      const authorPart = firstAuthor && firstAuthor.toLowerCase() !== 'autor no especificado'
+        ? ` de ${firstAuthor}`
+        : '';
+      const authorSlug = firstAuthor && firstAuthor.toLowerCase() !== 'autor no especificado'
+        ? `${firstAuthor.toLowerCase().replace(/\s+/g, '+')}+`
+        : '';
+
+      const promptText =
+        `dime con qué título salió a la venta el libro "${cleanTitle}"${authorPart} en español y me vas a dar el código en este formato: \n` +
+        `https://www.google.com/search?q=%22resultado%22+${authorSlug}filetype%3Apdf`;
+
+      const encodedQ = encodeURIComponent(promptText).replace(/%20/g, '+');
+      return `https://www.google.com/search?udm=50&hl=es&q=${encodedQ}`;
     }
 
     function isSpanishEdition(langsInput) {
@@ -738,21 +838,14 @@
       return langs.some(code => code === 'spa' || code === 'es' || code.startsWith('es-'));
     }
 
-    function isEnglishEdition(langsInput) {
-      const langs = Array.isArray(langsInput) ? langsInput.map(l => String(l).toLowerCase()) : [];
-      return langs.some(code => code === 'eng' || code === 'en' || code.startsWith('en-'));
-    }
-
-    function hasSpanishOrEnglishEdition(doc) {
-      return isSpanishEdition(doc.language) || isEnglishEdition(doc.language);
-    }
-
     function formatLanguageLabel(langsInput) {
-      const hasEs = isSpanishEdition(langsInput);
-      const hasEn = isEnglishEdition(langsInput);
-      if (hasEs && hasEn) return 'Español / EN';
-      if (hasEs) return 'Español';
-      if (hasEn) return 'English';
+      if (Array.isArray(langsInput) && langsInput.length) {
+        const cleanCodes = Array.from(
+          new Set(langsInput.map(l => String(l).trim().toUpperCase()).filter(Boolean))
+        );
+        if (cleanCodes.includes('SPA') || cleanCodes.includes('ES')) return 'Español';
+        return cleanCodes.slice(0, 2).join(' / ');
+      }
       return 'Español';
     }
 
@@ -779,24 +872,22 @@
         const prev = mapByKey.get(key);
         if (!prev) {
           mapByKey.set(key, incoming);
+        } else if (incoming.isEs && !prev.isEs) {
+          mapByKey.set(key, {
+            ...incoming,
+            coverUrl: incoming.coverUrl || prev.coverUrl,
+            ratingNum: incoming.ratingNum !== null ? incoming.ratingNum : prev.ratingNum,
+            pages: incoming.pages || prev.pages,
+            categories: Array.from(new Set([...(incoming.categories || []), ...(prev.categories || [])])).slice(0, 5)
+          });
         } else {
-          if (incoming.isEs && !prev.isEs) {
-            mapByKey.set(key, {
-              ...incoming,
-              coverUrl: incoming.coverUrl || prev.coverUrl,
-              ratingNum: incoming.ratingNum !== null ? incoming.ratingNum : prev.ratingNum,
-              pages: incoming.pages || prev.pages,
-              categories: Array.from(new Set([...(incoming.categories || []), ...(prev.categories || [])])).slice(0, 5)
-            });
-          } else {
-            mapByKey.set(key, {
-              ...prev,
-              coverUrl: prev.coverUrl || incoming.coverUrl,
-              ratingNum: prev.ratingNum !== null ? prev.ratingNum : incoming.ratingNum,
-              pages: prev.pages || incoming.pages,
-              categories: Array.from(new Set([...(prev.categories || []), ...(incoming.categories || [])])).slice(0, 5)
-            });
-          }
+          mapByKey.set(key, {
+            ...prev,
+            coverUrl: prev.coverUrl || incoming.coverUrl,
+            ratingNum: prev.ratingNum !== null ? prev.ratingNum : incoming.ratingNum,
+            pages: prev.pages || incoming.pages,
+            categories: Array.from(new Set([...(prev.categories || []), ...(incoming.categories || [])])).slice(0, 5)
+          });
         }
       }
 
@@ -805,20 +896,20 @@
 
     function syncCategoriesFromBooks(books) {
       const previousSelection = categorySelect.value;
-      const categorySet = new Set();
+      const categoryMap = new Map();
 
       for (const book of books) {
         if (Array.isArray(book.categories)) {
           for (const cat of book.categories) {
             const cleanCat = normalizeCategoryTag(cat);
-            if (cleanCat) {
-              categorySet.add(cleanCat);
+            if (cleanCat && !categoryMap.has(cleanCat)) {
+              categoryMap.set(cleanCat, translateCategoryToSpanish(cleanCat));
             }
           }
         }
       }
 
-      const sortedCategories = Array.from(categorySet).sort((a, b) => a.localeCompare(b, 'es'));
+      const sortedEntries = Array.from(categoryMap.entries()).sort((a, b) => a[1].localeCompare(b[1], 'es'));
 
       categorySelect.innerHTML = '';
       const allOption = document.createElement('option');
@@ -826,14 +917,14 @@
       allOption.textContent = 'Todas las categorías';
       categorySelect.appendChild(allOption);
 
-      for (const cat of sortedCategories) {
+      for (const [rawCat, labelEs] of sortedEntries) {
         const opt = document.createElement('option');
-        opt.value = cat;
-        opt.textContent = cat;
+        opt.value = rawCat;
+        opt.textContent = labelEs;
         categorySelect.appendChild(opt);
       }
 
-      if (previousSelection && sortedCategories.includes(previousSelection)) {
+      if (previousSelection && categoryMap.has(previousSelection)) {
         categorySelect.value = previousSelection;
       } else {
         categorySelect.value = '';
@@ -855,7 +946,7 @@
 
       for (const book of books) {
         const card = document.createElement('a');
-        card.href = buildGooglePdfSearchUrl(book.title, book.authors);
+        card.href = buildGoogleAiBookSearchUrl(book.title, book.authors);
         card.target = '_blank';
         card.rel = 'noopener noreferrer';
         card.className =
@@ -908,9 +999,10 @@
         topBlock.appendChild(authorEl);
 
         if (Array.isArray(book.categories) && book.categories.length) {
+          const translatedCats = book.categories.slice(0, 2).map(c => translateCategoryToSpanish(c));
           const catEl = document.createElement('p');
           catEl.className = 'text-[11px] text-slate-400 line-clamp-1';
-          catEl.textContent = book.categories.slice(0, 2).join(' • ');
+          catEl.textContent = translatedCats.join(' • ');
           topBlock.appendChild(catEl);
         }
 
@@ -935,12 +1027,12 @@
         statsGroup.appendChild(pagesSpan);
         statsGroup.appendChild(ratingSpan);
 
-        const pdfBadge = document.createElement('span');
-        pdfBadge.className = 'text-indigo-300 group-hover:text-indigo-200 font-semibold shrink-0';
-        pdfBadge.textContent = 'PDF ↗';
+        const aiSearchBadge = document.createElement('span');
+        aiSearchBadge.className = 'text-indigo-300 group-hover:text-indigo-200 font-semibold shrink-0';
+        aiSearchBadge.textContent = 'IA + PDF ↗';
 
         footerRow.appendChild(statsGroup);
-        footerRow.appendChild(pdfBadge);
+        footerRow.appendChild(aiSearchBadge);
 
         rightContent.appendChild(topBlock);
         rightContent.appendChild(descEl);
@@ -973,10 +1065,6 @@
         fields: 'key,title,author_name,cover_i,number_of_pages_median,ratings_average,first_publish_year,subject,language'
       });
 
-      if (rawQuery || categoryFilter) {
-        params.set('lang', 'spa');
-      }
-
       const url = `https://openlibrary.org/search.json?${params.toString()}`;
       const res = await fetch(url);
       if (!res.ok) {
@@ -987,7 +1075,7 @@
       const docs = Array.isArray(data.docs) ? data.docs : [];
 
       return docs
-        .filter(doc => doc && doc.title && hasSpanishOrEnglishEdition(doc))
+        .filter(doc => doc && doc.title)
         .map((doc) => {
           const title = String(doc.title).trim();
           const authors = Array.isArray(doc.author_name) && doc.author_name.length
@@ -1011,7 +1099,8 @@
             : '';
 
           const yearText = doc.first_publish_year ? `Publicado en ${doc.first_publish_year}.` : '';
-          const subjectsText = categories.length ? `Temas: ${categories.slice(0, 3).join(', ')}.` : '';
+          const translatedSubjects = categories.slice(0, 3).map(c => translateCategoryToSpanish(c));
+          const subjectsText = translatedSubjects.length ? `Temas: ${translatedSubjects.join(', ')}.` : '';
           const description = [yearText, subjectsText].filter(Boolean).join(' ') || 'Sin descripción disponible.';
 
           const isEs = isSpanishEdition(doc.language);
@@ -1036,15 +1125,15 @@
       const fullQuery = categoryFilter ? `${baseTerm} subject:${categoryFilter}` : baseTerm;
 
       const fetchLang = async (lang) => {
-        const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(fullQuery)}&langRestrict=${lang}&startIndex=${startIndex}&maxResults=15`;
+        const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(fullQuery)}&langRestrict=${lang}&startIndex=${startIndex}&maxResults=12`;
         const res = await fetch(url);
         if (!res.ok) return [];
         const data = await res.json();
         return Array.isArray(data.items) ? data.items.map(item => ({ item, lang })) : [];
       };
 
-      const [esList, enList] = await Promise.all([fetchLang('es'), fetchLang('en')]);
-      const combined = [...esList, ...enList];
+      const [esList, enList, frList] = await Promise.all([fetchLang('es'), fetchLang('en'), fetchLang('fr')]);
+      const combined = [...esList, ...enList, ...frList];
 
       return combined
         .map(({ item, lang }) => {
@@ -1079,6 +1168,8 @@
               .join(' ') ||
             'Sin descripción disponible.';
 
+          const detectedCode = (info.language || lang || '').toUpperCase();
+
           return {
             title,
             authors,
@@ -1087,8 +1178,8 @@
             categories,
             coverUrl,
             description,
-            isEs: lang === 'es',
-            langLabel: lang === 'es' ? 'Español' : 'English'
+            isEs: lang === 'es' || detectedCode === 'ES',
+            langLabel: (lang === 'es' || detectedCode === 'ES') ? 'Español' : (detectedCode || 'Otro idioma')
           };
         })
         .filter(Boolean);
@@ -1110,6 +1201,7 @@
       return Number(b.isEs) - Number(a.isEs);
     }
 
+    // Filtra usando el valor exacto de categoría sin romperlo
     function getFilteredCatalog() {
       const selectedCategory = categorySelect.value.trim().toLowerCase();
       const minRating = parseFloat(minRatingSelect.value || '0') || 0;
@@ -1134,12 +1226,15 @@
       const visibleBooks = allMatching.slice(0, visibleLimit);
       const spanishVisible = visibleBooks.filter(b => b.isEs).length;
       const rawQuery = (bookQueryInput.value || '').trim().replace(/\s+/g, ' ');
+      const selectedCategoryLabel = categorySelect.value
+        ? (categorySelect.options[categorySelect.selectedIndex]?.textContent || categorySelect.value)
+        : '';
 
       const parts = [];
       if (rawQuery) parts.push(`Palabra: "${rawQuery}"`);
       parts.push(`Mostrando ${visibleBooks.length} de ${allMatching.length} libro(s) (${spanishVisible} en español • ${sourceName})`);
       parts.push('Mejor rating primero • sin rating al final');
-      if (categorySelect.value) parts.push(`Categoría: ${categorySelect.value}`);
+      if (selectedCategoryLabel) parts.push(`Categoría: ${selectedCategoryLabel}`);
       if (parseFloat(minRatingSelect.value || '0') > 0) parts.push(`Rating ${parseFloat(minRatingSelect.value).toFixed(1)}+`);
 
       renderBookCards(visibleBooks, allMatching.length, `${parts.join(' • ')}.`);
@@ -1168,7 +1263,7 @@
       if (!batch.length) {
         try {
           batch = await fetchGoogleBooks(rawQuery, selectedCategory, googleStartIndex);
-          googleStartIndex += 15;
+          googleStartIndex += 12;
           sourceName = 'Google Books';
         } catch (err) {
           console.error('Error al cargar más libros:', err);
@@ -1182,7 +1277,7 @@
         if (cachedBooksCatalog.length === previousLength) {
           try {
             const extraGoogle = await fetchGoogleBooks(rawQuery, selectedCategory, googleStartIndex);
-            googleStartIndex += 15;
+            googleStartIndex += 12;
             if (extraGoogle.length) {
               mergeBooksIntoCatalog(extraGoogle);
             } else {
@@ -1202,7 +1297,6 @@
     async function resetAndLoadBooks() {
       const rawQuery = (bookQueryInput.value || '').trim().replace(/\s+/g, ' ');
       const selectedCategory = categorySelect.value.trim();
-      activeSearchSignature = `${rawQuery.toLowerCase()}__${selectedCategory.toLowerCase()}`;
 
       cachedBooksCatalog = [];
       visibleLimit = PAGE_SIZE;
@@ -1211,7 +1305,7 @@
       canFetchMoreFromApi = true;
       isFetchingMoreBooks = false;
 
-      booksStatusText.textContent = 'Buscando libros en español y categorías desde la API...';
+      booksStatusText.textContent = 'Buscando libros y traduciendo categorías...';
       booksGrid.innerHTML = '';
 
       await fetchNextApiBatch();
