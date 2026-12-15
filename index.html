@@ -33,7 +33,7 @@
 
     .editor-metrics {
       font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      font-size: 1.0625rem;
+      font-size: 17px;
       line-height: 1.75;
       letter-spacing: normal;
       word-spacing: normal;
@@ -100,6 +100,34 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <!-- Control de tamaño de fuente del textarea -->
+          <div class="flex items-center gap-1 bg-slate-800 border border-slate-700 rounded-lg px-1.5 py-1 text-xs text-slate-300">
+            <button
+              id="decreaseFontBtn"
+              type="button"
+              title="Reducir tamaño de fuente"
+              class="w-6 h-6 rounded hover:bg-slate-700 text-slate-200 font-semibold flex items-center justify-center transition cursor-pointer"
+            >
+              A−
+            </button>
+            <button
+              id="resetFontBtn"
+              type="button"
+              title="Restablecer tamaño de fuente (17px)"
+              class="px-1.5 py-0.5 rounded hover:bg-slate-700 text-indigo-300 font-mono text-[11px] transition cursor-pointer"
+            >
+              <span id="fontSizeValue">17</span>px
+            </button>
+            <button
+              id="increaseFontBtn"
+              type="button"
+              title="Aumentar tamaño de fuente"
+              class="w-6 h-6 rounded hover:bg-slate-700 text-slate-200 font-semibold flex items-center justify-center transition cursor-pointer"
+            >
+              A+
+            </button>
+          </div>
+
           <label class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer select-none">
             <input id="autoScrollToggle" type="checkbox" checked class="accent-indigo-500 rounded cursor-pointer" />
             <span>Auto-scroll</span>
@@ -364,6 +392,7 @@
 
   <script>
     const synth = window.speechSynthesis;
+    const STORAGE_KEY = 'voxstudio_tts_state_v1';
 
     // Elementos del DOM
     const textInput = document.getElementById('textInput');
@@ -378,6 +407,11 @@
     const pasteBtn = document.getElementById('pasteBtn');
     const clearBtn = document.getElementById('clearBtn');
     const clearPasteReadBtn = document.getElementById('clearPasteReadBtn');
+
+    const decreaseFontBtn = document.getElementById('decreaseFontBtn');
+    const increaseFontBtn = document.getElementById('increaseFontBtn');
+    const resetFontBtn = document.getElementById('resetFontBtn');
+    const fontSizeValue = document.getElementById('fontSizeValue');
 
     const rateSlider = document.getElementById('rateSlider');
     const rateValue = document.getElementById('rateValue');
@@ -414,6 +448,12 @@
       downloadMp3Btn.classList.add('hidden');
     }
 
+    // Tamaño de fuente del textarea (en px)
+    const DEFAULT_FONT_SIZE = 17;
+    const MIN_FONT_SIZE = 13;
+    const MAX_FONT_SIZE = 34;
+    let currentFontSize = DEFAULT_FONT_SIZE;
+
     // Estado de reproducción continua
     let voices = [];
     let chunks = [];
@@ -424,6 +464,70 @@
     let isPaused = false;
     let speechSessionId = 0;
     let hasValidCursor = false;
+    let savedVoiceName = '';
+    let pendingCursorPos = 0;
+    let lastReadOffset = 0;
+
+    // =========================================================================
+    // PERSISTENCIA LOCAL (localStorage)
+    // =========================================================================
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (err) {
+        console.warn('No se pudo leer el estado guardado en localStorage:', err);
+        return null;
+      }
+    }
+
+    function getActiveCursorPosition() {
+      if (document.activeElement === textInput && typeof textInput.selectionStart === 'number') {
+        const pos = Math.max(0, Math.min(textInput.value.length, textInput.selectionStart));
+        pendingCursorPos = pos;
+        return pos;
+      }
+      if (typeof pendingCursorPos === 'number' && pendingCursorPos > 0) {
+        return Math.max(0, Math.min(textInput.value.length, pendingCursorPos));
+      }
+      if (typeof lastReadOffset === 'number' && lastReadOffset > 0) {
+        return Math.max(0, Math.min(textInput.value.length, lastReadOffset));
+      }
+      return 0;
+    }
+
+    function saveState() {
+      try {
+        const cursorPos = getActiveCursorPosition();
+        const payload = {
+          fontSize: currentFontSize,
+          rate: parseFloat(rateSlider.value),
+          text: textInput.value,
+          cursorPos,
+          lastReadOffset: Math.max(0, Math.min(textInput.value.length, lastReadOffset)),
+          hasValidCursor: hasValidCursor || cursorPos > 0,
+          voiceName: voiceSelect.value || savedVoiceName || ''
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        console.warn('No se pudo guardar el estado en localStorage:', err);
+      }
+    }
+
+    function syncCursorPosition(moveSelection = false) {
+      if (document.activeElement === textInput && typeof textInput.selectionStart === 'number') {
+        pendingCursorPos = Math.max(0, Math.min(textInput.value.length, textInput.selectionStart));
+        if (pendingCursorPos > 0) {
+          hasValidCursor = true;
+        }
+      }
+      if (moveSelection && typeof textInput.setSelectionRange === 'function') {
+        const safePos = Math.max(0, Math.min(textInput.value.length, pendingCursorPos));
+        textInput.setSelectionRange(safePos, safePos);
+      }
+      saveState();
+    }
 
     // Estado de captura de audio del sistema
     let isRecordingMp3 = false;
@@ -432,6 +536,89 @@
     let audioProcessor = null;
     let recordedLeftChannel = [];
     let recordedSampleRate = 48000;
+
+    // Limpiar texto pegado para evitar cortes por saltos de línea, símbolos corruptos y viñetas sueltas
+    function cleanTextForTTS(rawText) {
+      if (!rawText) return '';
+
+      let cleaned = rawText
+        .replace(/[\uE000-\uF8FF]/g, ' ')
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ' ');
+
+      const lines = cleaned.split(/\r\n|\r|\n/);
+      const processedParts = [];
+
+      for (const line of lines) {
+        let trimmed = line.trim();
+        if (!trimmed) continue;
+
+        if (/^[•●▪➢\-*.…]+$/.test(trimmed)) continue;
+
+        const hadBullet = /^[•●▪➢\-*]\s*/.test(trimmed);
+        trimmed = trimmed.replace(/^[•●▪➢\-*]\s*/, '');
+        if (!trimmed) continue;
+
+        if (hadBullet && processedParts.length > 0) {
+          const prev = processedParts[processedParts.length - 1];
+          if (!/[.!?…]$/.test(prev)) {
+            processedParts[processedParts.length - 1] = `${prev}.`;
+          }
+        }
+
+        processedParts.push(trimmed);
+      }
+
+      return processedParts
+        .join(' ')
+        .replace(/\s{2,}/g, ' ')
+        .replace(/\.\s*\./g, '.')
+        .trim();
+    }
+
+    function insertCleanedTextAtCursor(cleanedText) {
+      if (!cleanedText) return;
+      const start = typeof textInput.selectionStart === 'number' ? textInput.selectionStart : pendingCursorPos;
+      const end = typeof textInput.selectionEnd === 'number' ? textInput.selectionEnd : start;
+
+      const before = textInput.value.slice(0, start);
+      const after = textInput.value.slice(end);
+      const needsLeadingSpace = before.length > 0 && !/\s$/.test(before) && !/^[.,!?;:…)]/.test(cleanedText);
+      const needsTrailingSpace = after.length > 0 && !/^\s/.test(after) && !/[([{]$/.test(cleanedText);
+
+      const finalInsert = `${needsLeadingSpace ? ' ' : ''}${cleanedText}${needsTrailingSpace ? ' ' : ''}`;
+      textInput.value = before + finalInsert + after;
+
+      const newCursorPos = start + finalInsert.length;
+      textInput.setSelectionRange(newCursorPos, newCursorPos);
+      pendingCursorPos = newCursorPos;
+      lastReadOffset = newCursorPos;
+      hasValidCursor = true;
+      updateMetrics();
+      saveState();
+    }
+
+    function updateFontSize(newSize, shouldSave = true) {
+      const clamped = Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, Math.round(newSize)));
+      currentFontSize = clamped;
+      const pxValue = `${clamped}px`;
+      textInput.style.fontSize = pxValue;
+      highlightBackdrop.style.fontSize = pxValue;
+      fontSizeValue.textContent = String(clamped);
+
+      const activeMark = document.getElementById('activeMark');
+      if (activeMark && autoScrollToggle.checked) {
+        const targetScrollTop = Math.max(
+          0,
+          activeMark.offsetTop - (textInput.clientHeight / 2) + (activeMark.offsetHeight / 2)
+        );
+        textInput.scrollTop = targetScrollTop;
+        highlightBackdrop.scrollTop = targetScrollTop;
+      }
+
+      if (shouldSave) {
+        saveState();
+      }
+    }
 
     function populateVoices() {
       const allVoices = synth.getVoices();
@@ -453,7 +640,7 @@
         return a.name.localeCompare(b.name);
       });
 
-      const previousSelection = voiceSelect.value;
+      const desiredVoice = voiceSelect.value || savedVoiceName;
       voiceSelect.innerHTML = '';
 
       if (!sortedVoices.length) {
@@ -472,20 +659,84 @@
         voiceSelect.appendChild(option);
       });
 
-      if (previousSelection && sortedVoices.some(v => v.name === previousSelection)) {
-        voiceSelect.value = previousSelection;
+      if (desiredVoice && sortedVoices.some(v => v.name === desiredVoice)) {
+        voiceSelect.value = desiredVoice;
+        savedVoiceName = desiredVoice;
+      } else if (voiceSelect.value) {
+        savedVoiceName = voiceSelect.value;
       }
     }
 
+    function applyInitialSavedState() {
+      const saved = loadSavedState();
+      if (!saved) {
+        updateFontSize(DEFAULT_FONT_SIZE, false);
+        updateMetrics();
+        return;
+      }
+
+      if (typeof saved.fontSize === 'number' && !Number.isNaN(saved.fontSize)) {
+        updateFontSize(saved.fontSize, false);
+      } else {
+        updateFontSize(DEFAULT_FONT_SIZE, false);
+      }
+
+      if (typeof saved.rate === 'number' && !Number.isNaN(saved.rate)) {
+        const clampedRate = Math.min(2.5, Math.max(0.5, parseFloat(saved.rate.toFixed(1))));
+        rateSlider.value = clampedRate;
+        rateValue.textContent = clampedRate.toFixed(1);
+      }
+
+      if (typeof saved.text === 'string') {
+        textInput.value = saved.text;
+      }
+
+      const rawCursor = typeof saved.cursorPos === 'number' && !Number.isNaN(saved.cursorPos) ? saved.cursorPos : 0;
+      const rawOffset = typeof saved.lastReadOffset === 'number' && !Number.isNaN(saved.lastReadOffset) ? saved.lastReadOffset : 0;
+      const chosenPos = Math.max(0, Math.min(textInput.value.length, rawCursor > 0 ? rawCursor : rawOffset));
+
+      pendingCursorPos = chosenPos;
+      lastReadOffset = rawOffset > 0 ? Math.max(0, Math.min(textInput.value.length, rawOffset)) : chosenPos;
+      hasValidCursor = Boolean(saved.hasValidCursor) || chosenPos > 0;
+
+      if (chosenPos > 0) {
+        textInput.setSelectionRange(chosenPos, chosenPos);
+      }
+
+      if (typeof saved.voiceName === 'string') {
+        savedVoiceName = saved.voiceName;
+      }
+
+      updateMetrics();
+    }
+
+    applyInitialSavedState();
     populateVoices();
     if (speechSynthesis.onvoiceschanged !== undefined) {
       speechSynthesis.onvoiceschanged = populateVoices;
     }
 
-    ['click', 'keyup', 'focus'].forEach((evt) => {
+    ['click', 'keyup', 'select'].forEach((evt) => {
       textInput.addEventListener(evt, () => {
-        hasValidCursor = true;
+        if (typeof textInput.selectionStart === 'number') {
+          pendingCursorPos = Math.max(0, Math.min(textInput.value.length, textInput.selectionStart));
+          lastReadOffset = pendingCursorPos;
+          hasValidCursor = true;
+          saveState();
+        }
       });
+    });
+
+    textInput.addEventListener('focus', () => {
+      if (typeof textInput.selectionStart === 'number') {
+        pendingCursorPos = Math.max(0, Math.min(textInput.value.length, textInput.selectionStart));
+        hasValidCursor = true;
+        saveState();
+      }
+    });
+
+    textInput.addEventListener('blur', () => {
+      syncCursorPosition(false);
     });
 
     textInput.addEventListener('scroll', () => {
@@ -502,12 +753,35 @@
 
     textInput.addEventListener('input', () => {
       hasValidCursor = true;
+      if (typeof textInput.selectionStart === 'number') {
+        pendingCursorPos = Math.max(0, Math.min(textInput.value.length, textInput.selectionStart));
+        lastReadOffset = pendingCursorPos;
+      }
       updateMetrics();
+      saveState();
       if (isPlaying) {
         stopSpeech(false);
       } else {
         clearHighlight();
       }
+    });
+
+    // Intercepta Ctrl+V / pegado para limpiar el texto automáticamente
+    textInput.addEventListener('paste', (e) => {
+      const clipboardData = e.clipboardData || window.clipboardData;
+      if (!clipboardData) return;
+      const pastedText = clipboardData.getData('text');
+      if (!pastedText) return;
+
+      e.preventDefault();
+      if (isPlaying) {
+        stopSpeech(false);
+      } else {
+        clearHighlight();
+      }
+
+      const cleaned = cleanTextForTTS(pastedText);
+      insertCleanedTextAtCursor(cleaned);
     });
 
     function escapeHTML(str) {
@@ -543,20 +817,25 @@
     }
 
     function getStartIndexFromCursor(rawText) {
-      if (!hasValidCursor) return 0;
+      const candidatePos = (document.activeElement === textInput && typeof textInput.selectionStart === 'number' && textInput.selectionStart > 0)
+        ? textInput.selectionStart
+        : (pendingCursorPos > 0 ? pendingCursorPos : lastReadOffset);
 
-      const cursorPos = textInput.selectionStart;
-      if (typeof cursorPos !== 'number' || cursorPos <= 0 || cursorPos >= rawText.length) {
+      if (!hasValidCursor && candidatePos <= 0) {
         return 0;
       }
 
-      const remainingAfterCursor = rawText.slice(cursorPos);
+      if (typeof candidatePos !== 'number' || candidatePos <= 0 || candidatePos >= rawText.length) {
+        return 0;
+      }
+
+      const remainingAfterCursor = rawText.slice(candidatePos);
       if (!remainingAfterCursor.trim()) {
         return 0;
       }
 
-      let wordStart = cursorPos;
-      if (!/\s/.test(rawText[cursorPos])) {
+      let wordStart = candidatePos;
+      if (!/\s/.test(rawText[candidatePos])) {
         while (wordStart > 0 && !/\s/.test(rawText[wordStart - 1])) {
           wordStart--;
         }
@@ -569,56 +848,72 @@
       return wordStart >= rawText.length ? 0 : wordStart;
     }
 
-    function splitTextIntoIndexedChunks(rawText, startOffset = 0, maxLength = 250) {
+    // Divide el texto en bloques priorizando puntos finales (., !, ?, …) y evitando cortar en comas o guiones
+    function splitTextIntoIndexedChunks(rawText, startOffset = 0, maxLength = 750) {
       const result = [];
       const subText = rawText.slice(startOffset);
-      const sentenceRegex = /[^.!?\n]+(?:[.!?…]+["'»”)]*|\n+|$)/g;
+      const sentenceRegex = /[^.!?…]+(?:[.!?…]+["'»”)\]]*|$)/g;
       let match;
+
+      const pendingSentences = [];
 
       while ((match = sentenceRegex.exec(subText)) !== null) {
         const segment = match[0];
         const baseOffset = startOffset + match.index;
-
         if (!segment.trim()) continue;
 
-        if (segment.length <= maxLength) {
-          const leadingSpaces = segment.match(/^\s*/)[0].length;
-          const trailingSpaces = segment.match(/\s*$/)[0].length;
-          result.push({
-            text: segment.trim(),
-            start: baseOffset + leadingSpaces,
-            end: baseOffset + segment.length - trailingSpaces
-          });
+        const leadingSpaces = segment.match(/^\s*/)[0].length;
+        const trailingSpaces = segment.match(/\s*$/)[0].length;
+        const start = baseOffset + leadingSpaces;
+        const end = baseOffset + segment.length - trailingSpaces;
+        const text = segment.trim();
+
+        if (text.length <= maxLength) {
+          pendingSentences.push({ text, start, end });
         } else {
           let localOffset = 0;
-          while (localOffset < segment.length) {
-            let sliceLen = Math.min(maxLength, segment.length - localOffset);
+          while (localOffset < text.length) {
+            let sliceLen = Math.min(maxLength, text.length - localOffset);
 
-            if (localOffset + sliceLen < segment.length) {
-              const sub = segment.slice(localOffset, localOffset + sliceLen);
-              const delimiters = ['; ', ': ', ', ', ' — ', ' - ', ' '];
-              for (const delim of delimiters) {
-                const idx = sub.lastIndexOf(delim);
-                if (idx > maxLength * 0.35) {
-                  sliceLen = idx + delim.trimEnd().length;
-                  break;
-                }
+            if (localOffset + sliceLen < text.length) {
+              const windowSlice = text.slice(localOffset, localOffset + sliceLen);
+              const lastSpace = windowSlice.lastIndexOf(' ');
+              if (lastSpace > maxLength * 0.4) {
+                sliceLen = lastSpace;
               }
             }
 
-            const piece = segment.slice(localOffset, localOffset + sliceLen);
-            if (piece.trim()) {
-              const leadingSpaces = piece.match(/^\s*/)[0].length;
-              const trailingSpaces = piece.match(/\s*$/)[0].length;
-              result.push({
-                text: piece.trim(),
-                start: baseOffset + localOffset + leadingSpaces,
-                end: baseOffset + localOffset + piece.length - trailingSpaces
+            const piece = text.slice(localOffset, localOffset + sliceLen).trim();
+            if (piece) {
+              const pieceStart = start + localOffset + text.slice(localOffset, localOffset + sliceLen).search(/\S/);
+              pendingSentences.push({
+                text: piece,
+                start: Math.max(start, pieceStart),
+                end: Math.min(end, Math.max(start, pieceStart) + piece.length)
               });
             }
             localOffset += sliceLen;
+            while (localOffset < text.length && /\s/.test(text[localOffset])) {
+              localOffset++;
+            }
           }
         }
+      }
+
+      let currentGroup = null;
+      for (const item of pendingSentences) {
+        if (!currentGroup) {
+          currentGroup = { ...item };
+        } else if (currentGroup.text.length + 1 + item.text.length <= maxLength) {
+          currentGroup.text = `${currentGroup.text} ${item.text}`;
+          currentGroup.end = item.end;
+        } else {
+          result.push(currentGroup);
+          currentGroup = { ...item };
+        }
+      }
+      if (currentGroup) {
+        result.push(currentGroup);
       }
 
       return result;
@@ -675,6 +970,11 @@
         utterance.onstart = () => {
           if (sessionId !== speechSessionId) return;
           currentChunkIndex = idx;
+          lastReadOffset = chunkObj.start;
+          pendingCursorPos = chunkObj.start;
+          hasValidCursor = true;
+          saveState();
+
           highlightRange(chunkObj.start, chunkObj.end);
 
           const progressPercent = Math.round(((idx + 1) / chunks.length) * 100);
@@ -690,6 +990,10 @@
           if (idx === chunks.length - 1) {
             isPlaying = false;
             isPaused = false;
+            lastReadOffset = 0;
+            pendingCursorPos = 0;
+            hasValidCursor = false;
+            saveState();
             progressBar.style.width = '100%';
             clearHighlight();
 
@@ -730,7 +1034,12 @@
 
       if (fromChunkIndex === null) {
         const startOffset = getStartIndexFromCursor(rawText);
-        chunks = splitTextIntoIndexedChunks(rawText, startOffset, 250);
+        lastReadOffset = startOffset;
+        pendingCursorPos = startOffset;
+        hasValidCursor = true;
+        saveState();
+
+        chunks = splitTextIntoIndexedChunks(rawText, startOffset, 750);
         currentChunkIndex = 0;
         nextQueueIndex = 0;
       } else {
@@ -784,10 +1093,14 @@
       }
     }
 
-    function updateRate(newRate) {
+    function updateRate(newRate, shouldSave = true) {
       const clamped = Math.min(2.5, Math.max(0.5, parseFloat(newRate.toFixed(1))));
       rateSlider.value = clamped;
       rateValue.textContent = clamped.toFixed(1);
+
+      if (shouldSave) {
+        saveState();
+      }
 
       if (isPlaying && !isPaused) {
         startSpeech(currentChunkIndex, false);
@@ -830,8 +1143,6 @@
       }
 
       try {
-        // Sin preferCurrentTab y con systemAudio: 'include' para habilitar
-        // "Toda la pantalla (Entire Screen)" + "Compartir también el audio del sistema"
         captureStream = await navigator.mediaDevices.getDisplayMedia({
           video: {
             displaySurface: 'monitor'
@@ -880,7 +1191,6 @@
         };
 
         isRecordingMp3 = true;
-        // Pequeña espera de 200 ms para estabilizar el stream antes de empezar a hablar
         setTimeout(() => {
           startSpeech(null, true);
         }, 200);
@@ -978,6 +1288,10 @@
     }
 
     // Eventos de botones y modal
+    decreaseFontBtn.addEventListener('click', () => updateFontSize(currentFontSize - 2));
+    increaseFontBtn.addEventListener('click', () => updateFontSize(currentFontSize + 2));
+    resetFontBtn.addEventListener('click', () => updateFontSize(DEFAULT_FONT_SIZE));
+
     speakBtn.addEventListener('click', () => startSpeech(null, true));
     pauseBtn.addEventListener('click', togglePause);
     stopBtn.addEventListener('click', () => stopSpeech(true));
@@ -996,12 +1310,29 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !captureGuideModal.classList.contains('hidden')) {
         closeCaptureGuideModal();
+        return;
+      }
+
+      if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        if (!captureGuideModal.classList.contains('hidden')) return;
+        const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+        if (activeTag === 'button' || activeTag === 'select' || activeTag === 'input') return;
+
+        if (!isPlaying && textInput.value.trim()) {
+          e.preventDefault();
+          startSpeech(null, true);
+        }
       }
     });
 
     textInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
+        if (typeof textInput.selectionStart === 'number' && textInput.selectionStart > 0) {
+          pendingCursorPos = textInput.selectionStart;
+          lastReadOffset = textInput.selectionStart;
+          hasValidCursor = true;
+        }
         startSpeech(null, true);
       }
     });
@@ -1023,6 +1354,8 @@
     });
 
     voiceSelect.addEventListener('change', () => {
+      savedVoiceName = voiceSelect.value;
+      saveState();
       if (isPlaying && !isPaused) {
         startSpeech(currentChunkIndex, false);
       }
@@ -1031,10 +1364,14 @@
     pasteBtn.addEventListener('click', async () => {
       try {
         const clipboardText = await navigator.clipboard.readText();
-        textInput.value = clipboardText;
+        const cleaned = cleanTextForTTS(clipboardText);
+        textInput.value = cleaned;
+        pendingCursorPos = 0;
+        lastReadOffset = 0;
         hasValidCursor = false;
         updateMetrics();
         clearHighlight();
+        saveState();
       } catch (err) {
         alert('No se pudo acceder al portapapeles. Usa Ctrl+V dentro del cuadro de texto.');
       }
@@ -1043,24 +1380,32 @@
     clearBtn.addEventListener('click', () => {
       stopSpeech(false);
       textInput.value = '';
+      pendingCursorPos = 0;
+      lastReadOffset = 0;
       hasValidCursor = false;
       updateMetrics();
+      saveState();
       textInput.focus();
     });
 
     clearPasteReadBtn.addEventListener('click', async () => {
       stopSpeech(false);
       textInput.value = '';
+      pendingCursorPos = 0;
+      lastReadOffset = 0;
       hasValidCursor = false;
       updateMetrics();
       clearHighlight();
+      saveState();
 
       try {
         const clipboardText = await navigator.clipboard.readText();
-        textInput.value = clipboardText;
+        const cleaned = cleanTextForTTS(clipboardText);
+        textInput.value = cleaned;
         updateMetrics();
+        saveState();
 
-        if (clipboardText.trim()) {
+        if (cleaned.trim()) {
           startSpeech(null, false);
           pauseBtn.focus();
         } else {
@@ -1073,6 +1418,7 @@
     });
 
     window.addEventListener('beforeunload', () => {
+      syncCursorPosition(false);
       synth.cancel();
       cleanupCaptureResources();
     });
