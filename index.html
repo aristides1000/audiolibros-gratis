@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es" class="dark scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -57,36 +57,48 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
 
-  <!-- Barra superior -->
-  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-10">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+  <!-- Barra superior (Navbar) -->
+  <header class="border-b border-slate-800 bg-slate-900/85 backdrop-blur-md sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
             <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
             <line x1="12" x2="12" y1="19" y2="22"/>
           </svg>
         </div>
-        <div>
-          <h1 class="font-bold text-lg tracking-tight text-white">De Texto a Voz ✨ Gratis ✨ <span class="text-indigo-400">TTS</span></h1>
-          <p class="text-xs text-slate-400 hidden sm:block">Lectura fluida en vivo y exportación directa a MP3 100 % gratuita</p>
+        <div class="min-w-0">
+          <h1 class="font-bold text-base sm:text-lg tracking-tight text-white truncate">De Texto a Voz ✨ Gratis ✨ <span class="text-indigo-400">TTS</span></h1>
+          <p class="text-xs text-slate-400 hidden md:block">Lectura en vivo, PDFs, exportación a MP3 y catálogo de libros</p>
         </div>
-      </div>
+      </a>
 
-      <!-- Indicador de estado -->
-      <div class="flex items-center gap-2.5 bg-slate-800/80 border border-slate-700/80 px-3.5 py-1.5 rounded-full">
-        <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-slate-500 transition-colors"></span>
-        <span id="statusText" class="text-xs font-medium text-slate-300">Listo</span>
+      <!-- Navegación + Indicador de estado -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <a
+          href="#seccion-libros"
+          class="px-3.5 py-1.5 rounded-full bg-indigo-600/20 hover:bg-indigo-600/35 text-indigo-200 border border-indigo-500/40 text-xs font-semibold transition flex items-center gap-1.5"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          </svg>
+          <span>Libros</span>
+        </a>
+
+        <div class="flex items-center gap-2 bg-slate-800/80 border border-slate-700/80 px-3 py-1.5 rounded-full">
+          <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-slate-500 transition-colors"></span>
+          <span id="statusText" class="text-xs font-medium text-slate-300">Listo</span>
+        </div>
       </div>
     </div>
   </header>
 
   <!-- Contenido Principal -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-5">
+  <main id="top" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6">
 
     <!-- Panel del Editor -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl flex flex-col flex-1 overflow-hidden">
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl flex flex-col overflow-hidden">
       
       <!-- Barra de herramientas del editor -->
       <div class="px-4 py-3 border-b border-slate-800 bg-slate-900/50 flex flex-wrap items-center justify-between gap-2">
@@ -150,7 +162,7 @@
       </div>
 
       <!-- Contenedor Superpuesto: Capa de Resaltado + Textarea + Dropzone PDF -->
-      <div id="editorDropZone" class="relative flex-1 min-h-[340px] sm:min-h-[400px] bg-slate-900/40 transition-colors">
+      <div id="editorDropZone" class="relative flex-1 min-h-[340px] sm:min-h-[390px] bg-slate-900/40 transition-colors">
         <div
           id="highlightBackdrop"
           aria-hidden="true"
@@ -159,7 +171,7 @@
 
         <textarea
           id="textInput"
-          class="editor-metrics relative w-full h-full min-h-[340px] sm:min-h-[400px] bg-transparent text-slate-100 placeholder-slate-500 resize-none focus:outline-none overflow-y-auto"
+          class="editor-metrics relative w-full h-full min-h-[340px] sm:min-h-[390px] bg-transparent text-slate-100 placeholder-slate-500 resize-none focus:outline-none overflow-y-auto"
           placeholder="Escribe o pega aquí un texto, o arrastra un archivo PDF aquí para leerlo automáticamente. Haz clic en cualquier palabra para empezar a leer desde allí..."
         ></textarea>
 
@@ -198,112 +210,241 @@
       </div>
     </section>
 
-    <!-- Panel de Controles de Audio y Velocidad -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+    <!-- Panel de Controles de Audio, Velocidad y Carga de PDF -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+        
+        <!-- Botones principales de reproducción y descarga -->
+        <div class="lg:col-span-6 flex flex-wrap items-center gap-2">
+          <button
+            id="speakBtn"
+            type="button"
+            class="flex-1 sm:flex-none px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-semibold text-sm shadow-lg shadow-indigo-600/20 transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>Enviar / Leer</span>
+          </button>
+
+          <button
+            id="pauseBtn"
+            type="button"
+            disabled
+            title="Atajo activo: Enter o Espacio para pausar/reanudar"
+            class="px-3.5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-medium text-sm border border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <svg id="pauseIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+            <span id="pauseText">Pausar</span>
+          </button>
+
+          <button
+            id="stopBtn"
+            type="button"
+            disabled
+            class="px-3.5 py-3 rounded-xl bg-slate-800 hover:bg-rose-950/70 hover:text-rose-300 hover:border-rose-800 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-medium text-sm border border-slate-700 transition flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+            <span>Detener</span>
+          </button>
+
+          <button
+            id="downloadMp3Btn"
+            type="button"
+            title="Muestra la guía para capturar el audio del sistema y guardarlo en MP3"
+            class="px-4 py-3 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 active:bg-emerald-700 disabled:opacity-50 disabled:pointer-events-none text-white font-semibold text-sm shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" x2="12" y1="15" y2="3"/>
+            </svg>
+            <span id="downloadMp3Text">Guardar MP3</span>
+          </button>
+        </div>
+
+        <!-- Control de Velocidad -->
+        <div class="lg:col-span-3 bg-slate-950/60 border border-slate-800 rounded-xl p-2.5 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400">Velocidad</span>
+            <button
+              id="resetRateBtn"
+              type="button"
+              title="Restablecer a 1.0x"
+              class="text-xs font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30 transition cursor-pointer"
+            >
+              <span id="rateValue">1.0</span>x
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              id="decreaseRateBtn"
+              type="button"
+              title="Disminuir velocidad (-0.1x)"
+              class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold flex items-center justify-center border border-slate-700 transition cursor-pointer"
+            >
+              −
+            </button>
+
+            <input
+              id="rateSlider"
+              type="range"
+              min="0.5"
+              max="2.5"
+              step="0.1"
+              value="1.0"
+              class="flex-1 h-1.5 bg-slate-700 rounded-lg cursor-pointer"
+            />
+
+            <button
+              id="increaseRateBtn"
+              type="button"
+              title="Aumentar velocidad (+0.1x)"
+              class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold flex items-center justify-center border border-slate-700 transition cursor-pointer"
+            >
+              +
+            </button>
+          </div>
+        </div>
+
+        <!-- Selector de Voz -->
+        <div class="lg:col-span-3 flex flex-col gap-1.5">
+          <label for="voiceSelect" class="text-xs font-medium text-slate-400">Voz (lectura en vivo y MP3)</label>
+          <select
+            id="voiceSelect"
+            class="w-full bg-slate-950 border border-slate-700 text-slate-200 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigo-500"
+          >
+            <option value="">Cargando voces...</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Subir archivo PDF local -->
+      <div class="pt-3 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col gap-0.5">
+          <label for="pdfFileInput" class="text-xs font-semibold text-slate-300">
+            Cargar archivo PDF local
+          </label>
+          <span class="text-[11px] text-slate-500">
+            Selecciona un PDF descargado o arrástralo directamente al área del editor para escucharlo.
+          </span>
+        </div>
+        <input
+          id="pdfFileInput"
+          type="file"
+          accept=".pdf,application/pdf"
+          class="sm:max-w-sm w-full text-xs text-slate-300 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600/25 file:text-indigo-200 hover:file:bg-indigo-600/40 file:cursor-pointer cursor-pointer"
+        />
+      </div>
+    </section>
+
+    <!-- Sección Inferior: Catálogo de Libros -->
+    <section id="seccion-libros" class="scroll-mt-20 bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col gap-5">
       
-      <!-- Botones principales de reproducción y descarga -->
-      <div class="lg:col-span-6 flex flex-wrap items-center gap-2">
-        <button
-          id="speakBtn"
-          type="button"
-          class="flex-1 sm:flex-none px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-semibold text-sm shadow-lg shadow-indigo-600/20 transition flex items-center justify-center gap-2 cursor-pointer"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          <span>Enviar / Leer</span>
-        </button>
-
-        <button
-          id="pauseBtn"
-          type="button"
-          disabled
-          title="Atajo activo: Enter o Espacio para pausar/reanudar"
-          class="px-3.5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-medium text-sm border border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition flex items-center justify-center gap-1.5 cursor-pointer"
-        >
-          <svg id="pauseIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-          <span id="pauseText">Pausar</span>
-        </button>
-
-        <button
-          id="stopBtn"
-          type="button"
-          disabled
-          class="px-3.5 py-3 rounded-xl bg-slate-800 hover:bg-rose-950/70 hover:text-rose-300 hover:border-rose-800 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-medium text-sm border border-slate-700 transition flex items-center justify-center gap-1.5 cursor-pointer"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
-          <span>Detener</span>
-        </button>
-
-        <button
-          id="downloadMp3Btn"
-          type="button"
-          title="Muestra la guía para capturar el audio del sistema y guardarlo en MP3"
-          class="px-4 py-3 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 active:bg-emerald-700 disabled:opacity-50 disabled:pointer-events-none text-white font-semibold text-sm shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2 cursor-pointer"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="7 10 12 15 17 10"/>
-            <line x1="12" x2="12" y1="15" y2="3"/>
-          </svg>
-          <span id="downloadMp3Text">Guardar MP3</span>
-        </button>
+      <div class="flex flex-col gap-1 border-b border-slate-800 pb-4">
+        <span class="inline-block w-fit text-[11px] font-semibold uppercase tracking-wider text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 px-2.5 py-0.5 rounded-full mb-1">
+          Títulos y Ediciones en Español • Ordenado por Rating • Open Library + Google Books
+        </span>
+        <h2 class="text-xl font-bold text-white">Catálogo de libros por búsqueda, categoría y rating</h2>
+        <p class="text-xs sm:text-sm text-slate-400">
+          Haz clic en cualquier tarjeta para abrir Google en una pestaña nueva con <code class="text-indigo-300 font-mono">"Título" filetype:pdf</code>.
+        </p>
       </div>
 
-      <!-- Control de Velocidad -->
-      <div class="lg:col-span-3 bg-slate-950/60 border border-slate-800 rounded-xl p-2.5 flex flex-col gap-1.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-400">Velocidad</span>
-          <button
-            id="resetRateBtn"
-            type="button"
-            title="Restablecer a 1.0x"
-            class="text-xs font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30 transition cursor-pointer"
-          >
-            <span id="rateValue">1.0</span>x
-          </button>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <button
-            id="decreaseRateBtn"
-            type="button"
-            title="Disminuir velocidad (-0.1x)"
-            class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold flex items-center justify-center border border-slate-700 transition cursor-pointer"
-          >
-            −
-          </button>
-
+      <!-- Controles de búsqueda + Palabra aleatoria + Categoría desde API + Rating -->
+      <form id="booksFilterForm" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end bg-slate-950/60 border border-slate-800/90 rounded-2xl p-4">
+        
+        <!-- Campo de búsqueda + colocador de palabra aleatoria -->
+        <div class="md:col-span-5 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="bookQueryInput" class="text-xs font-medium text-slate-300">
+              Buscar
+            </label>
+            <button
+              id="randomWordBtn"
+              type="button"
+              title="Colocar una palabra aleatoria en español y buscar libros"
+              class="text-[11px] font-semibold text-indigo-300 hover:text-indigo-200 bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 px-2 py-0.5 rounded-md transition cursor-pointer"
+            >
+              🎲 Palabra aleatoria
+            </button>
+          </div>
           <input
-            id="rateSlider"
-            type="range"
-            min="0.5"
-            max="2.5"
-            step="0.1"
-            value="1.0"
-            class="flex-1 h-1.5 bg-slate-700 rounded-lg cursor-pointer"
+            id="bookQueryInput"
+            type="search"
+            placeholder="Ej.: amor, historia, tiempo o Gabriel García Márquez..."
+            class="w-full bg-slate-950 border border-slate-700 text-slate-100 placeholder-slate-500 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-indigo-500"
           />
+        </div>
 
-          <button
-            id="increaseRateBtn"
-            type="button"
-            title="Aumentar velocidad (+0.1x)"
-            class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold flex items-center justify-center border border-slate-700 transition cursor-pointer"
+        <!-- Categoría cargada desde la API -->
+        <div class="md:col-span-4 flex flex-col gap-1.5">
+          <label for="categorySelect" class="text-xs font-medium text-slate-300">
+            Categoría (desde API)
+          </label>
+          <select
+            id="categorySelect"
+            class="w-full bg-slate-950 border border-slate-700 text-slate-200 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigo-500 cursor-pointer"
           >
-            +
+            <option value="">Todas las categorías</option>
+          </select>
+        </div>
+
+        <!-- Rating mínimo -->
+        <div class="md:col-span-2 flex flex-col gap-1.5">
+          <label for="minRatingSelect" class="text-xs font-medium text-slate-300">
+            Rating
+          </label>
+          <select
+            id="minRatingSelect"
+            class="w-full bg-slate-950 border border-slate-700 text-slate-200 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigo-500 cursor-pointer"
+          >
+            <option value="0" selected>Todos</option>
+            <option value="3.0">3.0+ ★</option>
+            <option value="3.5">3.5+ ★</option>
+            <option value="4.0">4.0+ ★</option>
+            <option value="4.5">4.5+ ★</option>
+          </select>
+        </div>
+
+        <!-- Botón aplicar -->
+        <div class="md:col-span-1">
+          <button
+            type="submit"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition cursor-pointer"
+          >
+            Ir
           </button>
         </div>
+      </form>
+
+      <!-- Estado -->
+      <div id="booksStatusText" class="text-xs text-slate-400">
+        Cargando libros...
       </div>
 
-      <!-- Selector de Voz -->
-      <div class="lg:col-span-3 flex flex-col gap-1.5">
-        <label for="voiceSelect" class="text-xs font-medium text-slate-400">Voz (lectura en vivo y MP3)</label>
-        <select
-          id="voiceSelect"
-          class="w-full bg-slate-950 border border-slate-700 text-slate-200 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigo-500"
+      <!-- Grid de tarjetas de libros (3 columnas en escritorio) -->
+      <div id="booksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Centinela de carga al bajar + Botón de paginación manual -->
+      <div id="booksPaginationBar" class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-800/70">
+        <div id="booksSentinel" class="text-xs text-slate-500">
+          Desplázate hacia abajo para cargar más resultados automáticamente.
+        </div>
+        <button
+          id="loadMoreBooksBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 text-xs font-semibold border border-slate-700 transition cursor-pointer"
         >
-          <option value="">Cargando voces...</option>
-        </select>
+          Cargar más libros
+        </button>
       </div>
 
+      <!-- Volver arriba -->
+      <div class="flex justify-end">
+        <a href="#top" class="text-xs text-indigo-300 hover:text-indigo-200 hover:underline">
+          ↑ Volver al lector de texto a voz
+        </a>
+      </div>
     </section>
   </main>
 
@@ -346,7 +487,6 @@
           <div class="w-full">
             <p class="font-semibold text-slate-100">Elige la pestaña <span class="text-indigo-400">«Toda la pantalla»</span> (<em class="text-slate-300">Entire Screen</em>)</p>
             <p class="text-xs text-slate-400 mt-0.5">En la parte superior de la ventana emergente del navegador verás 3 pestañas; haz clic en la tercera y selecciona tu monitor:</p>
-            <!-- Simulación visual de las pestañas de Chrome -->
             <div class="mt-2 grid grid-cols-3 gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800 text-[11px] text-center">
               <span class="py-1 text-slate-500">Pestaña</span>
               <span class="py-1 text-slate-500">Ventana</span>
@@ -361,7 +501,6 @@
           <div class="w-full">
             <p class="font-semibold text-emerald-300">Activa el interruptor de audio del sistema</p>
             <p class="text-xs text-slate-400 mt-0.5">En la esquina inferior izquierda de esa ventana, enciende la opción para incluir el sonido del equipo (necesario para que el MP3 no quede en silencio):</p>
-            <!-- Vista previa simulada del switch -->
             <div class="mt-2 px-3 py-2 rounded-lg bg-slate-900 border border-emerald-500/50 flex items-center justify-between gap-2">
               <span class="text-xs text-slate-200 font-medium">Compartir también el audio del sistema <span class="text-slate-400">(Also share system audio)</span></span>
               <span class="w-9 h-5 rounded-full bg-emerald-500 relative inline-flex items-center px-0.5 shrink-0">
@@ -412,6 +551,8 @@
   <script>
     const synth = window.speechSynthesis;
     const STORAGE_KEY = 'voxstudio_tts_state_v1';
+    const SESSION_WORD_KEY = 'voxstudio_session_random_word_v1';
+    const PAGE_SIZE = 12;
 
     if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
       window.pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -419,6 +560,17 @@
     }
 
     // Elementos del DOM
+    const booksFilterForm = document.getElementById('booksFilterForm');
+    const bookQueryInput = document.getElementById('bookQueryInput');
+    const randomWordBtn = document.getElementById('randomWordBtn');
+    const categorySelect = document.getElementById('categorySelect');
+    const minRatingSelect = document.getElementById('minRatingSelect');
+    const booksStatusText = document.getElementById('booksStatusText');
+    const booksGrid = document.getElementById('booksGrid');
+    const booksSentinel = document.getElementById('booksSentinel');
+    const loadMoreBooksBtn = document.getElementById('loadMoreBooksBtn');
+
+    const pdfFileInput = document.getElementById('pdfFileInput');
     const editorDropZone = document.getElementById('editorDropZone');
     const dropOverlay = document.getElementById('dropOverlay');
     const textInput = document.getElementById('textInput');
@@ -493,6 +645,639 @@
     let savedVoiceName = '';
     let pendingCursorPos = 0;
     let lastReadOffset = 0;
+    let isLoadingPdfSource = false;
+
+    // =========================================================================
+    // CATÁLOGO DE LIBROS: LISTADO CURADO EN ESPAÑOL + SCROLL + RATING
+    // =========================================================================
+    const CURATED_SPANISH_WORDS = [
+      'amor',
+      'historia',
+      'tiempo',
+      'vida',
+      'noche',
+      'camino',
+      'sombra',
+      'fuego',
+      'mar',
+      'viaje',
+      'verdad',
+      'sueño',
+      'casa',
+      'luz',
+      'sol',
+      'tierra',
+      'secreto',
+      'destino',
+      'ciudad',
+      'palabra',
+      'memoria',
+      'silencio',
+      'libertad',
+      'esperanza',
+      'novela',
+      'cuentos',
+      'poesía',
+      'filosofía',
+      'ciencia',
+      'misterio'
+    ];
+
+    let cachedBooksCatalog = [];
+    let visibleLimit = PAGE_SIZE;
+    let apiPageIndex = 1;
+    let googleStartIndex = 0;
+    let isFetchingMoreBooks = false;
+    let canFetchMoreFromApi = true;
+    let activeSearchSignature = '';
+
+    function pickRandomSpanishWord(excludeWord = '') {
+      const normalizedExclude = String(excludeWord || '').trim().toLowerCase();
+      const pool = CURATED_SPANISH_WORDS.filter(w => w.toLowerCase() !== normalizedExclude);
+      const candidates = pool.length ? pool : CURATED_SPANISH_WORDS;
+      const index = Math.floor(Math.random() * candidates.length);
+      return candidates[index];
+    }
+
+    function getSessionSpanishWord() {
+      let lastWord = '';
+      try {
+        lastWord = sessionStorage.getItem(SESSION_WORD_KEY) || '';
+      } catch (_) {}
+
+      const nextWord = pickRandomSpanishWord(lastWord);
+      try {
+        sessionStorage.setItem(SESSION_WORD_KEY, nextWord);
+      } catch (_) {}
+
+      return nextWord;
+    }
+
+    function applyRandomWordToInput(autoSearch = true) {
+      const word = pickRandomSpanishWord(bookQueryInput.value);
+      try {
+        sessionStorage.setItem(SESSION_WORD_KEY, word);
+      } catch (_) {}
+      bookQueryInput.value = word;
+      if (autoSearch) {
+        resetAndLoadBooks();
+      }
+    }
+
+    function buildGooglePdfSearchUrl(title, authorsText) {
+      const cleanTitle = (title || '').trim();
+      const firstAuthor = (authorsText || '').split(',')[0].trim();
+      const query = firstAuthor
+        ? `"${cleanTitle}" ${firstAuthor} filetype:pdf`
+        : `"${cleanTitle}" filetype:pdf`;
+      return `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+    }
+
+    function isSpanishEdition(langsInput) {
+      const langs = Array.isArray(langsInput) ? langsInput.map(l => String(l).toLowerCase()) : [];
+      return langs.some(code => code === 'spa' || code === 'es' || code.startsWith('es-'));
+    }
+
+    function isEnglishEdition(langsInput) {
+      const langs = Array.isArray(langsInput) ? langsInput.map(l => String(l).toLowerCase()) : [];
+      return langs.some(code => code === 'eng' || code === 'en' || code.startsWith('en-'));
+    }
+
+    function hasSpanishOrEnglishEdition(doc) {
+      return isSpanishEdition(doc.language) || isEnglishEdition(doc.language);
+    }
+
+    function formatLanguageLabel(langsInput) {
+      const hasEs = isSpanishEdition(langsInput);
+      const hasEn = isEnglishEdition(langsInput);
+      if (hasEs && hasEn) return 'Español / EN';
+      if (hasEs) return 'Español';
+      if (hasEn) return 'English';
+      return 'Español';
+    }
+
+    function normalizeCategoryTag(rawCat) {
+      return String(rawCat || '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function buildBookDedupeKey(book) {
+      const normTitle = String(book.title || '').toLowerCase().replace(/[^a-z0-9áéíóúñü]+/gi, ' ').trim();
+      const firstAuthor = String(book.authors || '').split(',')[0].toLowerCase().replace(/[^a-z0-9áéíóúñü]+/gi, ' ').trim();
+      return `${normTitle}__${firstAuthor}`;
+    }
+
+    function mergeBooksIntoCatalog(incomingBooks) {
+      const mapByKey = new Map();
+      for (const existing of cachedBooksCatalog) {
+        mapByKey.set(buildBookDedupeKey(existing), existing);
+      }
+
+      for (const incoming of incomingBooks) {
+        const key = buildBookDedupeKey(incoming);
+        const prev = mapByKey.get(key);
+        if (!prev) {
+          mapByKey.set(key, incoming);
+        } else {
+          if (incoming.isEs && !prev.isEs) {
+            mapByKey.set(key, {
+              ...incoming,
+              coverUrl: incoming.coverUrl || prev.coverUrl,
+              ratingNum: incoming.ratingNum !== null ? incoming.ratingNum : prev.ratingNum,
+              pages: incoming.pages || prev.pages,
+              categories: Array.from(new Set([...(incoming.categories || []), ...(prev.categories || [])])).slice(0, 5)
+            });
+          } else {
+            mapByKey.set(key, {
+              ...prev,
+              coverUrl: prev.coverUrl || incoming.coverUrl,
+              ratingNum: prev.ratingNum !== null ? prev.ratingNum : incoming.ratingNum,
+              pages: prev.pages || incoming.pages,
+              categories: Array.from(new Set([...(prev.categories || []), ...(incoming.categories || [])])).slice(0, 5)
+            });
+          }
+        }
+      }
+
+      cachedBooksCatalog = Array.from(mapByKey.values());
+    }
+
+    function syncCategoriesFromBooks(books) {
+      const previousSelection = categorySelect.value;
+      const categorySet = new Set();
+
+      for (const book of books) {
+        if (Array.isArray(book.categories)) {
+          for (const cat of book.categories) {
+            const cleanCat = normalizeCategoryTag(cat);
+            if (cleanCat) {
+              categorySet.add(cleanCat);
+            }
+          }
+        }
+      }
+
+      const sortedCategories = Array.from(categorySet).sort((a, b) => a.localeCompare(b, 'es'));
+
+      categorySelect.innerHTML = '';
+      const allOption = document.createElement('option');
+      allOption.value = '';
+      allOption.textContent = 'Todas las categorías';
+      categorySelect.appendChild(allOption);
+
+      for (const cat of sortedCategories) {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = cat;
+        categorySelect.appendChild(opt);
+      }
+
+      if (previousSelection && sortedCategories.includes(previousSelection)) {
+        categorySelect.value = previousSelection;
+      } else {
+        categorySelect.value = '';
+      }
+    }
+
+    function renderBookCards(books, totalMatchingCount, summaryText) {
+      booksGrid.innerHTML = '';
+
+      if (!books.length) {
+        booksStatusText.textContent = summaryText || 'No se encontraron libros con esos filtros.';
+        loadMoreBooksBtn.disabled = true;
+        loadMoreBooksBtn.textContent = 'Sin más libros';
+        booksSentinel.textContent = 'No hay más resultados para mostrar.';
+        return;
+      }
+
+      booksStatusText.textContent = summaryText || `Mostrando ${books.length} libro(s).`;
+
+      for (const book of books) {
+        const card = document.createElement('a');
+        card.href = buildGooglePdfSearchUrl(book.title, book.authors);
+        card.target = '_blank';
+        card.rel = 'noopener noreferrer';
+        card.className =
+          'group bg-slate-950/75 hover:bg-slate-950 border border-slate-800 hover:border-indigo-500/60 rounded-2xl overflow-hidden flex items-stretch transition shadow-md min-h-[190px]';
+
+        // Portada ocupando todo el lado izquierdo de la tarjeta cuando existe
+        if (book.coverUrl) {
+          const leftCover = document.createElement('div');
+          leftCover.className = 'w-28 sm:w-32 shrink-0 bg-slate-900 border-r border-slate-800/80 overflow-hidden';
+
+          const imgEl = document.createElement('img');
+          imgEl.src = book.coverUrl;
+          imgEl.alt = book.title;
+          imgEl.loading = 'lazy';
+          imgEl.className = 'w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200';
+          imgEl.onerror = () => leftCover.remove();
+
+          leftCover.appendChild(imgEl);
+          card.appendChild(leftCover);
+        }
+
+        // Información del libro en el lado derecho
+        const rightContent = document.createElement('div');
+        rightContent.className = 'p-3.5 flex-1 min-w-0 flex flex-col justify-between gap-2.5';
+
+        const topBlock = document.createElement('div');
+        topBlock.className = 'flex flex-col gap-1';
+
+        const headerBadges = document.createElement('div');
+        headerBadges.className = 'flex items-start justify-between gap-2';
+
+        const titleEl = document.createElement('h3');
+        titleEl.className = 'text-sm font-bold text-white group-hover:text-indigo-300 transition line-clamp-2';
+        titleEl.textContent = book.title;
+
+        const langBadge = document.createElement('span');
+        langBadge.className = book.isEs
+          ? 'text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 shrink-0'
+          : 'text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-slate-300 shrink-0';
+        langBadge.textContent = book.langLabel;
+
+        headerBadges.appendChild(titleEl);
+        headerBadges.appendChild(langBadge);
+
+        const authorEl = document.createElement('p');
+        authorEl.className = 'text-xs text-indigo-300/90 font-medium line-clamp-1';
+        authorEl.textContent = book.authors;
+
+        topBlock.appendChild(headerBadges);
+        topBlock.appendChild(authorEl);
+
+        if (Array.isArray(book.categories) && book.categories.length) {
+          const catEl = document.createElement('p');
+          catEl.className = 'text-[11px] text-slate-400 line-clamp-1';
+          catEl.textContent = book.categories.slice(0, 2).join(' • ');
+          topBlock.appendChild(catEl);
+        }
+
+        const descEl = document.createElement('p');
+        descEl.className = 'text-xs text-slate-400 leading-relaxed line-clamp-3';
+        descEl.textContent = book.description;
+
+        const footerRow = document.createElement('div');
+        footerRow.className = 'pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2 text-[11px]';
+
+        const statsGroup = document.createElement('div');
+        statsGroup.className = 'flex items-center gap-1.5 text-slate-300 flex-wrap';
+
+        const pagesSpan = document.createElement('span');
+        pagesSpan.className = 'px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-slate-300';
+        pagesSpan.textContent = book.pages ? `${book.pages} págs.` : 'Págs. N/D';
+
+        const ratingSpan = document.createElement('span');
+        ratingSpan.className = 'px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/25 text-amber-300 font-semibold';
+        ratingSpan.textContent = book.ratingNum !== null ? `★ ${book.ratingNum.toFixed(1)}` : '★ Sin rating';
+
+        statsGroup.appendChild(pagesSpan);
+        statsGroup.appendChild(ratingSpan);
+
+        const pdfBadge = document.createElement('span');
+        pdfBadge.className = 'text-indigo-300 group-hover:text-indigo-200 font-semibold shrink-0';
+        pdfBadge.textContent = 'PDF ↗';
+
+        footerRow.appendChild(statsGroup);
+        footerRow.appendChild(pdfBadge);
+
+        rightContent.appendChild(topBlock);
+        rightContent.appendChild(descEl);
+        rightContent.appendChild(footerRow);
+
+        card.appendChild(rightContent);
+        booksGrid.appendChild(card);
+      }
+
+      const hasMoreLocal = books.length < totalMatchingCount;
+      if (hasMoreLocal || canFetchMoreFromApi) {
+        loadMoreBooksBtn.disabled = false;
+        loadMoreBooksBtn.textContent = 'Cargar más libros';
+        booksSentinel.textContent = 'Desplázate hacia abajo para cargar más libros automáticamente.';
+      } else {
+        loadMoreBooksBtn.disabled = true;
+        loadMoreBooksBtn.textContent = 'No hay más resultados';
+        booksSentinel.textContent = `Se muestran todos los ${books.length} resultados disponibles.`;
+      }
+    }
+
+    async function fetchOpenLibraryBooks(rawQuery, categoryFilter = '', page = 1) {
+      const baseTerm = rawQuery || pickRandomSpanishWord();
+      const qTerm = categoryFilter ? `${baseTerm} ${categoryFilter}`.trim() : baseTerm;
+
+      const params = new URLSearchParams({
+        q: qTerm,
+        page: String(page),
+        limit: '30',
+        fields: 'key,title,author_name,cover_i,number_of_pages_median,ratings_average,first_publish_year,subject,language'
+      });
+
+      if (rawQuery || categoryFilter) {
+        params.set('lang', 'spa');
+      }
+
+      const url = `https://openlibrary.org/search.json?${params.toString()}`;
+      const res = await fetch(url);
+      if (!res.ok) {
+        throw new Error(`Open Library HTTP ${res.status}`);
+      }
+
+      const data = await res.json();
+      const docs = Array.isArray(data.docs) ? data.docs : [];
+
+      return docs
+        .filter(doc => doc && doc.title && hasSpanishOrEnglishEdition(doc))
+        .map((doc) => {
+          const title = String(doc.title).trim();
+          const authors = Array.isArray(doc.author_name) && doc.author_name.length
+            ? doc.author_name.slice(0, 2).join(', ')
+            : 'Autor no especificado';
+
+          const pages = typeof doc.number_of_pages_median === 'number' && doc.number_of_pages_median > 0
+            ? doc.number_of_pages_median
+            : null;
+
+          const ratingNum = typeof doc.ratings_average === 'number' && doc.ratings_average > 0
+            ? doc.ratings_average
+            : null;
+
+          const categories = Array.isArray(doc.subject)
+            ? doc.subject.map(s => normalizeCategoryTag(s)).filter(Boolean).slice(0, 5)
+            : [];
+
+          const coverUrl = doc.cover_i
+            ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`
+            : '';
+
+          const yearText = doc.first_publish_year ? `Publicado en ${doc.first_publish_year}.` : '';
+          const subjectsText = categories.length ? `Temas: ${categories.slice(0, 3).join(', ')}.` : '';
+          const description = [yearText, subjectsText].filter(Boolean).join(' ') || 'Sin descripción disponible.';
+
+          const isEs = isSpanishEdition(doc.language);
+
+          return {
+            title,
+            authors,
+            pages,
+            ratingNum,
+            categories,
+            coverUrl,
+            description,
+            isEs,
+            langLabel: formatLanguageLabel(doc.language)
+          };
+        })
+        .sort((a, b) => Number(b.isEs) - Number(a.isEs));
+    }
+
+    async function fetchGoogleBooks(rawQuery, categoryFilter = '', startIndex = 0) {
+      const baseTerm = rawQuery || pickRandomSpanishWord();
+      const fullQuery = categoryFilter ? `${baseTerm} subject:${categoryFilter}` : baseTerm;
+
+      const fetchLang = async (lang) => {
+        const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(fullQuery)}&langRestrict=${lang}&startIndex=${startIndex}&maxResults=15`;
+        const res = await fetch(url);
+        if (!res.ok) return [];
+        const data = await res.json();
+        return Array.isArray(data.items) ? data.items.map(item => ({ item, lang })) : [];
+      };
+
+      const [esList, enList] = await Promise.all([fetchLang('es'), fetchLang('en')]);
+      const combined = [...esList, ...enList];
+
+      return combined
+        .map(({ item, lang }) => {
+          const info = item.volumeInfo || {};
+          const title = (info.title || '').trim();
+          if (!title) return null;
+
+          const authors = Array.isArray(info.authors) && info.authors.length
+            ? info.authors.slice(0, 2).join(', ')
+            : 'Autor no especificado';
+
+          const pages = typeof info.pageCount === 'number' && info.pageCount > 0
+            ? info.pageCount
+            : null;
+
+          const ratingNum = typeof info.averageRating === 'number' && info.averageRating > 0
+            ? info.averageRating
+            : null;
+
+          const categories = Array.isArray(info.categories)
+            ? info.categories.map(c => normalizeCategoryTag(c)).filter(Boolean)
+            : [];
+
+          const rawThumb = info.imageLinks?.thumbnail || info.imageLinks?.smallThumbnail || '';
+          const coverUrl = rawThumb
+            ? rawThumb.replace(/^http:\/\//i, 'https://').replace('&edge=curl', '')
+            : '';
+
+          const description = (info.description || '').trim() ||
+            [info.publishedDate ? `Publicado en ${info.publishedDate}.` : '', info.publisher ? `Editorial: ${info.publisher}.` : '']
+              .filter(Boolean)
+              .join(' ') ||
+            'Sin descripción disponible.';
+
+          return {
+            title,
+            authors,
+            pages,
+            ratingNum,
+            categories,
+            coverUrl,
+            description,
+            isEs: lang === 'es',
+            langLabel: lang === 'es' ? 'Español' : 'English'
+          };
+        })
+        .filter(Boolean);
+    }
+
+    // Ordenar de mejor rating a peor rating, y al final los que no tienen rating
+    function sortByRatingDescNullsLast(a, b) {
+      const hasRatingA = typeof a.ratingNum === 'number' && !Number.isNaN(a.ratingNum);
+      const hasRatingB = typeof b.ratingNum === 'number' && !Number.isNaN(b.ratingNum);
+
+      if (hasRatingA && hasRatingB) {
+        if (b.ratingNum !== a.ratingNum) {
+          return b.ratingNum - a.ratingNum;
+        }
+        return Number(b.isEs) - Number(a.isEs);
+      }
+      if (hasRatingA && !hasRatingB) return -1;
+      if (!hasRatingA && hasRatingB) return 1;
+      return Number(b.isEs) - Number(a.isEs);
+    }
+
+    function getFilteredCatalog() {
+      const selectedCategory = categorySelect.value.trim().toLowerCase();
+      const minRating = parseFloat(minRatingSelect.value || '0') || 0;
+
+      return cachedBooksCatalog
+        .filter((book) => {
+          const matchesCategory = !selectedCategory ||
+            (Array.isArray(book.categories) &&
+              book.categories.some(c => {
+                const cLower = c.toLowerCase();
+                return cLower === selectedCategory || cLower.includes(selectedCategory) || selectedCategory.includes(cLower);
+              }));
+          const matchesRating = minRating <= 0 ||
+            (book.ratingNum !== null && book.ratingNum >= minRating);
+          return matchesCategory && matchesRating;
+        })
+        .sort(sortByRatingDescNullsLast);
+    }
+
+    function refreshBookView(sourceName = 'Open Library') {
+      const allMatching = getFilteredCatalog();
+      const visibleBooks = allMatching.slice(0, visibleLimit);
+      const spanishVisible = visibleBooks.filter(b => b.isEs).length;
+      const rawQuery = (bookQueryInput.value || '').trim().replace(/\s+/g, ' ');
+
+      const parts = [];
+      if (rawQuery) parts.push(`Palabra: "${rawQuery}"`);
+      parts.push(`Mostrando ${visibleBooks.length} de ${allMatching.length} libro(s) (${spanishVisible} en español • ${sourceName})`);
+      parts.push('Mejor rating primero • sin rating al final');
+      if (categorySelect.value) parts.push(`Categoría: ${categorySelect.value}`);
+      if (parseFloat(minRatingSelect.value || '0') > 0) parts.push(`Rating ${parseFloat(minRatingSelect.value).toFixed(1)}+`);
+
+      renderBookCards(visibleBooks, allMatching.length, `${parts.join(' • ')}.`);
+    }
+
+    async function fetchNextApiBatch() {
+      if (isFetchingMoreBooks || !canFetchMoreFromApi) return;
+      isFetchingMoreBooks = true;
+      loadMoreBooksBtn.disabled = true;
+      booksSentinel.textContent = 'Cargando más libros desde la API...';
+
+      const rawQuery = (bookQueryInput.value || '').trim().replace(/\s+/g, ' ');
+      const selectedCategory = categorySelect.value.trim();
+      const previousLength = cachedBooksCatalog.length;
+
+      let batch = [];
+      let sourceName = 'Open Library';
+
+      try {
+        batch = await fetchOpenLibraryBooks(rawQuery, selectedCategory, apiPageIndex);
+        apiPageIndex++;
+      } catch (err) {
+        console.warn('Open Library no disponible en paginación, usando Google Books:', err);
+      }
+
+      if (!batch.length) {
+        try {
+          batch = await fetchGoogleBooks(rawQuery, selectedCategory, googleStartIndex);
+          googleStartIndex += 15;
+          sourceName = 'Google Books';
+        } catch (err) {
+          console.error('Error al cargar más libros:', err);
+        }
+      }
+
+      if (!batch.length) {
+        canFetchMoreFromApi = false;
+      } else {
+        mergeBooksIntoCatalog(batch);
+        if (cachedBooksCatalog.length === previousLength) {
+          try {
+            const extraGoogle = await fetchGoogleBooks(rawQuery, selectedCategory, googleStartIndex);
+            googleStartIndex += 15;
+            if (extraGoogle.length) {
+              mergeBooksIntoCatalog(extraGoogle);
+            } else {
+              canFetchMoreFromApi = false;
+            }
+          } catch (_) {
+            canFetchMoreFromApi = false;
+          }
+        }
+      }
+
+      syncCategoriesFromBooks(cachedBooksCatalog);
+      refreshBookView(sourceName);
+      isFetchingMoreBooks = false;
+    }
+
+    async function resetAndLoadBooks() {
+      const rawQuery = (bookQueryInput.value || '').trim().replace(/\s+/g, ' ');
+      const selectedCategory = categorySelect.value.trim();
+      activeSearchSignature = `${rawQuery.toLowerCase()}__${selectedCategory.toLowerCase()}`;
+
+      cachedBooksCatalog = [];
+      visibleLimit = PAGE_SIZE;
+      apiPageIndex = 1;
+      googleStartIndex = 0;
+      canFetchMoreFromApi = true;
+      isFetchingMoreBooks = false;
+
+      booksStatusText.textContent = 'Buscando libros en español y categorías desde la API...';
+      booksGrid.innerHTML = '';
+
+      await fetchNextApiBatch();
+
+      let safetySteps = 0;
+      while (getFilteredCatalog().length < PAGE_SIZE && canFetchMoreFromApi && safetySteps < 2) {
+        safetySteps++;
+        await fetchNextApiBatch();
+      }
+    }
+
+    async function handleLoadMoreBooks() {
+      if (isFetchingMoreBooks) return;
+      visibleLimit += PAGE_SIZE;
+
+      let matching = getFilteredCatalog();
+      while (matching.length < visibleLimit && canFetchMoreFromApi) {
+        const beforeCount = cachedBooksCatalog.length;
+        await fetchNextApiBatch();
+        matching = getFilteredCatalog();
+        if (cachedBooksCatalog.length === beforeCount && !canFetchMoreFromApi) {
+          break;
+        }
+      }
+
+      refreshBookView('Open Library + Google Books');
+    }
+
+    randomWordBtn.addEventListener('click', () => {
+      applyRandomWordToInput(true);
+    });
+
+    booksFilterForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      resetAndLoadBooks();
+    });
+
+    categorySelect.addEventListener('change', () => {
+      resetAndLoadBooks();
+    });
+
+    minRatingSelect.addEventListener('change', () => {
+      visibleLimit = PAGE_SIZE;
+      refreshBookView('Open Library + Google Books');
+    });
+
+    loadMoreBooksBtn.addEventListener('click', () => {
+      handleLoadMoreBooks();
+    });
+
+    if ('IntersectionObserver' in window) {
+      const booksObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting && !isFetchingMoreBooks) {
+              const allMatching = getFilteredCatalog();
+              if (visibleLimit < allMatching.length || canFetchMoreFromApi) {
+                handleLoadMoreBooks();
+              }
+            }
+          }
+        },
+        { rootMargin: '220px 0px' }
+      );
+      booksObserver.observe(booksSentinel);
+    }
 
     // =========================================================================
     // PERSISTENCIA LOCAL (localStorage)
@@ -601,15 +1386,11 @@
         .trim();
     }
 
-    // =========================================================================
-    // EXTRACCIÓN DE TEXTO DESDE ARCHIVO PDF Y DRAG & DROP
-    // =========================================================================
-    async function extractTextFromPdfFile(file) {
+    async function extractTextFromPdfArrayBuffer(arrayBuffer) {
       if (!window.pdfjsLib || typeof window.pdfjsLib.getDocument !== 'function') {
         throw new Error('La librería PDF.js no está disponible.');
       }
 
-      const arrayBuffer = await file.arrayBuffer();
       const loadingTask = window.pdfjsLib.getDocument({ data: arrayBuffer });
       const pdfDoc = await loadingTask.promise;
       const pagesText = [];
@@ -619,7 +1400,6 @@
         const textContent = await page.getTextContent();
         const items = textContent.items || [];
 
-        // Agrupa fragmentos por coordenada Y aproximada para conservar el orden de lectura
         const linesMap = new Map();
         for (const item of items) {
           if (!item || typeof item.str !== 'string') continue;
@@ -653,7 +1433,36 @@
       return pagesText.join('\n');
     }
 
-    async function handleDroppedPdfFile(file) {
+    async function extractTextFromPdfFile(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      return extractTextFromPdfArrayBuffer(arrayBuffer);
+    }
+
+    function applyExtractedPdfAndSpeak(rawPdfText, sourceLabel = 'PDF') {
+      const cleanedText = cleanTextForTTS(rawPdfText);
+      if (!cleanedText.trim()) {
+        setUIState('idle');
+        chunkIndicator.textContent = 'Sin cola activa';
+        alert(`No se encontró texto seleccionable en "${sourceLabel}" (puede ser un documento escaneado o solo imágenes).`);
+        return false;
+      }
+
+      textInput.value = cleanedText;
+      pendingCursorPos = 0;
+      lastReadOffset = 0;
+      hasValidCursor = false;
+      textInput.setSelectionRange(0, 0);
+      updateMetrics();
+      saveState();
+
+      startSpeech(null, true);
+      return true;
+    }
+
+    async function handlePdfFile(file) {
+      if (!file || isLoadingPdfSource) return;
+      isLoadingPdfSource = true;
+
       if (isPlaying) {
         stopSpeech(false);
       }
@@ -664,31 +1473,22 @@
 
       try {
         const rawPdfText = await extractTextFromPdfFile(file);
-        const cleanedText = cleanTextForTTS(rawPdfText);
-
-        if (!cleanedText.trim()) {
-          setUIState('idle');
-          chunkIndicator.textContent = 'Sin cola activa';
-          alert('No se encontró texto seleccionable en este PDF (puede ser un documento escaneado o solo imágenes).');
-          return;
-        }
-
-        textInput.value = cleanedText;
-        pendingCursorPos = 0;
-        lastReadOffset = 0;
-        hasValidCursor = false;
-        textInput.setSelectionRange(0, 0);
-        updateMetrics();
-        saveState();
-
-        startSpeech(null, true);
+        applyExtractedPdfAndSpeak(rawPdfText, file.name);
       } catch (err) {
         console.error('Error al extraer texto del PDF:', err);
         setUIState('idle');
         chunkIndicator.textContent = 'Error al leer PDF';
         alert(`No se pudo extraer el texto del PDF: ${err.message}`);
+      } finally {
+        isLoadingPdfSource = false;
       }
     }
+
+    pdfFileInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      await handlePdfFile(file);
+    });
 
     let dragCounter = 0;
 
@@ -749,7 +1549,7 @@
       );
 
       if (pdfFile) {
-        await handleDroppedPdfFile(pdfFile);
+        await handlePdfFile(pdfFile);
         return;
       }
 
@@ -1626,6 +2426,10 @@
       synth.cancel();
       cleanupCaptureResources();
     });
+
+    // Coloca una palabra en español del listado curado distinta por sesión y carga los libros
+    bookQueryInput.value = getSessionSpanishWord();
+    resetAndLoadBooks();
   </script>
 </body>
 </html>
