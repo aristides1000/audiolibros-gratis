@@ -11,6 +11,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Codificador MP3 local en JavaScript puro -->
   <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+  <!-- Extractor de texto PDF local en el navegador (PDF.js) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <style>
     ::-webkit-scrollbar {
@@ -147,8 +149,8 @@
         </div>
       </div>
 
-      <!-- Contenedor Superpuesto: Capa de Resaltado + Textarea -->
-      <div class="relative flex-1 min-h-[340px] sm:min-h-[400px] bg-slate-900/40">
+      <!-- Contenedor Superpuesto: Capa de Resaltado + Textarea + Dropzone PDF -->
+      <div id="editorDropZone" class="relative flex-1 min-h-[340px] sm:min-h-[400px] bg-slate-900/40 transition-colors">
         <div
           id="highlightBackdrop"
           aria-hidden="true"
@@ -158,8 +160,25 @@
         <textarea
           id="textInput"
           class="editor-metrics relative w-full h-full min-h-[340px] sm:min-h-[400px] bg-transparent text-slate-100 placeholder-slate-500 resize-none focus:outline-none overflow-y-auto"
-          placeholder="Escribe o pega aquí un texto. Haz clic en cualquier palabra para empezar a leer desde allí, o presiona Enviar / Leer para iniciar desde el principio..."
+          placeholder="Escribe o pega aquí un texto, o arrastra un archivo PDF aquí para leerlo automáticamente. Haz clic en cualquier palabra para empezar a leer desde allí..."
         ></textarea>
+
+        <!-- Overlay visual al arrastrar un archivo o texto -->
+        <div
+          id="dropOverlay"
+          class="hidden absolute inset-0 z-20 pointer-events-none bg-indigo-950/75 border-2 border-dashed border-indigo-400 backdrop-blur-[2px] flex-col items-center justify-center gap-2 text-center p-6"
+        >
+          <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/50 flex items-center justify-center text-indigo-300">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="12" y1="18" x2="12" y2="12"/>
+              <polyline points="9 15 12 12 15 15"/>
+            </svg>
+          </div>
+          <p class="text-sm font-semibold text-indigo-100">Suelta el PDF aquí para extraer el texto y leerlo</p>
+          <p class="text-xs text-indigo-300/80">El procesamiento se realiza de forma local en tu navegador</p>
+        </div>
       </div>
 
       <!-- Barra de progreso -->
@@ -394,7 +413,14 @@
     const synth = window.speechSynthesis;
     const STORAGE_KEY = 'voxstudio_tts_state_v1';
 
+    if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
     // Elementos del DOM
+    const editorDropZone = document.getElementById('editorDropZone');
+    const dropOverlay = document.getElementById('dropOverlay');
     const textInput = document.getElementById('textInput');
     const highlightBackdrop = document.getElementById('highlightBackdrop');
     const autoScrollToggle = document.getElementById('autoScrollToggle');
@@ -537,7 +563,7 @@
     let recordedLeftChannel = [];
     let recordedSampleRate = 48000;
 
-    // Limpiar texto pegado para evitar cortes por saltos de línea, símbolos corruptos y viñetas sueltas
+    // Limpiar texto pegado o extraído para evitar cortes por saltos de línea, símbolos corruptos y viñetas sueltas
     function cleanTextForTTS(rawText) {
       if (!rawText) return '';
 
@@ -574,6 +600,184 @@
         .replace(/\.\s*\./g, '.')
         .trim();
     }
+
+    // =========================================================================
+    // EXTRACCIÓN DE TEXTO DESDE ARCHIVO PDF Y DRAG & DROP
+    // =========================================================================
+    async function extractTextFromPdfFile(file) {
+      if (!window.pdfjsLib || typeof window.pdfjsLib.getDocument !== 'function') {
+        throw new Error('La librería PDF.js no está disponible.');
+      }
+
+      const arrayBuffer = await file.arrayBuffer();
+      const loadingTask = window.pdfjsLib.getDocument({ data: arrayBuffer });
+      const pdfDoc = await loadingTask.promise;
+      const pagesText = [];
+
+      for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+        const page = await pdfDoc.getPage(pageNum);
+        const textContent = await page.getTextContent();
+        const items = textContent.items || [];
+
+        // Agrupa fragmentos por coordenada Y aproximada para conservar el orden de lectura
+        const linesMap = new Map();
+        for (const item of items) {
+          if (!item || typeof item.str !== 'string') continue;
+          const str = item.str.trim();
+          if (!str) continue;
+
+          const transform = item.transform || [1, 0, 0, 1, 0, 0];
+          const x = transform[4] || 0;
+          const y = transform[5] || 0;
+          const yBucket = Math.round(y / 4) * 4;
+
+          if (!linesMap.has(yBucket)) {
+            linesMap.set(yBucket, { y: yBucket, parts: [] });
+          }
+          linesMap.get(yBucket).parts.push({ x, str });
+        }
+
+        const sortedLines = Array.from(linesMap.values())
+          .sort((a, b) => b.y - a.y)
+          .map((line) => {
+            const ordered = line.parts.sort((a, b) => a.x - b.x);
+            return ordered.map(p => p.str).join(' ').replace(/\s{2,}/g, ' ').trim();
+          })
+          .filter(Boolean);
+
+        if (sortedLines.length) {
+          pagesText.push(sortedLines.join('\n'));
+        }
+      }
+
+      return pagesText.join('\n');
+    }
+
+    async function handleDroppedPdfFile(file) {
+      if (isPlaying) {
+        stopSpeech(false);
+      }
+      clearHighlight();
+      statusDot.className = 'w-2.5 h-2.5 rounded-full bg-indigo-400 animate-pulse';
+      statusText.textContent = 'Extrayendo PDF...';
+      chunkIndicator.textContent = `Leyendo PDF: ${file.name}`;
+
+      try {
+        const rawPdfText = await extractTextFromPdfFile(file);
+        const cleanedText = cleanTextForTTS(rawPdfText);
+
+        if (!cleanedText.trim()) {
+          setUIState('idle');
+          chunkIndicator.textContent = 'Sin cola activa';
+          alert('No se encontró texto seleccionable en este PDF (puede ser un documento escaneado o solo imágenes).');
+          return;
+        }
+
+        textInput.value = cleanedText;
+        pendingCursorPos = 0;
+        lastReadOffset = 0;
+        hasValidCursor = false;
+        textInput.setSelectionRange(0, 0);
+        updateMetrics();
+        saveState();
+
+        startSpeech(null, true);
+      } catch (err) {
+        console.error('Error al extraer texto del PDF:', err);
+        setUIState('idle');
+        chunkIndicator.textContent = 'Error al leer PDF';
+        alert(`No se pudo extraer el texto del PDF: ${err.message}`);
+      }
+    }
+
+    let dragCounter = 0;
+
+    function showDropOverlay() {
+      dropOverlay.classList.remove('hidden');
+      dropOverlay.classList.add('flex');
+    }
+
+    function hideDropOverlay() {
+      dragCounter = 0;
+      dropOverlay.classList.add('hidden');
+      dropOverlay.classList.remove('flex');
+    }
+
+    ['dragenter', 'dragover'].forEach((eventName) => {
+      editorDropZone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.dataTransfer) {
+          e.dataTransfer.dropEffect = 'copy';
+        }
+        if (eventName === 'dragenter') {
+          dragCounter++;
+        }
+        showDropOverlay();
+      });
+
+      textInput.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.dataTransfer) {
+          e.dataTransfer.dropEffect = 'copy';
+        }
+        showDropOverlay();
+      });
+    });
+
+    editorDropZone.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dragCounter = Math.max(0, dragCounter - 1);
+      if (dragCounter === 0 && !editorDropZone.contains(e.relatedTarget)) {
+        hideDropOverlay();
+      }
+    });
+
+    async function handleDrop(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      hideDropOverlay();
+
+      const dt = e.dataTransfer;
+      if (!dt) return;
+
+      const files = Array.from(dt.files || []);
+      const pdfFile = files.find(
+        f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '')
+      );
+
+      if (pdfFile) {
+        await handleDroppedPdfFile(pdfFile);
+        return;
+      }
+
+      if (files.length > 0) {
+        alert('Por favor arrastra un archivo en formato PDF (.pdf).');
+        return;
+      }
+
+      const droppedText = dt.getData('text/plain') || dt.getData('text');
+      if (droppedText && droppedText.trim()) {
+        if (isPlaying) {
+          stopSpeech(false);
+        }
+        clearHighlight();
+        const cleaned = cleanTextForTTS(droppedText);
+        textInput.value = cleaned;
+        pendingCursorPos = 0;
+        lastReadOffset = 0;
+        hasValidCursor = false;
+        textInput.setSelectionRange(0, 0);
+        updateMetrics();
+        saveState();
+        startSpeech(null, true);
+      }
+    }
+
+    editorDropZone.addEventListener('drop', handleDrop);
+    textInput.addEventListener('drop', handleDrop);
 
     function insertCleanedTextAtCursor(cleanedText) {
       if (!cleanedText) return;
