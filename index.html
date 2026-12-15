@@ -99,7 +99,7 @@
           <span class="text-slate-300">Pausar o reanudar al leer</span>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <label class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer select-none">
             <input id="autoScrollToggle" type="checkbox" checked class="accent-indigo-500 rounded cursor-pointer" />
             <span>Auto-scroll</span>
@@ -111,6 +111,10 @@
           <button id="clearBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-950/60 hover:text-rose-300 hover:border-rose-800/60 text-slate-300 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
             Limpiar
+          </button>
+          <button id="clearPasteReadBtn" type="button" title="Limpiar, pegar del portapapeles, leer y enfocar pausa/reanudar" class="text-xs px-3 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-200 border border-indigo-500/40 transition flex items-center gap-1.5 cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Limpiar, pegar y leer
           </button>
         </div>
       </div>
@@ -373,6 +377,7 @@
     const downloadMp3Text = document.getElementById('downloadMp3Text');
     const pasteBtn = document.getElementById('pasteBtn');
     const clearBtn = document.getElementById('clearBtn');
+    const clearPasteReadBtn = document.getElementById('clearPasteReadBtn');
 
     const rateSlider = document.getElementById('rateSlider');
     const rateValue = document.getElementById('rateValue');
@@ -393,6 +398,21 @@
     const closeGuideModalBtn = document.getElementById('closeGuideModalBtn');
     const cancelGuideBtn = document.getElementById('cancelGuideBtn');
     const confirmStartCaptureBtn = document.getElementById('confirmStartCaptureBtn');
+
+    // Detectar sistema operativo: ocultar botón Guardar MP3 si no es Windows
+    function isWindowsOS() {
+      const uaDataPlatform = navigator.userAgentData && navigator.userAgentData.platform;
+      if (uaDataPlatform) {
+        return /win/i.test(uaDataPlatform);
+      }
+      const ua = navigator.userAgent || '';
+      const platform = navigator.platform || '';
+      return /windows|win32|win64|wow64/i.test(ua) || /win/i.test(platform);
+    }
+
+    if (!isWindowsOS()) {
+      downloadMp3Btn.classList.add('hidden');
+    }
 
     // Estado de reproducción continua
     let voices = [];
@@ -778,6 +798,7 @@
     // CAPTURA DE PANTALLA COMPLETA + AUDIO DEL SISTEMA Y EXPORTACIÓN A MP3
     // =========================================================================
     function openCaptureGuideModal() {
+      if (!isWindowsOS()) return;
       const rawText = textInput.value;
       if (!rawText.trim()) {
         textInput.focus();
@@ -1025,6 +1046,30 @@
       hasValidCursor = false;
       updateMetrics();
       textInput.focus();
+    });
+
+    clearPasteReadBtn.addEventListener('click', async () => {
+      stopSpeech(false);
+      textInput.value = '';
+      hasValidCursor = false;
+      updateMetrics();
+      clearHighlight();
+
+      try {
+        const clipboardText = await navigator.clipboard.readText();
+        textInput.value = clipboardText;
+        updateMetrics();
+
+        if (clipboardText.trim()) {
+          startSpeech(null, false);
+          pauseBtn.focus();
+        } else {
+          textInput.focus();
+        }
+      } catch (err) {
+        alert('No se pudo acceder al portapapeles. Usa Ctrl+V dentro del cuadro de texto.');
+        textInput.focus();
+      }
     });
 
     window.addEventListener('beforeunload', () => {
