@@ -47,11 +47,20 @@
     }
 
     .active-chunk-mark {
-      background-color: rgba(99, 102, 241, 0.35);
+      background-color: rgba(99, 102, 241, 0.28);
       border-bottom: 2px solid #818cf8;
       border-radius: 4px;
       color: transparent;
       padding: 2px 0;
+    }
+
+    .active-word-mark {
+      background-color: rgba(245, 158, 11, 0.48);
+      border-bottom: 2px solid #fbbf24;
+      border-radius: 4px;
+      color: transparent;
+      padding: 2px 0;
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.45);
     }
   </style>
 </head>
@@ -676,7 +685,16 @@
     const DEFAULT_CHUNK_CHARS = 600;
     let chunkMaxChars = DEFAULT_CHUNK_CHARS;
 
-    // Estado de reproducción continua
+    // Constantes calibradas para sincronización de palabras y pausas
+    const SYNC_CONSTANTS = {
+      msPerCharAt1x: 50,
+      minWordMsAt1x: 166,
+      maxWordMsAt1x: 598,
+      pauseClauseMsAt1x: 509,
+      pauseSentenceMsAt1x: 300
+    };
+
+    // Estado de reproducción continua y palabra activa
     let voices = [];
     let chunks = [];
     let currentChunkIndex = 0;
@@ -690,6 +708,25 @@
     let pendingCursorPos = 0;
     let lastReadOffset = 0;
     let isLoadingPdfSource = false;
+
+    let activeWordTimer = null;
+    let activeChunkBounds = null;
+    let activeWordBounds = null;
+
+    // Estado de sincronización temporal de palabras dentro del bloque activo
+    let syncChunkObj = null;
+    let syncSpans = [];
+    let syncSpanWeightsMsAt1x = [];
+    let syncTotalWeightMsAt1x = 1;
+    let syncEffectiveUnitsMsAt1x = 0;
+    let syncLastTickPerfNow = null;
+    let syncCurrentSpanIdx = 0;
+    let syncNativeBoundaryActive = false;
+
+    function getCurrentRate() {
+      const parsed = parseFloat(rateSlider.value);
+      return Number.isFinite(parsed) ? Math.min(2.5, Math.max(0.5, parsed)) : 1.0;
+    }
 
     // =========================================================================
     // CATÁLOGO DE LIBROS: BÚSQUEDA ASISTIDA CON IA EN GOOGLE + OPEN LIBRARY + GOOGLE BOOKS
@@ -1416,7 +1453,7 @@
         const cursorPos = getActiveCursorPosition();
         const payload = {
           fontSize: currentFontSize,
-          rate: parseFloat(rateSlider.value),
+          rate: getCurrentRate(),
           chunkMaxChars,
           text: textInput.value,
           cursorPos,
@@ -1712,11 +1749,11 @@
       highlightBackdrop.style.fontSize = pxValue;
       fontSizeValue.textContent = String(clamped);
 
-      const activeMark = document.getElementById('activeMark');
-      if (activeMark && autoScrollToggle.checked) {
+      const targetEl = document.getElementById('activeWordMark') || document.getElementById('activeMark');
+      if (targetEl && autoScrollToggle.checked) {
         const targetScrollTop = Math.max(
           0,
-          activeMark.offsetTop - (textInput.clientHeight / 2) + (activeMark.offsetHeight / 2)
+          targetEl.offsetTop - (textInput.clientHeight / 2) + (targetEl.offsetHeight / 2)
         );
         textInput.scrollTop = targetScrollTop;
         highlightBackdrop.scrollTop = targetScrollTop;
@@ -1754,6 +1791,7 @@
         nextQueueIndex = 0;
         speechSessionId++;
         const currentSession = speechSessionId;
+        clearWordTimer();
         synth.cancel();
         fillSpeechQueue(currentSession);
       }
@@ -1978,29 +2016,199 @@
         .replace(/>/g, '&gt;');
     }
 
-    function highlightRange(start, end) {
+    function clearWordTimer() {
+      if (activeWordTimer !== null) {
+        clearTimeout(activeWordTimer);
+        activeWordTimer = null;
+      }
+      syncLastTickPerfNow = null;
+    }
+
+    // Renderiza el bloque activo y, dentro de él, la palabra activa con color distinto
+    function renderHighlightBackdrop() {
       const fullText = textInput.value;
-      const before = escapeHTML(fullText.slice(0, start));
-      const active = escapeHTML(fullText.slice(start, end));
-      const after = escapeHTML(fullText.slice(end));
+      if (!activeChunkBounds) {
+        highlightBackdrop.innerHTML = '';
+        return;
+      }
 
-      highlightBackdrop.innerHTML = `${before}<mark id="activeMark" class="active-chunk-mark">${active}</mark>${after}\n`;
+      const cStart = Math.max(0, Math.min(fullText.length, activeChunkBounds.start));
+      const cEnd = Math.max(cStart, Math.min(fullText.length, activeChunkBounds.end));
 
-      const markEl = document.getElementById('activeMark');
-      if (markEl && autoScrollToggle.checked) {
+      let wordStart = null;
+      let wordEnd = null;
+      if (activeWordBounds) {
+        wordStart = Math.max(cStart, Math.min(cEnd, activeWordBounds.start));
+        wordEnd = Math.max(wordStart, Math.min(cEnd, activeWordBounds.end));
+      }
+
+      let chunkHtml = '';
+      if (wordStart !== null && wordEnd !== null && wordEnd > wordStart) {
+        const beforeWord = escapeHTML(fullText.slice(cStart, wordStart));
+        const activeWord = escapeHTML(fullText.slice(wordStart, wordEnd));
+        const afterWord = escapeHTML(fullText.slice(wordEnd, cEnd));
+        chunkHtml = `${beforeWord}<mark id="activeWordMark" class="active-word-mark">${activeWord}</mark>${afterWord}`;
+      } else {
+        chunkHtml = escapeHTML(fullText.slice(cStart, cEnd));
+      }
+
+      const beforeChunk = escapeHTML(fullText.slice(0, cStart));
+      const afterChunk = escapeHTML(fullText.slice(cEnd));
+
+      highlightBackdrop.innerHTML = `${beforeChunk}<mark id="activeMark" class="active-chunk-mark">${chunkHtml}</mark>${afterChunk}\n`;
+
+      const focusEl = document.getElementById('activeWordMark') || document.getElementById('activeMark');
+      if (focusEl && autoScrollToggle.checked) {
         const containerHeight = textInput.clientHeight;
-        const markTop = markEl.offsetTop;
-        const markHeight = markEl.offsetHeight;
+        const elTop = focusEl.offsetTop;
+        const elHeight = focusEl.offsetHeight;
 
-        const targetScrollTop = Math.max(0, markTop - (containerHeight / 2) + (markHeight / 2));
-
+        const targetScrollTop = Math.max(0, elTop - (containerHeight / 2) + (elHeight / 2));
         textInput.scrollTo({ top: targetScrollTop, behavior: 'smooth' });
         highlightBackdrop.scrollTo({ top: targetScrollTop, behavior: 'smooth' });
       }
     }
 
+    function highlightRange(start, end) {
+      activeChunkBounds = { start, end };
+      activeWordBounds = null;
+      renderHighlightBackdrop();
+    }
+
+    function highlightActiveWord(wordStart, wordEnd) {
+      if (!activeChunkBounds) return;
+      if (wordEnd <= wordStart) return;
+      activeWordBounds = { start: wordStart, end: wordEnd };
+      renderHighlightBackdrop();
+    }
+
     function clearHighlight() {
+      clearWordTimer();
+      syncChunkObj = null;
+      syncSpans = [];
+      syncSpanWeightsMsAt1x = [];
+      syncTotalWeightMsAt1x = 1;
+      syncEffectiveUnitsMsAt1x = 0;
+      syncCurrentSpanIdx = 0;
+      syncNativeBoundaryActive = false;
+      activeChunkBounds = null;
+      activeWordBounds = null;
       highlightBackdrop.innerHTML = '';
+    }
+
+    // Extrae los rangos de palabras dentro del texto original correspondiente a `chunkObj`
+    function extractWordSpansForChunk(chunkObj) {
+      const fullText = textInput.value;
+      const slice = fullText.slice(chunkObj.start, chunkObj.end);
+      const spans = [];
+      const wordRegex = /[^\s.,!?;:…"'»”)\]]+(?:[-’'][^\s.,!?;:…"'»”)\]]+)*/g;
+      let m;
+      while ((m = wordRegex.exec(slice)) !== null) {
+        const wStart = chunkObj.start + m.index;
+        const wEnd = wStart + m[0].length;
+        const trailingChar = slice[m.index + m[0].length] || '';
+        spans.push({ start: wStart, end: wEnd, text: m[0], trailingChar });
+      }
+      return spans;
+    }
+
+    // Peso relativo en ms a velocidad 1.0x para cada palabra
+    function getSpanWeightMsAt1x(span) {
+      let weight = Math.max(
+        SYNC_CONSTANTS.minWordMsAt1x,
+        Math.min(SYNC_CONSTANTS.maxWordMsAt1x, span.text.length * SYNC_CONSTANTS.msPerCharAt1x)
+      );
+
+      if (/[.!?…]/.test(span.trailingChar)) {
+        weight += SYNC_CONSTANTS.pauseSentenceMsAt1x;
+      } else if (/[,;:]/.test(span.trailingChar)) {
+        weight += SYNC_CONSTANTS.pauseClauseMsAt1x;
+      }
+
+      return weight;
+    }
+
+    function findSpanIndexAtEffectiveMs(targetEffectiveMs) {
+      let cumulative = 0;
+      for (let i = 0; i < syncSpans.length; i++) {
+        const nextCum = cumulative + syncSpanWeightsMsAt1x[i];
+        if (targetEffectiveMs < nextCum || i === syncSpans.length - 1) {
+          return {
+            index: i,
+            spanStartEffectiveMs: cumulative,
+            spanEndEffectiveMs: nextCum
+          };
+        }
+        cumulative = nextCum;
+      }
+      return {
+        index: Math.max(0, syncSpans.length - 1),
+        spanStartEffectiveMs: Math.max(0, syncTotalWeightMsAt1x - (syncSpanWeightsMsAt1x[syncSpans.length - 1] || 150)),
+        spanEndEffectiveMs: syncTotalWeightMsAt1x
+      };
+    }
+
+    function getCumulativeEffectiveMsBeforeIndex(idx) {
+      let sum = 0;
+      const limit = Math.min(idx, syncSpanWeightsMsAt1x.length);
+      for (let i = 0; i < limit; i++) {
+        sum += syncSpanWeightsMsAt1x[i];
+      }
+      return sum;
+    }
+
+    // Avance de palabra sincronizado por tiempo efectivo (tiempo real * rate) en `performance.now()`
+    function startWordSyncLoop(chunkObj, sessionId, initialSpanIndex = 0) {
+      clearWordTimer();
+
+      syncChunkObj = chunkObj;
+      syncSpans = extractWordSpansForChunk(chunkObj);
+      if (!syncSpans.length) return;
+
+      syncSpanWeightsMsAt1x = syncSpans.map(getSpanWeightMsAt1x);
+      syncTotalWeightMsAt1x = Math.max(1, syncSpanWeightsMsAt1x.reduce((a, b) => a + b, 0));
+
+      const safeIdx = Math.max(0, Math.min(syncSpans.length - 1, initialSpanIndex));
+      syncCurrentSpanIdx = safeIdx;
+      syncEffectiveUnitsMsAt1x = getCumulativeEffectiveMsBeforeIndex(safeIdx);
+      syncLastTickPerfNow = performance.now();
+
+      const tick = () => {
+        if (sessionId !== speechSessionId || !isPlaying) return;
+
+        const now = performance.now();
+        if (isPaused) {
+          syncLastTickPerfNow = now;
+          activeWordTimer = setTimeout(tick, 80);
+          return;
+        }
+
+        const currentRate = getCurrentRate();
+        if (syncLastTickPerfNow !== null) {
+          const deltaRealMs = Math.max(0, now - syncLastTickPerfNow);
+          syncEffectiveUnitsMsAt1x += deltaRealMs * currentRate;
+        }
+        syncLastTickPerfNow = now;
+
+        const { index, spanEndEffectiveMs } = findSpanIndexAtEffectiveMs(syncEffectiveUnitsMsAt1x);
+        syncCurrentSpanIdx = index;
+
+        const activeSpan = syncSpans[index];
+        if (activeSpan) {
+          lastReadOffset = activeSpan.start;
+          pendingCursorPos = activeSpan.start;
+          highlightActiveWord(activeSpan.start, activeSpan.end);
+        }
+
+        const remainingEffectiveMs = Math.max(25, spanEndEffectiveMs - syncEffectiveUnitsMsAt1x);
+        const remainingRealMs = Math.max(25, Math.min(260, Math.round(remainingEffectiveMs / currentRate)));
+
+        if (index < syncSpans.length - 1 || syncEffectiveUnitsMsAt1x < syncTotalWeightMsAt1x) {
+          activeWordTimer = setTimeout(tick, remainingRealMs);
+        }
+      };
+
+      tick();
     }
 
     function getStartIndexFromCursor(rawText) {
@@ -2043,7 +2251,6 @@
         return units;
       }
 
-      // 1) Intentar cortar por pausas de puntuación interna (, ; : — –) manteniendo la puntuación pegada a la cláusula
       const clauseRegex = /[^,;:—–]+(?:[,;:—–]+|$)/g;
       let clauseMatch;
       const clauses = [];
@@ -2059,7 +2266,6 @@
         clauses.push({ text: trimmedClause, start: cStart, end: cEnd });
       }
 
-      // 2) Si alguna cláusula aún supera maxLen, cortarla en límite de palabra (espacios)
       for (const clause of clauses) {
         if (clause.text.length <= maxLen) {
           units.push(clause);
@@ -2108,7 +2314,6 @@
       const result = [];
       const subText = rawText.slice(startOffset);
 
-      // Separar por oraciones completas (., !, ?, …) conservando signos de cierre
       const sentenceRegex = /[^.!?…]+(?:[.!?…]+["'»”)\]]*|$)/g;
       let match;
       const atomicUnits = [];
@@ -2130,7 +2335,6 @@
         }
       }
 
-      // Agrupar unidades consecutivas en el mismo bloque mientras quepan dentro de `maxLen`
       let currentGroup = null;
       for (const unit of atomicUnits) {
         if (!currentGroup) {
@@ -2202,7 +2406,9 @@
         } else {
           utterance.lang = 'es-ES';
         }
-        utterance.rate = parseFloat(rateSlider.value);
+        utterance.rate = getCurrentRate();
+
+        syncNativeBoundaryActive = false;
 
         utterance.onstart = () => {
           if (sessionId !== speechSessionId) return;
@@ -2214,6 +2420,17 @@
 
           highlightRange(chunkObj.start, chunkObj.end);
 
+          const spans = extractWordSpansForChunk(chunkObj);
+          let startSpanIdx = 0;
+          if (spans.length && lastReadOffset > chunkObj.start) {
+            const foundIdx = spans.findIndex(s => lastReadOffset >= s.start && lastReadOffset <= s.end);
+            if (foundIdx >= 0) {
+              startSpanIdx = foundIdx;
+            }
+          }
+
+          startWordSyncLoop(chunkObj, sessionId, startSpanIdx);
+
           const progressPercent = Math.round(((idx + 1) / chunks.length) * 100);
           progressBar.style.width = `${progressPercent}%`;
           chunkIndicator.textContent = isRecordingMp3
@@ -2221,8 +2438,47 @@
             : `Bloque ${idx + 1} de ${chunks.length}`;
         };
 
+        utterance.onboundary = (event) => {
+          if (sessionId !== speechSessionId || !isPlaying || isPaused) return;
+          if (event && event.name && event.name !== 'word') return;
+
+          syncNativeBoundaryActive = true;
+
+          const charIdx = typeof event.charIndex === 'number' ? event.charIndex : 0;
+          const charLen = typeof event.charLength === 'number' && event.charLength > 0 ? event.charLength : 0;
+
+          const approxOffset = chunkObj.start + charIdx;
+          const spans = syncSpans.length ? syncSpans : extractWordSpansForChunk(chunkObj);
+
+          let matchedIdx = spans.findIndex(s => approxOffset >= s.start && approxOffset <= s.end + 1);
+          if (matchedIdx < 0 && spans.length) {
+            let bestDist = Infinity;
+            spans.forEach((s, i) => {
+              const dist = Math.abs(s.start - approxOffset);
+              if (dist < bestDist) {
+                bestDist = dist;
+                matchedIdx = i;
+              }
+            });
+          }
+
+          if (matchedIdx >= 0 && spans[matchedIdx]) {
+            const matchedSpan = spans[matchedIdx];
+            lastReadOffset = matchedSpan.start;
+            pendingCursorPos = matchedSpan.start;
+            highlightActiveWord(matchedSpan.start, matchedSpan.end);
+
+            syncCurrentSpanIdx = matchedIdx;
+            syncEffectiveUnitsMsAt1x = getCumulativeEffectiveMsBeforeIndex(matchedIdx);
+            syncLastTickPerfNow = performance.now();
+          } else if (charLen > 0) {
+            highlightActiveWord(approxOffset, approxOffset + charLen);
+          }
+        };
+
         utterance.onend = () => {
           if (sessionId !== speechSessionId) return;
+          clearWordTimer();
 
           if (idx === chunks.length - 1) {
             isPlaying = false;
@@ -2271,6 +2527,7 @@
 
       speechSessionId++;
       const currentSession = speechSessionId;
+      clearWordTimer();
       synth.cancel();
 
       if (fromChunkIndex === null) {
@@ -2306,10 +2563,16 @@
       if (!isPlaying) return;
 
       if (!isPaused) {
+        if (syncLastTickPerfNow !== null) {
+          const deltaRealMs = Math.max(0, performance.now() - syncLastTickPerfNow);
+          syncEffectiveUnitsMsAt1x += deltaRealMs * getCurrentRate();
+        }
+        syncLastTickPerfNow = null;
         synth.pause();
         isPaused = true;
         setUIState('paused');
       } else {
+        syncLastTickPerfNow = performance.now();
         synth.resume();
         isPaused = false;
         setUIState(isRecordingMp3 ? 'recording' : 'playing');
@@ -2318,6 +2581,7 @@
 
     function stopSpeech(saveIfRecording = true) {
       speechSessionId++;
+      clearWordTimer();
       synth.cancel();
       isPlaying = false;
       isPaused = false;
@@ -2344,6 +2608,11 @@
       }
 
       if (isPlaying && !isPaused) {
+        const currentSpan = syncSpans[syncCurrentSpanIdx];
+        if (currentSpan) {
+          lastReadOffset = currentSpan.start;
+          pendingCursorPos = currentSpan.start;
+        }
         startSpeech(currentChunkIndex, false);
       }
     }
