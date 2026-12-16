@@ -118,6 +118,9 @@
           <kbd class="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-300 font-mono">Shift + Enter</kbd>
           <span>Salto de línea</span>
           <span class="text-slate-600">•</span>
+          <kbd class="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-indigo-300 font-mono">Ctrl + Shift + Enter</kbd>
+          <span class="text-slate-300">Limpiar, pegar y leer</span>
+          <span class="text-slate-600">•</span>
           <kbd class="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-indigo-300 font-mono">Enter / Espacio</kbd>
           <span class="text-slate-300">Pausar o reanudar al leer</span>
         </div>
@@ -163,7 +166,7 @@
             <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
             Limpiar
           </button>
-          <button id="clearPasteReadBtn" type="button" title="Limpiar, pegar del portapapeles, leer y enfocar pausa/reanudar" class="text-xs px-3 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-200 border border-indigo-500/40 transition flex items-center gap-1.5 cursor-pointer">
+          <button id="clearPasteReadBtn" type="button" title="Limpiar, pegar del portapapeles, leer y enfocar pausa/reanudar (Ctrl+Shift+Enter)" class="text-xs px-3 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-200 border border-indigo-500/40 transition flex items-center gap-1.5 cursor-pointer">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
             Limpiar, pegar y leer
           </button>
@@ -2835,6 +2838,14 @@
         return;
       }
 
+      // Atajo global Ctrl + Shift + Enter: Limpiar, pegar y leer en cualquier lugar
+      if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && e.key === 'Enter') {
+        if (!captureGuideModal.classList.contains('hidden')) return;
+        e.preventDefault();
+        clearPasteReadBtn.click();
+        return;
+      }
+
       if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
         if (!captureGuideModal.classList.contains('hidden')) return;
         const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
@@ -2848,7 +2859,7 @@
     });
 
     textInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
+      if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
         e.preventDefault();
         if (typeof textInput.selectionStart === 'number' && textInput.selectionStart > 0) {
           pendingCursorPos = textInput.selectionStart;
