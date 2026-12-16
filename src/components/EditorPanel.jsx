@@ -1,0 +1,295 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { DEFAULT_CHUNK_CHARS, DEFAULT_FONT_SIZE, MAX_CHUNK_CHARS, MIN_CHUNK_CHARS } from '../config/constants';
+import { getStartIndexFromCursor, splitTextIntoIndexedChunks } from '../utils/chunking';
+import { cleanTextForTTS, escapeHTML } from '../utils/textUtils';
+
+export default function EditorPanel({
+  text,
+  onTextChange,
+  textareaRef,
+  fontSize,
+  onChangeFontSize,
+  chunkMaxChars,
+  onChangeChunkMaxChars,
+  onCommitChunkMaxChars,
+  autoScroll,
+  onToggleAutoScroll,
+  highlightChunk,
+  highlightWord,
+  progress,
+  chunkIndicator,
+  onPaste,
+  onClear,
+  onClearPasteRead,
+  onCursorSync,
+  onEnterFromEditor,
+  onDropPdfFile,
+  onDropPlainText,
+  onStopIfPlaying,
+  pendingCursorPosRef,
+  hasValidCursorRef,
+}) {
+  const backdropRef = useRef(null);
+  const dragCounterRef = useRef(0);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const highlightHtml = useMemo(() => {
+    if (!highlightChunk) return '';
+    const cStart = Math.max(0, Math.min(text.length, highlightChunk.start));
+    const cEnd = Math.max(cStart, Math.min(text.length, highlightChunk.end));
+
+    let chunkHtml = '';
+    if (highlightWord && highlightWord.end > highlightWord.start) {
+      const wStart = Math.max(cStart, Math.min(cEnd, highlightWord.start));
+      const wEnd = Math.max(wStart, Math.min(cEnd, highlightWord.end));
+      chunkHtml =
+        `${escapeHTML(text.slice(cStart, wStart))}` +
+        `<mark id="activeWordMark" class="active-word-mark">${escapeHTML(text.slice(wStart, wEnd))}</mark>` +
+        `${escapeHTML(text.slice(wEnd, cEnd))}`;
+    } else {
+      chunkHtml = escapeHTML(text.slice(cStart, cEnd));
+    }
+
+    return `${escapeHTML(text.slice(0, cStart))}<mark id="activeMark" class="active-chunk-mark">${chunkHtml}</mark>${escapeHTML(text.slice(cEnd))}\n`;
+  }, [text, highlightChunk, highlightWord]);
+
+  useEffect(() => {
+    if (!autoScroll || !highlightChunk || !textareaRef.current || !backdropRef.current) return;
+    const focusEl = backdropRef.current.querySelector('#activeWordMark') || backdropRef.current.querySelector('#activeMark');
+    if (!focusEl) return;
+    const targetTop = Math.max(0, focusEl.offsetTop - textareaRef.current.clientHeight / 2 + focusEl.offsetHeight / 2);
+    textareaRef.current.scrollTo({ top: targetTop, behavior: 'smooth' });
+    backdropRef.current.scrollTo({ top: targetTop, behavior: 'smooth' });
+  }, [autoScroll, highlightChunk, highlightWord, fontSize, textareaRef]);
+
+  const wordCount = useMemo(() => (text.trim() ? text.trim().split(/\s+/).length : 0), [text]);
+  const blocksPreview = useMemo(() => {
+    if (!text.length) return 0;
+    const startPos = getStartIndexFromCursor(text, pendingCursorPosRef.current, hasValidCursorRef.current);
+    return splitTextIntoIndexedChunks(text, startPos, chunkMaxChars).length;
+  }, [text, chunkMaxChars, pendingCursorPosRef, hasValidCursorRef]);
+
+  const handleScroll = () => {
+    if (!textareaRef.current || !backdropRef.current) return;
+    backdropRef.current.scrollTop = textareaRef.current.scrollTop;
+    backdropRef.current.scrollLeft = textareaRef.current.scrollLeft;
+  };
+
+  const handlePasteInside = (e) => {
+    const pastedText = e.clipboardData?.getData('text');
+    if (!pastedText) return;
+    e.preventDefault();
+    onStopIfPlaying?.();
+    const cleaned = cleanTextForTTS(pastedText);
+    const el = textareaRef.current;
+    const start = typeof el?.selectionStart === 'number' ? el.selectionStart : pendingCursorPosRef.current;
+    const end = typeof el?.selectionEnd === 'number' ? el.selectionEnd : start;
+    const before = text.slice(0, start);
+    const after = text.slice(end);
+    const needsLead = before.length > 0 && !/\s$/.test(before) && !/^[.,!?;:…)]/.test(cleaned);
+    const needsTrail = after.length > 0 && !/^\s/.test(after) && !/[([{]$/.test(cleaned);
+    const finalInsert = `${needsLead ? ' ' : ''}${cleaned}${needsTrail ? ' ' : ''}`;
+    const nextText = before + finalInsert + after;
+    const nextCursor = start + finalInsert.length;
+    onTextChange(nextText, nextCursor);
+    requestAnimationFrame(() => el?.setSelectionRange(nextCursor, nextCursor));
+  };
+
+  const handleDragEnter = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    dragCounterRef.current += 1;
+    setIsDragging(true);
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragCounterRef.current = Math.max(0, dragCounterRef.current - 1);
+    if (dragCounterRef.current === 0 && !e.currentTarget.contains(e.relatedTarget)) {
+      setIsDragging(false);
+    }
+  };
+
+  const handleDrop = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragCounterRef.current = 0;
+    setIsDragging(false);
+
+    const files = Array.from(e.dataTransfer?.files || []);
+    const pdfFile = files.find((f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name || ''));
+    if (pdfFile) {
+      await onDropPdfFile?.(pdfFile);
+      return;
+    }
+    if (files.length > 0) {
+      alert('Por favor arrastra un archivo en formato PDF (.pdf).');
+      return;
+    }
+    const droppedText = e.dataTransfer?.getData('text/plain') || e.dataTransfer?.getData('text');
+    if (droppedText?.trim()) {
+      onDropPlainText?.(droppedText);
+    }
+  };
+
+  const fontSizeStyle = { fontSize: `${fontSize}px` };
+
+  return (
+    <section className="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl flex flex-col overflow-hidden">
+      <div className="px-4 py-3 border-b border-slate-800 bg-slate-900/50 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+          <kbd className="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-300 font-mono">Enter</kbd>
+          <span>Leer desde cursor</span>
+          <span className="text-slate-600">•</span>
+          <kbd className="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-300 font-mono">Shift + Enter</kbd>
+          <span>Salto de línea</span>
+          <span className="text-slate-600">•</span>
+          <kbd className="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-indigo-300 font-mono">Ctrl + Shift + Enter</kbd>
+          <span className="text-slate-300">Limpiar, pegar y leer</span>
+          <span className="text-slate-600">•</span>
+          <kbd className="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-indigo-300 font-mono">Enter / Espacio</kbd>
+          <span className="text-slate-300">Pausar o reanudar al leer</span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1 bg-slate-800 border border-slate-700 rounded-lg px-1.5 py-1 text-xs text-slate-300">
+            <button type="button" title="Reducir tamaño de fuente" onClick={() => onChangeFontSize(fontSize - 2)} className="w-6 h-6 rounded hover:bg-slate-700 text-slate-200 font-semibold flex items-center justify-center transition cursor-pointer">
+              A−
+            </button>
+            <button type="button" title={`Restablecer tamaño de fuente (${DEFAULT_FONT_SIZE}px)`} onClick={() => onChangeFontSize(DEFAULT_FONT_SIZE)} className="px-1.5 py-0.5 rounded hover:bg-slate-700 text-indigo-300 font-mono text-[11px] transition cursor-pointer">
+              {fontSize}px
+            </button>
+            <button type="button" title="Aumentar tamaño de fuente" onClick={() => onChangeFontSize(fontSize + 2)} className="w-6 h-6 rounded hover:bg-slate-700 text-slate-200 font-semibold flex items-center justify-center transition cursor-pointer">
+              A+
+            </button>
+          </div>
+
+          <label className="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer select-none">
+            <input type="checkbox" checked={autoScroll} onChange={(e) => onToggleAutoScroll(e.target.checked)} className="accent-indigo-500 rounded cursor-pointer" />
+            <span>Auto-scroll</span>
+          </label>
+          <button type="button" onClick={onPaste} className="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+            Pegar
+          </button>
+          <button type="button" onClick={onClear} className="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-950/60 hover:text-rose-300 hover:border-rose-800/60 text-slate-300 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+            Limpiar
+          </button>
+          <button type="button" onClick={onClearPasteRead} title="Limpiar, pegar del portapapeles, leer y enfocar pausa/reanudar (Ctrl+Shift+Enter)" className="text-xs px-3 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-200 border border-indigo-500/40 transition flex items-center gap-1.5 cursor-pointer">
+            Limpiar, pegar y leer
+          </button>
+        </div>
+      </div>
+
+      <div
+        onDragEnter={handleDragEnter}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+        className="relative flex-1 min-h-[340px] sm:min-h-[390px] bg-slate-900/40 transition-colors"
+      >
+        <div
+          ref={backdropRef}
+          aria-hidden="true"
+          style={fontSizeStyle}
+          className="editor-metrics absolute inset-0 overflow-y-auto pointer-events-none text-transparent select-none"
+          dangerouslySetInnerHTML={{ __html: highlightHtml }}
+        />
+
+        <textarea
+          ref={textareaRef}
+          value={text}
+          style={fontSizeStyle}
+          onChange={(e) => onTextChange(e.target.value, e.target.selectionStart)}
+          onPaste={handlePasteInside}
+          onScroll={handleScroll}
+          onClick={(e) => onCursorSync(e.target.selectionStart)}
+          onKeyUp={(e) => onCursorSync(e.target.selectionStart)}
+          onSelect={(e) => onCursorSync(e.target.selectionStart)}
+          onFocus={(e) => onCursorSync(e.target.selectionStart)}
+          onBlur={(e) => onCursorSync(e.target.selectionStart)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
+              e.preventDefault();
+              onEnterFromEditor(e.target.selectionStart);
+            }
+          }}
+          className="editor-metrics relative w-full h-full min-h-[340px] sm:min-h-[390px] bg-transparent text-slate-100 placeholder-slate-500 resize-none focus:outline-none overflow-y-auto"
+          placeholder="Escribe o pega aquí un texto, o arrastra un archivo PDF aquí para leerlo automáticamente. Haz clic en cualquier palabra para empezar a leer desde allí..."
+        />
+
+        {isDragging && (
+          <div className="flex absolute inset-0 z-20 pointer-events-none bg-indigo-950/75 border-2 border-dashed border-indigo-400 backdrop-blur-[2px] flex-col items-center justify-center gap-2 text-center p-6">
+            <div className="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/50 flex items-center justify-center text-indigo-300">
+              <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="12" y1="18" x2="12" y2="12" />
+                <polyline points="9 15 12 12 15 15" />
+              </svg>
+            </div>
+            <p className="text-sm font-semibold text-indigo-100">Suelta el PDF aquí para extraer el texto y leerlo</p>
+            <p className="text-xs text-indigo-300/80">El procesamiento se realiza de forma local en tu navegador</p>
+          </div>
+        )}
+      </div>
+
+      <div className="px-5 py-2.5 bg-slate-900/80 border-t border-slate-800/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+        <div className="flex items-center gap-2 text-slate-300">
+          <label htmlFor="maxCharsSlider" className="font-medium text-slate-300 whitespace-nowrap">
+            Máx. caracteres por bloque:
+          </label>
+          <span className="font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">
+            {chunkMaxChars} car.
+          </span>
+        </div>
+
+        <div className="flex items-center gap-3 flex-1 sm:max-w-md">
+          <input
+            id="maxCharsSlider"
+            type="range"
+            min={MIN_CHUNK_CHARS}
+            max={MAX_CHUNK_CHARS}
+            step={10}
+            value={chunkMaxChars}
+            onChange={(e) => onChangeChunkMaxChars(parseInt(e.target.value, 10))}
+            onMouseUp={(e) => onCommitChunkMaxChars(parseInt(e.target.value, 10))}
+            onTouchEnd={(e) => onCommitChunkMaxChars(parseInt(e.target.value, 10))}
+            className="flex-1 h-1.5 bg-slate-700 rounded-lg cursor-pointer"
+          />
+          <button
+            type="button"
+            title="Restablecer límite por bloque a 600 caracteres"
+            onClick={() => onCommitChunkMaxChars(DEFAULT_CHUNK_CHARS)}
+            className="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-medium transition cursor-pointer shrink-0"
+          >
+            600 máx.
+          </button>
+        </div>
+      </div>
+
+      <div className="w-full h-1.5 bg-slate-800 overflow-hidden">
+        <div className="h-full bg-indigo-500 transition-all duration-300" style={{ width: `${progress}%` }} />
+      </div>
+
+      <div className="px-5 py-2.5 bg-slate-950/60 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+        <div className="flex items-center gap-4">
+          <span><strong className="text-slate-200 font-medium">{text.length.toLocaleString('es-ES')}</strong> caracteres</span>
+          <span><strong className="text-slate-200 font-medium">{wordCount.toLocaleString('es-ES')}</strong> palabras</span>
+          {text.length > 0 && (
+            <span className="text-indigo-300/90">{blocksPreview} bloque(s) desde cursor (máx. {chunkMaxChars} car./bloque)</span>
+          )}
+        </div>
+        <div className="text-indigo-400 font-medium">{chunkIndicator}</div>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,381 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { PAGE_SIZE } from '../config/constants';
+import { fetchGoogleBooks, fetchOpenLibraryBooks } from '../services/booksApi';
+import { fetchAllTxtIndexes } from '../services/txtRepoService';
+import {
+  buildGoogleAiBookSearchUrl,
+  getSessionSpanishWord,
+  mergeBookLists,
+  normalizeCategoryTag,
+  pickRandomSpanishWord,
+  saveSessionSpanishWord,
+  sortByRatingDescNullsLast,
+  translateCategoryToSpanish,
+} from '../utils/bookUtils';
+
+export default function BooksCatalog({ onListenBookTxt }) {
+  const [query, setQuery] = useState(() => getSessionSpanishWord());
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [minRating, setMinRating] = useState(0);
+  const [catalog, setCatalog] = useState([]);
+  const [txtIndex, setTxtIndex] = useState({});
+  const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
+  const [statusText, setStatusText] = useState('Cargando libros...');
+  const [isLoading, setIsLoading] = useState(false);
+  const [canFetchMore, setCanFetchMore] = useState(true);
+
+  const apiPageRef = useRef(1);
+  const googleStartRef = useRef(0);
+  const catalogRef = useRef([]);
+  const canFetchMoreRef = useRef(true);
+  const isLoadingRef = useRef(false);
+  const sentinelRef = useRef(null);
+
+  useEffect(() => {
+    fetchAllTxtIndexes().then(setTxtIndex);
+  }, []);
+
+  const categories = useMemo(() => {
+    const map = new Map();
+    for (const book of catalog) {
+      for (const cat of book.categories || []) {
+        const clean = normalizeCategoryTag(cat);
+        if (clean && !map.has(clean)) {
+          map.set(clean, translateCategoryToSpanish(clean));
+        }
+      }
+    }
+    return Array.from(map.entries()).sort((a, b) => a[1].localeCompare(b[1], 'es'));
+  }, [catalog]);
+
+  const filteredBooks = useMemo(() => {
+    const catLower = selectedCategory.trim().toLowerCase();
+    return catalog
+      .filter((book) => {
+        const matchesCat =
+          !catLower ||
+          (book.categories || []).some((c) => {
+            const cL = c.toLowerCase();
+            return cL === catLower || cL.includes(catLower) || catLower.includes(cL);
+          });
+        const matchesRating = minRating <= 0 || (book.ratingNum !== null && book.ratingNum >= minRating);
+        return matchesCat && matchesRating;
+      })
+      .sort(sortByRatingDescNullsLast);
+  }, [catalog, selectedCategory, minRating]);
+
+  const visibleBooks = useMemo(() => filteredBooks.slice(0, visibleLimit), [filteredBooks, visibleLimit]);
+
+  const updateStatusSummary = useCallback((sourceName, totalMatching, shownList, currentQuery, currentCat, currentMinRating) => {
+    const spanishCount = shownList.filter((b) => b.isEs).length;
+    const parts = [];
+    if (currentQuery.trim()) parts.push(`Palabra: "${currentQuery.trim()}"`);
+    parts.push(`Mostrando ${shownList.length} de ${totalMatching} libro(s) (${spanishCount} en español • ${sourceName})`);
+    parts.push('Mejor rating primero • sin rating al final');
+    if (currentCat) parts.push(`Categoría: ${translateCategoryToSpanish(currentCat)}`);
+    if (currentMinRating > 0) parts.push(`Rating ${currentMinRating.toFixed(1)}+`);
+    setStatusText(`${parts.join(' • ')}.`);
+  }, []);
+
+  const fetchNextBatch = useCallback(async (q, cat) => {
+    if (isLoadingRef.current || !canFetchMoreRef.current) return;
+    isLoadingRef.current = true;
+    setIsLoading(true);
+
+    const prevLen = catalogRef.current.length;
+    let batch = [];
+    let sourceName = 'Open Library';
+
+    try {
+      batch = await fetchOpenLibraryBooks(q, cat, apiPageRef.current);
+      apiPageRef.current += 1;
+    } catch (err) {
+      console.warn('Open Library no disponible, usando Google Books:', err);
+    }
+
+    if (!batch.length) {
+      try {
+        batch = await fetchGoogleBooks(q, cat, googleStartRef.current);
+        googleStartRef.current += 12;
+        sourceName = 'Google Books';
+      } catch (err) {
+        console.error('Error al cargar libros:', err);
+      }
+    }
+
+    if (!batch.length) {
+      canFetchMoreRef.current = false;
+      setCanFetchMore(false);
+    } else {
+      let merged = mergeBookLists(catalogRef.current, batch);
+      if (merged.length === prevLen) {
+        try {
+          const extra = await fetchGoogleBooks(q, cat, googleStartRef.current);
+          googleStartRef.current += 12;
+          if (extra.length) merged = mergeBookLists(merged, extra);
+          else {
+            canFetchMoreRef.current = false;
+            setCanFetchMore(false);
+          }
+        } catch {
+          canFetchMoreRef.current = false;
+          setCanFetchMore(false);
+        }
+      }
+      catalogRef.current = merged;
+      setCatalog(merged);
+    }
+
+    isLoadingRef.current = false;
+    setIsLoading(false);
+    return sourceName;
+  }, []);
+
+  const resetAndLoad = useCallback(async (qOverride = null, catOverride = null) => {
+    const q = (qOverride !== null ? qOverride : query).trim().replace(/\s+/g, ' ');
+    const cat = (catOverride !== null ? catOverride : selectedCategory).trim();
+    catalogRef.current = [];
+    setCatalog([]);
+    setVisibleLimit(PAGE_SIZE);
+    apiPageRef.current = 1;
+    googleStartRef.current = 0;
+    canFetchMoreRef.current = true;
+    setCanFetchMore(true);
+    isLoadingRef.current = false;
+    setStatusText('Buscando libros y traduciendo categorías...');
+
+    await fetchNextBatch(q, cat);
+    let safety = 0;
+    while (catalogRef.current.length < PAGE_SIZE && canFetchMoreRef.current && safety < 2) {
+      safety += 1;
+      await fetchNextBatch(q, cat);
+    }
+  }, [fetchNextBatch, query, selectedCategory]);
+
+  useEffect(() => {
+    resetAndLoad(query, '');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!isLoading && catalog.length > 0) {
+      updateStatusSummary('Open Library + Google Books', filteredBooks.length, visibleBooks, query, selectedCategory, minRating);
+    } else if (!isLoading && catalog.length === 0) {
+      setStatusText('No se encontraron libros con esos filtros.');
+    }
+  }, [catalog.length, filteredBooks.length, isLoading, minRating, query, selectedCategory, updateStatusSummary, visibleBooks]);
+
+  const handleLoadMore = useCallback(async () => {
+    if (isLoadingRef.current) return;
+    setVisibleLimit((prev) => prev + PAGE_SIZE);
+    if (visibleLimit + PAGE_SIZE > filteredBooks.length && canFetchMoreRef.current) {
+      await fetchNextBatch(query, selectedCategory);
+    }
+  }, [fetchNextBatch, filteredBooks.length, query, selectedCategory, visibleLimit]);
+
+  useEffect(() => {
+    if (!('IntersectionObserver' in window) || !sentinelRef.current) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting) && !isLoadingRef.current) {
+          if (visibleLimit < filteredBooks.length || canFetchMoreRef.current) {
+            handleLoadMore();
+          }
+        }
+      },
+      { rootMargin: '220px 0px' }
+    );
+    obs.observe(sentinelRef.current);
+    return () => obs.disconnect();
+  }, [filteredBooks.length, handleLoadMore, visibleLimit]);
+
+  const handleRandomWord = () => {
+    const word = pickRandomSpanishWord(query);
+    saveSessionSpanishWord(word);
+    setQuery(word);
+    resetAndLoad(word, selectedCategory);
+  };
+
+  return (
+    <section id="seccion-libros" className="scroll-mt-20 bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col gap-5">
+      <div className="flex flex-col gap-1 border-b border-slate-800 pb-4">
+        <span className="inline-block w-fit text-[11px] font-semibold uppercase tracking-wider text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 px-2.5 py-0.5 rounded-full mb-1">
+          Búsqueda Asistida con IA en Google • Open Library + Google Books • Repo TXT
+        </span>
+        <h2 className="text-xl font-bold text-white">Catálogo de libros por búsqueda, categoría y rating</h2>
+        <p className="text-xs sm:text-sm text-slate-400">
+          Si el libro ya tiene texto en <code className="text-emerald-300 font-mono">libros-txt-vol1</code>, puedes escucharlo al instante. Si no, haz clic para buscarlo con IA en Google (<code className="text-indigo-300 font-mono">udm=50&amp;hl=es</code>).
+        </p>
+      </div>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          resetAndLoad();
+        }}
+        className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end bg-slate-950/60 border border-slate-800/90 rounded-2xl p-4"
+      >
+        <div className="md:col-span-5 flex flex-col gap-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="bookQueryInput" className="text-xs font-medium text-slate-300">Buscar</label>
+            <button type="button" onClick={handleRandomWord} className="text-[11px] font-semibold text-indigo-300 hover:text-indigo-200 bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 px-2 py-0.5 rounded-md transition cursor-pointer">
+              🎲 Palabra aleatoria
+            </button>
+          </div>
+          <input
+            id="bookQueryInput"
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Ej.: amor, historia, tiempo o Gabriel García Márquez..."
+            className="w-full bg-slate-950 border border-slate-700 text-slate-100 placeholder-slate-500 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-indigo-500"
+          />
+        </div>
+
+        <div className="md:col-span-4 flex flex-col gap-1.5">
+          <label htmlFor="categorySelect" className="text-xs font-medium text-slate-300">Categoría (traducida al español)</label>
+          <select
+            id="categorySelect"
+            value={selectedCategory}
+            onChange={(e) => {
+              setSelectedCategory(e.target.value);
+              resetAndLoad(query, e.target.value);
+            }}
+            className="w-full bg-slate-950 border border-slate-700 text-slate-200 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigo-500 cursor-pointer"
+          >
+            <option value="">Todas las categorías</option>
+            {categories.map(([raw, labelEs]) => (
+              <option key={raw} value={raw}>{labelEs}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="md:col-span-2 flex flex-col gap-1.5">
+          <label htmlFor="minRatingSelect" className="text-xs font-medium text-slate-300">Rating</label>
+          <select
+            id="minRatingSelect"
+            value={minRating}
+            onChange={(e) => {
+              setMinRating(parseFloat(e.target.value) || 0);
+              setVisibleLimit(PAGE_SIZE);
+            }}
+            className="w-full bg-slate-950 border border-slate-700 text-slate-200 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigo-500 cursor-pointer"
+          >
+            <option value="0">Todos</option>
+            <option value="3.0">3.0+ ★</option>
+            <option value="3.5">3.5+ ★</option>
+            <option value="4.0">4.0+ ★</option>
+            <option value="4.5">4.5+ ★</option>
+          </select>
+        </div>
+
+        <div className="md:col-span-1">
+          <button type="submit" className="w-full px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition cursor-pointer">
+            Ir
+          </button>
+        </div>
+      </form>
+
+      <div className="text-xs text-slate-400">{statusText}</div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {visibleBooks.map((book, index) => {
+          const txtEntry = book.id ? txtIndex[book.id] : null;
+          return (
+            <div
+              key={`${book.id || book.title}-${index}`}
+              className="group bg-slate-950/75 hover:bg-slate-950 border border-slate-800 hover:border-indigo-500/60 rounded-2xl overflow-hidden flex items-stretch transition shadow-md min-h-[190px]"
+            >
+              {book.coverUrl && (
+                <div className="w-28 sm:w-32 shrink-0 bg-slate-900 border-r border-slate-800/80 overflow-hidden">
+                  <img
+                    src={book.coverUrl}
+                    alt={book.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
+                    onError={(e) => { e.currentTarget.parentElement.style.display = 'none'; }}
+                  />
+                </div>
+              )}
+
+              <div className="p-3.5 flex-1 min-w-0 flex flex-col justify-between gap-2.5">
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="text-sm font-bold text-white group-hover:text-indigo-300 transition line-clamp-2">{book.title}</h3>
+                    <span className={book.isEs
+                      ? 'text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 shrink-0'
+                      : 'text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-slate-300 shrink-0'}>
+                      {book.langLabel}
+                    </span>
+                  </div>
+                  <p className="text-xs text-indigo-300/90 font-medium line-clamp-1">{book.authors}</p>
+                  {book.categories?.length > 0 && (
+                    <p className="text-[11px] text-slate-400 line-clamp-1">
+                      {book.categories.slice(0, 2).map(translateCategoryToSpanish).join(' • ')}
+                    </p>
+                  )}
+                </div>
+
+                <p className="text-xs text-slate-400 leading-relaxed line-clamp-3">{book.description}</p>
+
+                <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2 text-[11px]">
+                  <div className="flex items-center gap-1.5 text-slate-300 flex-wrap">
+                    <span className="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-slate-300">
+                      {book.pages ? `${book.pages} págs.` : 'Págs. N/D'}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/25 text-amber-300 font-semibold">
+                      {book.ratingNum !== null ? `★ ${book.ratingNum.toFixed(1)}` : '★ Sin rating'}
+                    </span>
+                  </div>
+
+                  {txtEntry ? (
+                    <button
+                      type="button"
+                      onClick={() => onListenBookTxt?.(book, txtEntry.source)}
+                      className="px-2.5 py-1 rounded-md bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 font-semibold shrink-0 cursor-pointer transition"
+                    >
+                      ▶ Escuchar TXT
+                    </button>
+                  ) : (
+                    <a
+                      href={buildGoogleAiBookSearchUrl(book.title, book.authors)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-indigo-300 hover:text-indigo-200 font-semibold shrink-0"
+                    >
+                      IA + PDF ↗
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-800/70">
+        <div ref={sentinelRef} className="text-xs text-slate-500">
+          {isLoading
+            ? 'Cargando más libros desde la API...'
+            : visibleBooks.length < filteredBooks.length || canFetchMore
+              ? 'Desplázate hacia abajo para cargar más resultados automáticamente.'
+              : `Se muestran todos los ${visibleBooks.length} resultados disponibles.`}
+        </div>
+        <button
+          type="button"
+          disabled={isLoading || (visibleBooks.length >= filteredBooks.length && !canFetchMore)}
+          onClick={handleLoadMore}
+          className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 text-xs font-semibold border border-slate-700 transition cursor-pointer"
+        >
+          {visibleBooks.length >= filteredBooks.length && !canFetchMore ? 'No hay más resultados' : 'Cargar más libros'}
+        </button>
+      </div>
+
+      <div className="flex justify-end">
+        <a href="#top" className="text-xs text-indigo-300 hover:text-indigo-200 hover:underline">
+          ↑ Volver al lector de texto a voz
+        </a>
+      </div>
+    </section>
+  );
+}

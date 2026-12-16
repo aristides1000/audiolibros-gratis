@@ -1,0 +1,54 @@
+import React from 'react';
+
+export default function Navbar({ statusState }) {
+  const statusMap = {
+    recording: { dot: 'bg-rose-500 animate-ping', text: 'Grabando MP3...' },
+    playing: { dot: 'bg-emerald-400 animate-pulse', text: 'Leyendo' },
+    paused: { dot: 'bg-amber-400', text: 'En pausa' },
+    extracting: { dot: 'bg-indigo-400 animate-pulse', text: 'Extrayendo PDF...' },
+    downloading: { dot: 'bg-indigo-400 animate-pulse', text: 'Descargando .txt...' },
+    idle: { dot: 'bg-slate-500', text: 'Listo' },
+  };
+  const current = statusMap[statusState] || statusMap.idle;
+
+  return (
+    <header className="border-b border-slate-800 bg-slate-900/85 backdrop-blur-md sticky top-0 z-20">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <a href="#top" className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" x2="12" y1="19" y2="22" />
+            </svg>
+          </div>
+          <div className="min-w-0">
+            <h1 className="font-bold text-base sm:text-lg tracking-tight text-white truncate">
+              De Texto a Voz ✨ Gratis ✨ <span className="text-indigo-400">TTS</span>
+            </h1>
+            <p className="text-xs text-slate-400 hidden md:block">
+              Lectura en vivo, PDFs, exportación a MP3 y catálogo de libros
+            </p>
+          </div>
+        </a>
+
+        <div className="flex items-center gap-2.5 shrink-0">
+          <a
+            href="#seccion-libros"
+            className="px-3.5 py-1.5 rounded-full bg-indigo-600/20 hover:bg-indigo-600/35 text-indigo-200 border border-indigo-500/40 text-xs font-semibold transition flex items-center gap-1.5"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5 text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+            </svg>
+            <span>Libros</span>
+          </a>
+
+          <div className="flex items-center gap-2 bg-slate-800/80 border border-slate-700/80 px-3 py-1.5 rounded-full">
+            <span className={`w-2.5 h-2.5 rounded-full transition-colors ${current.dot}`} />
+            <span className="text-xs font-medium text-slate-300">{current.text}</span>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}
