@@ -45,6 +45,49 @@ export default function BooksCatalog({ onListenBookTxt }) {
     fetchAllTxtIndexes().then(setTxtIndex);
   }, []);
 
+  const findTxtEntry = useMemo(() => {
+    const byTitleAndAuthor = {};
+    const byTitle = {};
+
+    for (const [id, meta] of Object.entries(txtIndex)) {
+      const baseTitle = slugifyTitle(meta?.title || id.split('--')[0]);
+      const baseAuthor = slugifyTitle(meta?.author || id.split('--')[1] || '');
+
+      if (baseTitle && baseAuthor) {
+        byTitleAndAuthor[`${baseTitle}--${baseAuthor}`] = meta;
+      }
+      if (baseTitle && !byTitle[baseTitle]) {
+        byTitle[baseTitle] = meta;
+      }
+    }
+
+    return (book) => {
+      if (book.id && txtIndex[book.id]) return txtIndex[book.id];
+
+      const titleSlug = slugifyTitle(book.title);
+      if (!titleSlug) return null;
+
+      if (txtIndex[titleSlug]) return txtIndex[titleSlug];
+
+      const authorSlug = slugifyTitle(book.authors);
+      if (authorSlug && byTitleAndAuthor[`${titleSlug}--${authorSlug}`]) {
+        return byTitleAndAuthor[`${titleSlug}--${authorSlug}`];
+      }
+
+      const titleMeta = byTitle[titleSlug];
+      if (titleMeta) {
+        const metaAuthor = slugifyTitle(titleMeta.author || '');
+        const bookHasNoAuthor =
+          !authorSlug || authorSlug.includes('no-especificado') || authorSlug.includes('desconocido');
+        if (!metaAuthor || bookHasNoAuthor || authorSlug.includes(metaAuthor) || metaAuthor.includes(authorSlug)) {
+          return titleMeta;
+        }
+      }
+
+      return null;
+    };
+  }, [txtIndex]);
+
   const categories = useMemo(() => {
     const map = new Map();
     for (const book of catalog) {
@@ -290,11 +333,8 @@ export default function BooksCatalog({ onListenBookTxt }) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {visibleBooks.map((book, index) => {
-          const titleSlug = slugifyTitle(book.title);
           const txtEntry =
-            (book.id && txtIndex[book.id]) ||
-            (titleSlug && txtIndex[titleSlug]) ||
-            null;
+            findTxtEntry(book);
           const googleAiUrl = buildGoogleAiBookSearchUrl(book.title, book.authors);
 
           const handleCardClick = () => {
