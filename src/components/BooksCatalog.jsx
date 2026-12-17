@@ -13,6 +13,16 @@ import {
   translateCategoryToSpanish,
 } from '../utils/bookUtils';
 
+function slugifyTitle(text = '') {
+  return text
+    .toString()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 export default function BooksCatalog({ onListenBookTxt }) {
   const [query, setQuery] = useState(() => getSessionSpanishWord());
   const [selectedCategory, setSelectedCategory] = useState('');
@@ -280,11 +290,34 @@ export default function BooksCatalog({ onListenBookTxt }) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {visibleBooks.map((book, index) => {
-          const txtEntry = book.id ? txtIndex[book.id] : null;
+          const titleSlug = slugifyTitle(book.title);
+          const txtEntry =
+            (book.id && txtIndex[book.id]) ||
+            (titleSlug && txtIndex[titleSlug]) ||
+            null;
+          const googleAiUrl = buildGoogleAiBookSearchUrl(book.title, book.authors);
+
+          const handleCardClick = () => {
+            if (txtEntry) {
+              onListenBookTxt?.(book, txtEntry.source);
+            } else {
+              window.open(googleAiUrl, '_blank', 'noopener,noreferrer');
+            }
+          };
+
           return (
             <div
               key={`${book.id || book.title}-${index}`}
-              className="group bg-slate-950/75 hover:bg-slate-950 border border-slate-800 hover:border-indigo-500/60 rounded-2xl overflow-hidden flex items-stretch transition shadow-md min-h-[190px]"
+              role="button"
+              tabIndex={0}
+              onClick={handleCardClick}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleCardClick();
+                }
+              }}
+              className="group cursor-pointer bg-slate-950/75 hover:bg-slate-950 border border-slate-800 hover:border-indigo-500/60 rounded-2xl overflow-hidden flex items-stretch transition shadow-md min-h-[190px]"
             >
               {book.coverUrl && (
                 <div className="w-28 sm:w-32 shrink-0 bg-slate-900 border-r border-slate-800/80 overflow-hidden">
@@ -329,22 +362,13 @@ export default function BooksCatalog({ onListenBookTxt }) {
                   </div>
 
                   {txtEntry ? (
-                    <button
-                      type="button"
-                      onClick={() => onListenBookTxt?.(book, txtEntry.source)}
-                      className="px-2.5 py-1 rounded-md bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 font-semibold shrink-0 cursor-pointer transition"
-                    >
+                    <span className="px-2.5 py-1 rounded-md bg-emerald-600/20 group-hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 font-semibold shrink-0 transition">
                       ▶ Escuchar TXT
-                    </button>
+                    </span>
                   ) : (
-                    <a
-                      href={buildGoogleAiBookSearchUrl(book.title, book.authors)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-indigo-300 hover:text-indigo-200 font-semibold shrink-0"
-                    >
+                    <span className="text-indigo-300 group-hover:text-indigo-200 font-semibold shrink-0">
                       IA + PDF ↗
-                    </a>
+                    </span>
                   )}
                 </div>
               </div>

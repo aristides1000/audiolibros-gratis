@@ -8,14 +8,21 @@ export async function fetchAllTxtIndexes() {
         const res = await fetch(repo.indexUrl);
         if (!res.ok) return;
         const data = await res.json();
-        for (const [bookId, meta] of Object.entries(data || {})) {
-          merged[bookId] = {
+
+        const entries = Array.isArray(data)
+          ? data.map((meta) => [meta?.id || meta?.slug, meta])
+          : Object.entries(data || {});
+
+        for (const [rawId, meta] of entries) {
+          if (!rawId || !meta) continue;
+          const relativePath = meta.file || meta.path || `books/${rawId}.txt`;
+          merged[rawId] = {
             ...meta,
-            source: meta.source || `${repo.baseUrl}/${meta.file || `books/${bookId}.txt`}`,
+            source: meta.source || meta.url || `${repo.baseUrl}/${relativePath}`,
           };
         }
       } catch {
-        // Silencioso mientras el repo vol1 aún no tenga books_index.json publicado
+        // Silencioso mientras el repo aún no tenga books_index.json publicado
       }
     })
   );
