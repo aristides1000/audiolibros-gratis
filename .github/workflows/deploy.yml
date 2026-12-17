@@ -1,7 +1,9 @@
-name: Deploy Vite to GitHub Pages
+name: CI y Deploy Pages (Frontend)
 
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
@@ -12,35 +14,63 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  build:
+  check:
+    name: Linter y Specs (JS/React)
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Descargar código
         uses: actions/checkout@v4
-      - name: Setup Node
+
+      - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: 'npm'
-      - name: Install dependencies
+          node-version: "20"
+          cache: npm
+
+      - name: Instalar dependencias
         run: npm ci
-      - name: Build
-        run: npm run build
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./dist
+
+      - name: Linter (ESLint)
+        run: npm run lint
+
+      - name: Specs (Vitest)
+        run: npm test
 
   deploy:
+    name: Build y Publicar en GitHub Pages
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
     steps:
-      - name: Deploy to GitHub Pages
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Compilar Vite
+        run: npm run build
+
+      - name: Configurar Pages
+        uses: actions/configure-pages@v5
+
+      - name: Subir carpeta dist a Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: './dist'
+
+      - name: Desplegar a GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
