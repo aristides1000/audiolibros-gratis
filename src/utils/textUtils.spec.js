@@ -56,4 +56,10 @@ describe('textUtils', () => {
     expect(escaped).not.toContain('<script>');
     expect(escaped).toContain('&lt;script&gt;');
   });
+
+  it('respeta saltos de línea y párrafos cuando preserveFormatting es true', () => {
+    const input = 'Capítulo 1\r\n\r\n\r\nPrimer párrafo.\nSegunda línea.   ';
+    const result = cleanTextForTTS(input, { preserveFormatting: true });
+    expect(result).toBe('Capítulo 1\n\nPrimer párrafo.\nSegunda línea.');
+  });
 });

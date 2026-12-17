@@ -236,7 +236,7 @@ export default function App() {
 
     try {
       const rawTxt = await fetchBookTextByUrl(sourceUrl);
-      const cleaned = cleanTextForTTS(rawTxt);
+      const cleaned = cleanTextForTTS(rawTxt, { preserveFormatting: true });
       setText(cleaned);
       textRef.current = cleaned;
       engine.pendingCursorPosRef.current = 0;

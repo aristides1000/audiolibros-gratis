@@ -19,8 +19,18 @@ export function stripEmojisAndMarkdown(text) {
     .replace(/(^|\s)(?:\*{2,}|#{2,}|`+)(?=\s|$)/gm, '$1');
 }
 
-export function cleanTextForTTS(rawText) {
+export function cleanTextForTTS(rawText, { preserveFormatting = false } = {}) {
   if (!rawText) return '';
+
+  if (preserveFormatting) {
+    return String(rawText)
+      .replace(/[\uE000-\uF8FF]/g, ' ')
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ' ')
+      .replace(/\r\n|\r/g, '\n')
+      .replace(/[ \t]+$/gm, '')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
 
   const cleaned = stripEmojisAndMarkdown(rawText)
     .replace(/[\uE000-\uF8FF]/g, ' ')
