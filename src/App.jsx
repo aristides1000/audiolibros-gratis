@@ -51,6 +51,7 @@ export default function App() {
 
   const textareaRef = useRef(null);
   const pauseBtnRef = useRef(null);
+  const pendingFocusPauseRef = useRef(false);
   const textRef = useRef(text);
   const stateRef = useRef({ fontSize, rate, chunkMaxChars, voiceName });
 
@@ -116,6 +117,18 @@ export default function App() {
   useEffect(() => { isRecordingProxyRef.current = mp3.isRecordingMp3; }, [mp3.isRecordingMp3]);
   useEffect(() => { isPausedProxyRef.current = engine.isPaused; }, [engine.isPaused]);
 
+  const requestPauseFocus = useCallback(() => {
+    pendingFocusPauseRef.current = true;
+    if (engineRef.current?.isPlaying) {
+      requestAnimationFrame(() => {
+        if (pauseBtnRef.current && !pauseBtnRef.current.disabled) {
+          pendingFocusPauseRef.current = false;
+          pauseBtnRef.current.focus();
+        }
+      });
+    }
+  }, []);
+
   useEffect(() => {
     const rawCursor = typeof initial.cursorPos === 'number' ? initial.cursorPos : 0;
     const rawOffset = typeof initial.lastReadOffset === 'number' ? initial.lastReadOffset : 0;
@@ -159,11 +172,11 @@ export default function App() {
 
   const handleStartFromCursor = useCallback((cursorOverride = null) => {
     if (engine.startSpeech(null, textRef.current, cursorOverride)) {
-      pauseBtnRef.current?.focus();
+      requestPauseFocus();
     } else {
       textareaRef.current?.focus();
     }
-  }, [engine]);
+  }, [engine, requestPauseFocus]);
 
   const handleStop = useCallback(() => {
     engine.stopSpeech(true, mp3.finishAndExportCapturedMp3);
@@ -191,7 +204,7 @@ export default function App() {
       engine.hasValidCursorRef.current = false;
       requestAnimationFrame(() => textareaRef.current?.setSelectionRange(0, 0));
       saveState();
-      if (engine.startSpeech(null, cleaned, 0)) pauseBtnRef.current?.focus();
+      if (engine.startSpeech(null, cleaned, 0)) requestPauseFocus();
     } catch (err) {
       console.error('Error al extraer PDF:', err);
       engine.setChunkIndicator('Error al leer PDF');
@@ -199,7 +212,7 @@ export default function App() {
     } finally {
       setIsExtractingPdf(false);
     }
-  }, [engine, isExtractingPdf, saveState]);
+  }, [engine, isExtractingPdf, requestPauseFocus, saveState]);
 
   const handleDropPlainText = useCallback((droppedText) => {
     if (engine.isPlayingRef.current) engine.stopSpeech(false);
@@ -211,8 +224,8 @@ export default function App() {
     engine.lastReadOffsetRef.current = 0;
     engine.hasValidCursorRef.current = false;
     saveState();
-    if (engine.startSpeech(null, cleaned, 0)) pauseBtnRef.current?.focus();
-  }, [engine, saveState]);
+    if (engine.startSpeech(null, cleaned, 0)) requestPauseFocus();
+  }, [engine, requestPauseFocus, saveState]);
 
   const handleListenBookTxt = useCallback(async (book, sourceUrl) => {
     setIsDownloadingTxt(true);
@@ -230,7 +243,7 @@ export default function App() {
       engine.lastReadOffsetRef.current = 0;
       engine.hasValidCursorRef.current = false;
       saveState();
-      if (engine.startSpeech(null, cleaned, 0)) pauseBtnRef.current?.focus();
+      if (engine.startSpeech(null, cleaned, 0)) requestPauseFocus();
     } catch (err) {
       console.error('Error al cargar libro TXT:', err);
       engine.setChunkIndicator('Error al cargar libro');
@@ -238,7 +251,7 @@ export default function App() {
     } finally {
       setIsDownloadingTxt(false);
     }
-  }, [engine, saveState]);
+  }, [engine, requestPauseFocus, saveState]);
 
   const handlePasteBtn = useCallback(async () => {
     try {
@@ -284,8 +297,7 @@ export default function App() {
       textRef.current = cleaned;
       saveState();
       if (cleaned.trim()) {
-        engine.startSpeech(null, cleaned, 0);
-        pauseBtnRef.current?.focus();
+        if (engine.startSpeech(null, cleaned, 0)) requestPauseFocus();
       } else {
         textareaRef.current?.focus();
       }
@@ -293,7 +305,7 @@ export default function App() {
       alert('No se pudo acceder al portapapeles. Usa Ctrl+V dentro del cuadro de texto.');
       textareaRef.current?.focus();
     }
-  }, [engine, saveState]);
+  }, [engine, requestPauseFocus, saveState]);
 
   const handleOpenMp3Modal = useCallback(() => {
     if (!isWindowsOS()) return;
@@ -317,13 +329,12 @@ export default function App() {
     if (engine.isPlayingRef.current) engine.stopSpeech(false);
     await mp3.startCapture((action) => {
       if (action === 'start') {
-        engine.startSpeech(null, textRef.current);
-        pauseBtnRef.current?.focus();
+        if (engine.startSpeech(null, textRef.current)) requestPauseFocus();
       } else if (action === 'stop') {
         engine.stopSpeech(true, mp3.finishAndExportCapturedMp3);
       }
     });
-  }, [engine, mp3]);
+  }, [engine, mp3, requestPauseFocus]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -359,6 +370,17 @@ export default function App() {
       window.removeEventListener('beforeunload', onBeforeUnload);
     };
   }, [engine, handleClearPasteRead, handleStartFromCursor, isCaptureModalOpen, mp3, saveState]);
+
+  useEffect(() => {
+    if (engine.isPlaying && pendingFocusPauseRef.current) {
+      pendingFocusPauseRef.current = false;
+      requestAnimationFrame(() => {
+        if (pauseBtnRef.current && !pauseBtnRef.current.disabled) {
+          pauseBtnRef.current.focus();
+        }
+      });
+    }
+  }, [engine.isPlaying]);
 
   const statusState = isDownloadingTxt
     ? 'downloading'
