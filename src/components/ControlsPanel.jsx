@@ -1,4 +1,3 @@
-import React from 'react';
 import { isWindowsOS } from '../utils/textUtils';
 
 export default function ControlsPanel({

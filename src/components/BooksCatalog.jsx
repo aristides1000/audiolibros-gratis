@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PAGE_SIZE } from '../config/constants';
 import { fetchGoogleBooks, fetchOpenLibraryBooks } from '../services/booksApi';
 import { fetchAllTxtIndexes } from '../services/txtRepoService';

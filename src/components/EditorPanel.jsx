@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_CHUNK_CHARS, DEFAULT_FONT_SIZE, MAX_CHUNK_CHARS, MIN_CHUNK_CHARS } from '../config/constants';
 import { getStartIndexFromCursor, splitTextIntoIndexedChunks } from '../utils/chunking';
 import { cleanTextForTTS, escapeHTML } from '../utils/textUtils';
@@ -38,7 +38,7 @@ export default function EditorPanel({
     const cStart = Math.max(0, Math.min(text.length, highlightChunk.start));
     const cEnd = Math.max(cStart, Math.min(text.length, highlightChunk.end));
 
-    let chunkHtml = '';
+    let chunkHtml;
     if (highlightWord && highlightWord.end > highlightWord.start) {
       const wStart = Math.max(cStart, Math.min(cEnd, highlightWord.start));
       const wEnd = Math.max(wStart, Math.min(cEnd, highlightWord.end));

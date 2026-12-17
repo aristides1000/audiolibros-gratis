@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import BooksCatalog from './components/BooksCatalog';
 import CaptureGuideModal from './components/CaptureGuideModal';
 import ControlsPanel from './components/ControlsPanel';
