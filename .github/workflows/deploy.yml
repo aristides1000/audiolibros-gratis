@@ -67,9 +67,12 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Subir carpeta dist a Pages
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: './dist'
+
+      - name: Esperar registro del artefacto
+        run: sleep 10
 
       - name: Desplegar a GitHub Pages
         id: deployment
