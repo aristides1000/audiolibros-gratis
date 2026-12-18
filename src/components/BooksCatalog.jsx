@@ -32,12 +32,19 @@ function isUsableAuthor(author = '') {
   return !['autor no especificado', 'desconocido', 'unknown', 'anonimo', 'anónimo'].includes(lower);
 }
 
-function buildTxtSearchQuery(title, author) {
-  const cleanTitle = String(title || '').trim();
+function normalizeYear(value = '') {
+  const match = String(value || '').match(/\b(1[5-9]\d{2}|20\d{2})\b/);
+  return match ? Number(match[1]) : null;
+}
+
+function buildTxtSearchQuery(title, author, year) {
+  const parts = [String(title || '').trim()];
   if (isUsableAuthor(author)) {
-    return `${cleanTitle} ${String(author).trim()}`.trim();
+    parts.push(String(author).trim());
+  } else if (year) {
+    parts.push(String(year).trim());
   }
-  return cleanTitle;
+  return parts.filter(Boolean).join(' ').trim();
 }
 
 const TITLE_STOPWORDS = new Set(['el', 'la', 'los', 'las', 'de', 'del', 'en', 'y', 'o', 'a', 'the', 'of', 'and', 'in']);
@@ -48,7 +55,7 @@ function getSignificantTokens(slug = '') {
     .filter((token) => token.length > 0 && !TITLE_STOPWORDS.has(token));
 }
 
-function pickBestCoverMatch(candidates, title, author) {
+function pickBestCoverMatch(candidates, title, author, year = '') {
   if (!Array.isArray(candidates) || !candidates.length) return null;
 
   const targetTitle = slugifyTitle(title);
@@ -58,6 +65,7 @@ function pickBestCoverMatch(candidates, title, author) {
   const hasAuthor = isUsableAuthor(author);
   const targetAuthor = hasAuthor ? slugifyTitle(author) : '';
   const targetAuthorTokens = hasAuthor ? getSignificantTokens(targetAuthor) : [];
+  const targetYear = normalizeYear(year);
 
   const scored = candidates
     .map((item) => {
@@ -65,52 +73,57 @@ function pickBestCoverMatch(candidates, title, author) {
       if (!itemTitle) return null;
 
       const itemAuthor = slugifyTitle(item?.authors || '');
-      const itemCombined = `${itemTitle}-${itemAuthor}`;
+      const itemCombinedTokens = `${itemTitle}-${itemAuthor}`.split('-');
+      const itemAuthorTokens = itemAuthor.split('-');
+      const itemYear = normalizeYear(item?.year);
 
       let titleScore = 0;
       if (itemTitle === targetTitle) {
-        titleScore = 20;
+        titleScore = 24;
       } else if (itemTitle.includes(targetTitle) || targetTitle.includes(itemTitle)) {
-        // Evita falsos positivos con subcadenas demasiado cortas
         const minLen = Math.min(itemTitle.length, targetTitle.length);
         if (minLen >= 4) {
-          titleScore = 12;
+          titleScore = 14;
         }
       }
 
       if (titleScore === 0 && targetTokens.length > 0) {
-        const matchedCount = targetTokens.filter(
-          (tok) => itemCombined.split('-').includes(tok)
-        ).length;
+        const matchedCount = targetTokens.filter((tok) => itemCombinedTokens.includes(tok)).length;
         const ratio = matchedCount / targetTokens.length;
         if (ratio === 1) {
-          titleScore = 14;
+          titleScore = 16;
         } else if (ratio >= 0.7 && matchedCount >= 2) {
-          titleScore = 8;
+          titleScore = 10;
         }
       }
 
-      // Descarta cualquier candidato que no tenga coincidencia real de título
+      // Descarta cualquier candidato que no coincida con el título del libro
       if (titleScore === 0) return null;
 
       let authorScore = 0;
       if (hasAuthor && itemAuthor) {
         if (itemAuthor === targetAuthor || itemAuthor.includes(targetAuthor) || targetAuthor.includes(itemAuthor)) {
-          authorScore = 12;
+          authorScore = 16;
         } else if (targetAuthorTokens.length > 0) {
-          const authorHits = targetAuthorTokens.filter((tok) => itemAuthor.split('-').includes(tok)).length;
+          const authorHits = targetAuthorTokens.filter((tok) => itemAuthorTokens.includes(tok)).length;
           if (authorHits > 0) {
-            authorScore = 6 + authorHits * 2;
+            authorScore = 8 + authorHits * 2;
           }
         }
       }
 
-      // Si el libro TXT tiene autor válido y el candidato trae otro autor completamente distinto,
-      // solo lo aceptamos si la coincidencia de título es exacta y no hay otra mejor.
-      const tieBreak = (item?.coverUrl ? 4 : 0) + (item?.isEs ? 2 : 0);
+      let yearScore = 0;
+      if (targetYear && itemYear) {
+        const diff = Math.abs(targetYear - itemYear);
+        if (diff === 0) yearScore = 8;
+        else if (diff <= 2) yearScore = 4;
+      }
+
+      const tieBreak = (item?.coverUrl ? 4 : 0) + (item?.isEs ? 1 : 0);
+
       return {
         item,
-        score: titleScore + authorScore + tieBreak,
+        score: titleScore + authorScore + yearScore + tieBreak,
         hasAuthorMatch: authorScore > 0,
         hasExactTitle: itemTitle === targetTitle,
       };
@@ -121,6 +134,9 @@ function pickBestCoverMatch(candidates, title, author) {
 
   scored.sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
+    if (Number(b.hasAuthorMatch) !== Number(a.hasAuthorMatch)) {
+      return Number(b.hasAuthorMatch) - Number(a.hasAuthorMatch);
+    }
     return Number(b.hasExactTitle) - Number(a.hasExactTitle);
   });
 
@@ -256,29 +272,13 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
 
         const title = meta?.title || id;
         const author = meta?.author || '';
-
-        const fromCatalog = pickBestCoverMatch(catalogRef.current, title, author);
-        if (fromCatalog?.coverUrl) {
-          if (!cancelled) {
-            setTxtMetaById((prev) => ({
-              ...prev,
-              [id]: {
-                coverUrl: fromCatalog.coverUrl,
-                pages: fromCatalog.pages ?? null,
-                ratingNum: fromCatalog.ratingNum ?? null,
-                categories: fromCatalog.categories || [],
-              },
-            }));
-          }
-          continue;
-        }
-
-        const searchQuery = buildTxtSearchQuery(title, author);
+        const year = meta?.year || '';
+        const searchQuery = buildTxtSearchQuery(title, author, year);
         let match = null;
 
         try {
           const olResults = await fetchOpenLibraryBooks(searchQuery, '', 1);
-          match = pickBestCoverMatch(olResults, title, author);
+          match = pickBestCoverMatch(olResults, title, author, year);
         } catch {
           // Continúa con Google Books si Open Library falla
         }
@@ -286,7 +286,7 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
         if (!match?.coverUrl) {
           try {
             const gbResults = await fetchGoogleBooks(searchQuery, '', 0);
-            const gbMatch = pickBestCoverMatch(gbResults, title, author);
+            const gbMatch = pickBestCoverMatch(gbResults, title, author, year);
             if (gbMatch?.coverUrl || !match) {
               match = gbMatch;
             }
