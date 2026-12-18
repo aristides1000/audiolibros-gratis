@@ -40,34 +40,96 @@ function buildTxtSearchQuery(title, author) {
   return cleanTitle;
 }
 
+const TITLE_STOPWORDS = new Set(['el', 'la', 'los', 'las', 'de', 'del', 'en', 'y', 'o', 'a', 'the', 'of', 'and', 'in']);
+
+function getSignificantTokens(slug = '') {
+  return slug
+    .split('-')
+    .filter((token) => token.length > 0 && !TITLE_STOPWORDS.has(token));
+}
+
 function pickBestCoverMatch(candidates, title, author) {
   if (!Array.isArray(candidates) || !candidates.length) return null;
 
   const targetTitle = slugifyTitle(title);
-  const targetAuthor = isUsableAuthor(author) ? slugifyTitle(author) : '';
+  if (!targetTitle) return null;
 
-  const scored = candidates.map((item) => {
-    const itemTitle = slugifyTitle(item?.title || '');
-    const itemAuthor = slugifyTitle(item?.authors || '');
-    let score = 0;
+  const targetTokens = getSignificantTokens(targetTitle);
+  const hasAuthor = isUsableAuthor(author);
+  const targetAuthor = hasAuthor ? slugifyTitle(author) : '';
+  const targetAuthorTokens = hasAuthor ? getSignificantTokens(targetAuthor) : [];
 
-    if (item?.coverUrl) score += 10;
-    if (itemTitle && targetTitle) {
-      if (itemTitle === targetTitle) score += 8;
-      else if (itemTitle.includes(targetTitle) || targetTitle.includes(itemTitle)) score += 4;
-    }
-    if (itemAuthor && targetAuthor) {
-      if (itemAuthor === targetAuthor || itemAuthor.includes(targetAuthor) || targetAuthor.includes(itemAuthor)) {
-        score += 6;
+  const scored = candidates
+    .map((item) => {
+      const itemTitle = slugifyTitle(item?.title || '');
+      if (!itemTitle) return null;
+
+      const itemAuthor = slugifyTitle(item?.authors || '');
+      const itemCombined = `${itemTitle}-${itemAuthor}`;
+
+      let titleScore = 0;
+      if (itemTitle === targetTitle) {
+        titleScore = 20;
+      } else if (itemTitle.includes(targetTitle) || targetTitle.includes(itemTitle)) {
+        // Evita falsos positivos con subcadenas demasiado cortas
+        const minLen = Math.min(itemTitle.length, targetTitle.length);
+        if (minLen >= 4) {
+          titleScore = 12;
+        }
       }
-    }
-    if (item?.isEs) score += 2;
 
-    return { item, score };
+      if (titleScore === 0 && targetTokens.length > 0) {
+        const matchedCount = targetTokens.filter(
+          (tok) => itemCombined.split('-').includes(tok)
+        ).length;
+        const ratio = matchedCount / targetTokens.length;
+        if (ratio === 1) {
+          titleScore = 14;
+        } else if (ratio >= 0.7 && matchedCount >= 2) {
+          titleScore = 8;
+        }
+      }
+
+      // Descarta cualquier candidato que no tenga coincidencia real de título
+      if (titleScore === 0) return null;
+
+      let authorScore = 0;
+      if (hasAuthor && itemAuthor) {
+        if (itemAuthor === targetAuthor || itemAuthor.includes(targetAuthor) || targetAuthor.includes(itemAuthor)) {
+          authorScore = 12;
+        } else if (targetAuthorTokens.length > 0) {
+          const authorHits = targetAuthorTokens.filter((tok) => itemAuthor.split('-').includes(tok)).length;
+          if (authorHits > 0) {
+            authorScore = 6 + authorHits * 2;
+          }
+        }
+      }
+
+      // Si el libro TXT tiene autor válido y el candidato trae otro autor completamente distinto,
+      // solo lo aceptamos si la coincidencia de título es exacta y no hay otra mejor.
+      const tieBreak = (item?.coverUrl ? 4 : 0) + (item?.isEs ? 2 : 0);
+      return {
+        item,
+        score: titleScore + authorScore + tieBreak,
+        hasAuthorMatch: authorScore > 0,
+        hasExactTitle: itemTitle === targetTitle,
+      };
+    })
+    .filter(Boolean);
+
+  if (!scored.length) return null;
+
+  scored.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    return Number(b.hasExactTitle) - Number(a.hasExactTitle);
   });
 
-  scored.sort((a, b) => b.score - a.score);
-  return scored[0]?.score > 0 ? scored[0].item : null;
+  const best = scored[0];
+  if (hasAuthor && !best.hasAuthorMatch && !best.hasExactTitle) {
+    return null;
+  }
+
+  return best.item;
 }
 
 export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
