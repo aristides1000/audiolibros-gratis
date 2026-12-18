@@ -25,6 +25,7 @@ export const SYNC_CONSTANTS = {
   maxWordMsAt1x: 598,
   pauseClauseMsAt1x: 509,
   pauseSentenceMsAt1x: 300,
+  pauseQuoteMsAt1x: 140,
 };
 
 export const CURATED_SPANISH_WORDS = [

@@ -8,13 +8,15 @@ import {
 export function extractWordSpansForChunk(fullText, chunkObj) {
   const slice = fullText.slice(chunkObj.start, chunkObj.end);
   const spans = [];
-  const wordRegex = /[^\s.,!?;:…"'»”)\]]+(?:[-’'][^\s.,!?;:…"'»”)\]]+)*/g;
+  // Excluye signos de apertura/cierre al inicio/fin, pero conserva puntos internos (ej. database.yml)
+  const wordRegex = /[^\s.,!?;:…"'«»“”()[\]]+(?:[-’'.][^\s.,!?;:…"'«»“”()[\]]+)*/g;
   let m;
   while ((m = wordRegex.exec(slice)) !== null) {
     const wStart = chunkObj.start + m.index;
     const wEnd = wStart + m[0].length;
+    const leadingChar = m.index > 0 ? slice[m.index - 1] : '';
     const trailingChar = slice[m.index + m[0].length] || '';
-    spans.push({ start: wStart, end: wEnd, text: m[0], trailingChar });
+    spans.push({ start: wStart, end: wEnd, text: m[0], leadingChar, trailingChar });
   }
   return spans;
 }
@@ -28,6 +30,11 @@ export function getSpanWeightMsAt1x(span) {
     weight += SYNC_CONSTANTS.pauseSentenceMsAt1x;
   } else if (/[,;:]/.test(span.trailingChar)) {
     weight += SYNC_CONSTANTS.pauseClauseMsAt1x;
+  } else if (/[«»“”"]/.test(span.trailingChar)) {
+    weight += SYNC_CONSTANTS.pauseQuoteMsAt1x || 0;
+  }
+  if (/[«“"]/.test(span.leadingChar || '')) {
+    weight += Math.round((SYNC_CONSTANTS.pauseQuoteMsAt1x || 0) * 0.6);
   }
   return weight;
 }
@@ -107,8 +114,8 @@ export function splitTextIntoIndexedChunks(rawText, startOffset = 0, maxBlockCha
   const maxLen = Math.min(MAX_CHUNK_CHARS, Math.max(MIN_CHUNK_CHARS, Number(maxBlockChars) || DEFAULT_CHUNK_CHARS));
   const result = [];
   const subText = rawText.slice(startOffset);
-  const sentenceRegex = /[^.!?…]+(?:[.!?…]+["'»”)\]]*|$)/g;
-  const atomicUnits = [];
+  // Corta en fin de oración solo si el signo NO va seguido de letra/número (preserva database.yml)
+  const sentenceRegex = /(?:[^.!?…]|[.!?…](?=[a-zA-Z0-9áéíóúñüÁÉÍÓÚÑÜ]))+(?:[.!?…]+["'»”)\]]*(?![a-zA-Z0-9áéíóúñüÁÉÍÓÚÑÜ])|$)/g;
   let match;
 
   while ((match = sentenceRegex.exec(subText)) !== null) {
@@ -123,21 +130,9 @@ export function splitTextIntoIndexedChunks(rawText, startOffset = 0, maxBlockCha
       baseOffset + segment.length - trailingSpaces,
       maxLen
     );
-    atomicUnits.push(...subUnits);
+    // Cada oración queda como su propio bloque si entra en maxLen; así el resaltado se resincroniza en cada punto
+    result.push(...subUnits);
   }
 
-  let currentGroup = null;
-  for (const unit of atomicUnits) {
-    if (!currentGroup) {
-      currentGroup = { ...unit };
-    } else if (currentGroup.text.length + 1 + unit.text.length <= maxLen) {
-      currentGroup.text = `${currentGroup.text} ${unit.text}`;
-      currentGroup.end = unit.end;
-    } else {
-      result.push(currentGroup);
-      currentGroup = { ...unit };
-    }
-  }
-  if (currentGroup) result.push(currentGroup);
   return result;
 }

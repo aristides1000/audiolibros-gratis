@@ -15,7 +15,8 @@ export function stripEmojisAndMarkdown(text) {
     .replace(/^\s{0,3}#{1,6}\s+/gm, '')
     .replace(/(\*\*|__)(.*?)\1/g, '$2')
     .replace(/(~~)(.*?)\1/g, '$2')
-    .replace(/(^|\s)(\*|_)(?=\S)(.+?)(?<=\S)\2(?=\s|[.,!?;:…)\]]|$)/g, '$1$3')
+    // Ahora también limpia (*cursiva*) cuando va pegada a paréntesis, corchetes o comillas
+    .replace(/(^|[\s([«"“])(\*|_)(?=\S)(.+?)(?<=\S)\2(?=\s|[.,!?;:…)\]"”»]|$)/g, '$1$3')
     .replace(/(^|\s)(?:\*{2,}|#{2,}|`+)(?=\s|$)/gm, '$1');
 }
 
@@ -67,6 +68,7 @@ export function cleanTextForTTS(rawText, { preserveFormatting = false } = {}) {
 export function prepareTextForSpeech(chunkText) {
   return stripEmojisAndMarkdown(chunkText)
     .replace(/\$/g, '')
+    .replace(/\s*(?:→|⇒|➜|➔|->)\s*/g, ' a ')
     .replace(/[<>]/g, ' ')
     .replace(/\s{2,}/g, ' ')
     .trim();
