@@ -81,7 +81,7 @@ export default function BooksCatalog({ onListenBookTxt }) {
         const metaAuthor = slugifyTitle(titleMeta.author || '');
         const bookHasNoAuthor =
           !authorSlug || authorSlug.includes('no-especificado') || authorSlug.includes('desconocido');
-        if (!metaAuthor || bookHasNoAuthor || authorSlug.includes(metaAuthor) || metaAuthor.includes(authorSlug)) {
+        if (!metaAuthor || bookHasNoAuthor || authorSlug === metaAuthor) {
           return titleMeta;
         }
       }
@@ -399,11 +399,21 @@ export default function BooksCatalog({ onListenBookTxt }) {
                 <div className="flex flex-col gap-1">
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="text-sm font-bold text-white group-hover:text-indigo-300 transition line-clamp-2">{book.title}</h3>
-                    <span className={book.isEs
-                      ? 'text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 shrink-0'
-                      : 'text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-slate-300 shrink-0'}>
-                      {book.langLabel}
-                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={(e) => handleCopyFormat(e, book, cardKey)}
+                        title="Copiar formato: Titulo--autor--año"
+                        className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-900 hover:bg-indigo-500/20 border border-slate-700 hover:border-indigo-500/50 text-slate-300 hover:text-indigo-200 transition cursor-pointer"
+                      >
+                        {copiedKey === cardKey ? '✓ Copiado' : 'Formato'}
+                      </button>
+                      <span className={book.isEs
+                        ? 'text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 shrink-0'
+                        : 'text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-slate-300 shrink-0'}>
+                        {book.langLabel}
+                      </span>
+                    </div>
                   </div>
                   <p className="text-xs text-indigo-300/90 font-medium line-clamp-1">{book.authors}</p>
                   {book.categories?.length > 0 && (
@@ -416,21 +426,13 @@ export default function BooksCatalog({ onListenBookTxt }) {
                 <p className="text-xs text-slate-400 leading-relaxed line-clamp-3">{book.description}</p>
 
                 <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2 text-[11px]">
-                  <div className="flex items-center gap-1.5 text-slate-300 flex-wrap">
+                  <div className="flex items-center gap-1.5 text-slate-300">
                     <span className="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-slate-300">
                       {book.pages ? `${book.pages} págs.` : 'Págs. N/D'}
                     </span>
                     <span className="px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/25 text-amber-300 font-semibold">
                       {book.ratingNum !== null ? `★ ${book.ratingNum.toFixed(1)}` : '★ Sin rating'}
                     </span>
-                    <button
-                      type="button"
-                      onClick={(e) => handleCopyFormat(e, book, cardKey)}
-                      title="Copiar formato: Titulo--autor--año"
-                      className="px-2 py-0.5 rounded-md bg-slate-900 hover:bg-indigo-500/20 border border-slate-700 hover:border-indigo-500/50 text-slate-300 hover:text-indigo-200 font-medium transition cursor-pointer"
-                    >
-                      {copiedKey === cardKey ? '✓ Copiado' : 'Formato'}
-                    </button>
                   </div>
 
                   {txtEntry ? (
