@@ -24,6 +24,52 @@ function slugifyTitle(text = '') {
     .replace(/^-+|-+$/g, '');
 }
 
+function isUsableAuthor(author = '') {
+  const clean = String(author || '').trim();
+  if (!clean) return false;
+  if (/^\d{4}$/.test(clean)) return false;
+  const lower = clean.toLowerCase();
+  return !['autor no especificado', 'desconocido', 'unknown', 'anonimo', 'anónimo'].includes(lower);
+}
+
+function buildTxtSearchQuery(title, author) {
+  const cleanTitle = String(title || '').trim();
+  if (isUsableAuthor(author)) {
+    return `${cleanTitle} ${String(author).trim()}`.trim();
+  }
+  return cleanTitle;
+}
+
+function pickBestCoverMatch(candidates, title, author) {
+  if (!Array.isArray(candidates) || !candidates.length) return null;
+
+  const targetTitle = slugifyTitle(title);
+  const targetAuthor = isUsableAuthor(author) ? slugifyTitle(author) : '';
+
+  const scored = candidates.map((item) => {
+    const itemTitle = slugifyTitle(item?.title || '');
+    const itemAuthor = slugifyTitle(item?.authors || '');
+    let score = 0;
+
+    if (item?.coverUrl) score += 10;
+    if (itemTitle && targetTitle) {
+      if (itemTitle === targetTitle) score += 8;
+      else if (itemTitle.includes(targetTitle) || targetTitle.includes(itemTitle)) score += 4;
+    }
+    if (itemAuthor && targetAuthor) {
+      if (itemAuthor === targetAuthor || itemAuthor.includes(targetAuthor) || targetAuthor.includes(itemAuthor)) {
+        score += 6;
+      }
+    }
+    if (item?.isEs) score += 2;
+
+    return { item, score };
+  });
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored[0]?.score > 0 ? scored[0].item : null;
+}
+
 export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
   const [query, setQuery] = useState(() => getSessionSpanishWord());
   const [selectedCategory, setSelectedCategory] = useState('');
@@ -31,6 +77,7 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
   const [onlyAvailableTxt, setOnlyAvailableTxt] = useState(false);
   const [catalog, setCatalog] = useState([]);
   const [txtIndex, setTxtIndex] = useState({});
+  const [txtMetaById, setTxtMetaById] = useState({});
   const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
   const [statusText, setStatusText] = useState('Cargando libros...');
   const [isLoading, setIsLoading] = useState(false);
@@ -43,6 +90,7 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
   const canFetchMoreRef = useRef(true);
   const isLoadingRef = useRef(false);
   const sentinelRef = useRef(null);
+  const enrichedIdsRef = useRef(new Set());
 
   useEffect(() => {
     fetchAllTxtIndexes().then(setTxtIndex);
@@ -94,6 +142,7 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
   const availableTxtBooks = useMemo(() => {
     return Object.entries(txtIndex)
       .map(([id, meta]) => {
+        const enriched = txtMetaById[id] || {};
         const lang = (meta?.language || 'es').toLowerCase();
         const isEs = lang.startsWith('es');
         const details = [];
@@ -101,24 +150,108 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
         if (meta?.size_kb) details.push(`${meta.size_kb} KB`);
         if (meta?.year) details.push(`Año ${meta.year}`);
 
+        const rawCategory = meta?.category ? [meta.category] : [];
+        const categories =
+          Array.isArray(enriched.categories) && enriched.categories.length > 0
+            ? enriched.categories
+            : rawCategory;
+
         return {
           id,
           title: meta?.title || id,
           authors: meta?.author || 'Autor no especificado',
-          categories: meta?.category ? [meta.category] : [],
+          categories,
           description: details.length
             ? `Listo para escuchar al instante • ${details.join(' • ')}.`
             : 'Texto disponible en el repositorio para escuchar al instante.',
-          coverUrl: null,
-          pages: null,
-          ratingNum: null,
+          coverUrl: meta?.coverUrl || meta?.cover || enriched.coverUrl || null,
+          pages: enriched.pages ?? null,
+          ratingNum: enriched.ratingNum ?? null,
           isEs,
           langLabel: isEs ? 'ES' : lang.toUpperCase(),
           year: meta?.year || '',
         };
       })
       .sort((a, b) => a.title.localeCompare(b.title, 'es'));
-  }, [txtIndex]);
+  }, [txtIndex, txtMetaById]);
+
+  useEffect(() => {
+    if (!onlyAvailableTxt) return;
+
+    const toFetch = Object.entries(txtIndex).filter(([id, meta]) => {
+      if (meta?.coverUrl || meta?.cover) return false;
+      return !enrichedIdsRef.current.has(id);
+    });
+
+    if (!toFetch.length) return;
+
+    let cancelled = false;
+
+    const enrichCovers = async () => {
+      for (const [id, meta] of toFetch) {
+        if (cancelled) return;
+        enrichedIdsRef.current.add(id);
+
+        const title = meta?.title || id;
+        const author = meta?.author || '';
+
+        const fromCatalog = pickBestCoverMatch(catalogRef.current, title, author);
+        if (fromCatalog?.coverUrl) {
+          if (!cancelled) {
+            setTxtMetaById((prev) => ({
+              ...prev,
+              [id]: {
+                coverUrl: fromCatalog.coverUrl,
+                pages: fromCatalog.pages ?? null,
+                ratingNum: fromCatalog.ratingNum ?? null,
+                categories: fromCatalog.categories || [],
+              },
+            }));
+          }
+          continue;
+        }
+
+        const searchQuery = buildTxtSearchQuery(title, author);
+        let match = null;
+
+        try {
+          const olResults = await fetchOpenLibraryBooks(searchQuery, '', 1);
+          match = pickBestCoverMatch(olResults, title, author);
+        } catch {
+          // Continúa con Google Books si Open Library falla
+        }
+
+        if (!match?.coverUrl) {
+          try {
+            const gbResults = await fetchGoogleBooks(searchQuery, '', 0);
+            const gbMatch = pickBestCoverMatch(gbResults, title, author);
+            if (gbMatch?.coverUrl || !match) {
+              match = gbMatch;
+            }
+          } catch {
+            // Sin portada disponible
+          }
+        }
+
+        if (!cancelled && match) {
+          setTxtMetaById((prev) => ({
+            ...prev,
+            [id]: {
+              coverUrl: match.coverUrl || null,
+              pages: match.pages ?? null,
+              ratingNum: match.ratingNum ?? null,
+              categories: match.categories || [],
+            },
+          }));
+        }
+      }
+    };
+
+    enrichCovers();
+    return () => {
+      cancelled = true;
+    };
+  }, [onlyAvailableTxt, txtIndex]);
 
   const categories = useMemo(() => {
     const sourceList = onlyAvailableTxt ? availableTxtBooks : catalog;
