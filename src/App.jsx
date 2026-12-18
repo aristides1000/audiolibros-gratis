@@ -5,6 +5,7 @@ import ControlsPanel from './components/ControlsPanel';
 import EditorPanel from './components/EditorPanel';
 import Navbar from './components/Navbar';
 import {
+  BOOK_PROGRESS_KEY,
   DEFAULT_CHUNK_CHARS,
   DEFAULT_FONT_SIZE,
   MAX_CHUNK_CHARS,
@@ -28,9 +29,52 @@ function loadSavedState() {
   }
 }
 
+function getBookProgressKey(book) {
+  if (!book) return '';
+  if (book.id) return String(book.id).trim();
+  const parts = [book.title, book.authors, book.year]
+    .filter(Boolean)
+    .map((s) =>
+      String(s)
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+    )
+    .filter(Boolean);
+  return parts.join('--');
+}
+
+function loadAllBookProgress() {
+  try {
+    const raw = localStorage.getItem(BOOK_PROGRESS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveBookProgressEntry(key, cursorPos, lastReadOffset, totalLength) {
+  if (!key) return;
+  try {
+    const all = loadAllBookProgress();
+    all[key] = {
+      cursorPos,
+      lastReadOffset,
+      totalLength,
+      updatedAt: Date.now(),
+    };
+    localStorage.setItem(BOOK_PROGRESS_KEY, JSON.stringify(all));
+  } catch {}
+}
+
 export default function App() {
   const initial = loadSavedState() || {};
   const [activeView, setActiveView] = useState('reader');
+  const [activeBook, setActiveBook] = useState(
+    initial.activeBook && initial.activeBook.title ? initial.activeBook : null
+  );
   const [text, setText] = useState(typeof initial.text === 'string' ? initial.text : '');
   const [fontSize, setFontSize] = useState(
     typeof initial.fontSize === 'number' ? Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, initial.fontSize)) : DEFAULT_FONT_SIZE
@@ -54,9 +98,11 @@ export default function App() {
   const pauseBtnRef = useRef(null);
   const pendingFocusPauseRef = useRef(false);
   const textRef = useRef(text);
+  const activeBookRef = useRef(activeBook);
   const stateRef = useRef({ fontSize, rate, chunkMaxChars, voiceName });
 
   useEffect(() => { textRef.current = text; }, [text]);
+  useEffect(() => { activeBookRef.current = activeBook; }, [activeBook]);
   useEffect(() => { stateRef.current = { fontSize, rate, chunkMaxChars, voiceName }; }, [fontSize, rate, chunkMaxChars, voiceName]);
 
   const handleChangeView = useCallback((view) => {
@@ -76,13 +122,20 @@ export default function App() {
     try {
       const eng = engineRef.current;
       const curText = textRef.current;
+      const curBook = activeBookRef.current;
       const cursorPos = eng ? Math.max(0, Math.min(curText.length, eng.pendingCursorPosRef.current)) : 0;
       const lastReadOffset = eng ? Math.max(0, Math.min(curText.length, eng.lastReadOffsetRef.current)) : 0;
+
+      if (curBook?.key && curText.length > 0) {
+        saveBookProgressEntry(curBook.key, cursorPos, lastReadOffset, curText.length);
+      }
+
       localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
           ...stateRef.current,
           text: curText,
+          activeBook: curBook,
           cursorPos,
           lastReadOffset,
           hasValidCursor: Boolean(eng?.hasValidCursorRef.current) || cursorPos > 0,
@@ -148,7 +201,7 @@ export default function App() {
 
   useEffect(() => {
     saveState();
-  }, [fontSize, rate, chunkMaxChars, voiceName, saveState]);
+  }, [fontSize, rate, chunkMaxChars, voiceName, activeBook, saveState]);
 
   const handleCursorSync = useCallback((pos) => {
     if (typeof pos !== 'number') return;
@@ -188,10 +241,27 @@ export default function App() {
     engine.stopSpeech(true, mp3.finishAndExportCapturedMp3);
   }, [engine, mp3]);
 
+  const handleRestartBookFromStart = useCallback(() => {
+    if (!textRef.current.trim()) return;
+    if (engine.isPlayingRef.current) engine.stopSpeech(false);
+    engine.clearHighlight();
+    engine.pendingCursorPosRef.current = 0;
+    engine.lastReadOffsetRef.current = 0;
+    engine.hasValidCursorRef.current = false;
+    if (activeBookRef.current?.key) {
+      saveBookProgressEntry(activeBookRef.current.key, 0, 0, textRef.current.length);
+    }
+    saveState();
+    requestAnimationFrame(() => textareaRef.current?.setSelectionRange(0, 0));
+    if (engine.startSpeech(null, textRef.current, 0)) requestPauseFocus();
+  }, [engine, requestPauseFocus, saveState]);
+
   const handlePdfFile = useCallback(async (file) => {
     if (!file || isExtractingPdf) return;
     setIsExtractingPdf(true);
     setActiveView('reader');
+    setActiveBook(null);
+    activeBookRef.current = null;
     if (engine.isPlayingRef.current) engine.stopSpeech(false);
     engine.clearHighlight();
     engine.setChunkIndicator(`Leyendo PDF: ${file.name}`);
@@ -224,6 +294,8 @@ export default function App() {
   const handleDropPlainText = useCallback((droppedText) => {
     if (engine.isPlayingRef.current) engine.stopSpeech(false);
     engine.clearHighlight();
+    setActiveBook(null);
+    activeBookRef.current = null;
     const cleaned = cleanTextForTTS(droppedText);
     setText(cleaned);
     textRef.current = cleaned;
@@ -235,27 +307,54 @@ export default function App() {
   }, [engine, requestPauseFocus, saveState]);
 
   const handleListenBookTxt = useCallback(async (book, sourceUrl) => {
+    const bookKey = getBookProgressKey(book);
+    const nextBookMeta = {
+      key: bookKey,
+      id: book.id || '',
+      title: book.title || 'Sin título',
+      authors: book.authors || 'Autor no especificado',
+      year: book.year || '',
+      coverUrl: book.coverUrl || '',
+    };
+
+    // Guardamos el progreso del libro anterior antes de cambiar
+    saveState();
+
     setIsDownloadingTxt(true);
     setActiveView('reader');
     if (engine.isPlayingRef.current) engine.stopSpeech(false);
     engine.clearHighlight();
-    engine.setChunkIndicator(`Descargando "${book.title}"...`);
+    engine.setChunkIndicator(`Descargando "${nextBookMeta.title}"...`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
     try {
       const rawTxt = await fetchBookTextByUrl(sourceUrl);
       const cleaned = cleanTextForTTS(rawTxt, { preserveFormatting: true });
+
+      const allProgress = loadAllBookProgress();
+      const savedEntry = allProgress[bookKey];
+      const rawSavedOffset = Number(savedEntry?.cursorPos || savedEntry?.lastReadOffset || 0);
+      const resumeOffset =
+        rawSavedOffset > 0 && rawSavedOffset < cleaned.length ? rawSavedOffset : 0;
+
+      setActiveBook(nextBookMeta);
+      activeBookRef.current = nextBookMeta;
       setText(cleaned);
       textRef.current = cleaned;
-      engine.pendingCursorPosRef.current = 0;
-      engine.lastReadOffsetRef.current = 0;
-      engine.hasValidCursorRef.current = false;
+      engine.pendingCursorPosRef.current = resumeOffset;
+      engine.lastReadOffsetRef.current = resumeOffset;
+      engine.hasValidCursorRef.current = resumeOffset > 0;
       saveState();
-      if (engine.startSpeech(null, cleaned, 0)) requestPauseFocus();
+
+      requestAnimationFrame(() => {
+        textareaRef.current?.setSelectionRange(resumeOffset, resumeOffset);
+      });
+
+      if (engine.startSpeech(null, cleaned, resumeOffset)) requestPauseFocus();
     } catch (err) {
       console.error('Error al cargar libro TXT:', err);
       engine.setChunkIndicator('Error al cargar libro');
-      alert(`No se pudo cargar el texto de "${book.title}": ${err.message}`);
+      alert(`No se pudo cargar el texto de "${nextBookMeta.title}": ${err.message}`);
     } finally {
       setIsDownloadingTxt(false);
     }
@@ -265,6 +364,8 @@ export default function App() {
     try {
       const clip = await navigator.clipboard.readText();
       const cleaned = cleanTextForTTS(clip);
+      setActiveBook(null);
+      activeBookRef.current = null;
       setText(cleaned);
       textRef.current = cleaned;
       engine.pendingCursorPosRef.current = 0;
@@ -279,6 +380,8 @@ export default function App() {
 
   const handleClearBtn = useCallback(() => {
     engine.stopSpeech(false);
+    setActiveBook(null);
+    activeBookRef.current = null;
     setText('');
     textRef.current = '';
     engine.pendingCursorPosRef.current = 0;
@@ -290,6 +393,8 @@ export default function App() {
 
   const handleClearPasteRead = useCallback(async () => {
     engine.stopSpeech(false);
+    setActiveBook(null);
+    activeBookRef.current = null;
     setText('');
     textRef.current = '';
     engine.pendingCursorPosRef.current = 0;
@@ -404,6 +509,11 @@ export default function App() {
             ? 'playing'
             : 'idle';
 
+  const savedPercent =
+    activeBook && text.length > 0 && engine.pendingCursorPosRef.current > 0
+      ? Math.min(100, Math.round((engine.pendingCursorPosRef.current / text.length) * 100))
+      : 0;
+
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar
@@ -414,6 +524,52 @@ export default function App() {
 
       <main id="top" className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
         <div className={activeView === 'reader' ? 'flex flex-col gap-6' : 'hidden'}>
+          {activeBook && (
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3 shadow-lg flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                {activeBook.coverUrl && (
+                  <img
+                    src={activeBook.coverUrl}
+                    alt={activeBook.title}
+                    className="w-11 h-16 rounded-lg object-cover border border-slate-700 shrink-0"
+                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                  />
+                )}
+                <div className="min-w-0 flex flex-col gap-0.5">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-indigo-300">
+                    Libro actual{savedPercent > 0 ? ` • Progreso guardado: ${savedPercent}%` : ''}
+                  </span>
+                  <h2 className="text-sm sm:text-base font-bold text-white truncate">
+                    {activeBook.title}
+                  </h2>
+                  <p className="text-xs text-slate-400 truncate">
+                    {activeBook.authors}{activeBook.year ? ` • ${activeBook.year}` : ''}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleRestartBookFromStart}
+                  title="Reiniciar la lectura de este libro desde el principio"
+                  className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition cursor-pointer"
+                >
+                  Desde el inicio
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveBook(null)}
+                  title="Ocultar información del libro"
+                  aria-label="Ocultar información del libro"
+                  className="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white border border-slate-700 flex items-center justify-center text-xs transition cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          )}
+
           <EditorPanel
             text={text}
             onTextChange={handleTextChange}
