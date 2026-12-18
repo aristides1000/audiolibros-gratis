@@ -30,6 +30,7 @@ function loadSavedState() {
 
 export default function App() {
   const initial = loadSavedState() || {};
+  const [activeView, setActiveView] = useState('reader');
   const [text, setText] = useState(typeof initial.text === 'string' ? initial.text : '');
   const [fontSize, setFontSize] = useState(
     typeof initial.fontSize === 'number' ? Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, initial.fontSize)) : DEFAULT_FONT_SIZE
@@ -57,6 +58,11 @@ export default function App() {
 
   useEffect(() => { textRef.current = text; }, [text]);
   useEffect(() => { stateRef.current = { fontSize, rate, chunkMaxChars, voiceName }; }, [fontSize, rate, chunkMaxChars, voiceName]);
+
+  const handleChangeView = useCallback((view) => {
+    setActiveView(view);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   const handleHighlightChange = useCallback((chunk, word) => {
     setHighlightChunk(chunk);
@@ -185,6 +191,7 @@ export default function App() {
   const handlePdfFile = useCallback(async (file) => {
     if (!file || isExtractingPdf) return;
     setIsExtractingPdf(true);
+    setActiveView('reader');
     if (engine.isPlayingRef.current) engine.stopSpeech(false);
     engine.clearHighlight();
     engine.setChunkIndicator(`Leyendo PDF: ${file.name}`);
@@ -229,6 +236,7 @@ export default function App() {
 
   const handleListenBookTxt = useCallback(async (book, sourceUrl) => {
     setIsDownloadingTxt(true);
+    setActiveView('reader');
     if (engine.isPlayingRef.current) engine.stopSpeech(false);
     engine.clearHighlight();
     engine.setChunkIndicator(`Descargando "${book.title}"...`);
@@ -342,6 +350,8 @@ export default function App() {
         setIsCaptureModalOpen(false);
         return;
       }
+      if (activeView !== 'reader') return;
+
       if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && e.key === 'Enter') {
         if (isCaptureModalOpen) return;
         e.preventDefault();
@@ -369,10 +379,10 @@ export default function App() {
       document.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('beforeunload', onBeforeUnload);
     };
-  }, [engine, handleClearPasteRead, handleStartFromCursor, isCaptureModalOpen, mp3, saveState]);
+  }, [activeView, engine, handleClearPasteRead, handleStartFromCursor, isCaptureModalOpen, mp3, saveState]);
 
   useEffect(() => {
-    if (engine.isPlaying && pendingFocusPauseRef.current) {
+    if (engine.isPlaying && pendingFocusPauseRef.current && activeView === 'reader') {
       pendingFocusPauseRef.current = false;
       requestAnimationFrame(() => {
         if (pauseBtnRef.current && !pauseBtnRef.current.disabled) {
@@ -380,7 +390,7 @@ export default function App() {
         }
       });
     }
-  }, [engine.isPlaying]);
+  }, [activeView, engine.isPlaying]);
 
   const statusState = isDownloadingTxt
     ? 'downloading'
@@ -396,67 +406,78 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Navbar statusState={statusState} />
+      <Navbar
+        statusState={statusState}
+        activeView={activeView}
+        onChangeView={handleChangeView}
+      />
 
-      <main id="top" className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6">
-        <EditorPanel
-          text={text}
-          onTextChange={handleTextChange}
-          textareaRef={textareaRef}
-          fontSize={fontSize}
-          onChangeFontSize={(size) => setFontSize(Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, Math.round(size))))}
-          chunkMaxChars={chunkMaxChars}
-          onChangeChunkMaxChars={(val) => setChunkMaxChars(Math.min(MAX_CHUNK_CHARS, Math.max(MIN_CHUNK_CHARS, Math.round(val / 10) * 10)))}
-          onCommitChunkMaxChars={(val) => {
-            const clamped = Math.min(MAX_CHUNK_CHARS, Math.max(MIN_CHUNK_CHARS, Math.round(val / 10) * 10));
-            setChunkMaxChars(clamped);
-            engine.rebuildActiveQueue(clamped);
-          }}
-          autoScroll={autoScroll}
-          onToggleAutoScroll={setAutoScroll}
-          highlightChunk={highlightChunk}
-          highlightWord={highlightWord}
-          progress={engine.progress}
-          chunkIndicator={engine.chunkIndicator}
-          onPaste={handlePasteBtn}
-          onClear={handleClearBtn}
-          onClearPasteRead={handleClearPasteRead}
-          onCursorSync={handleCursorSync}
-          onEnterFromEditor={handleStartFromCursor}
-          onDropPdfFile={handlePdfFile}
-          onDropPlainText={handleDropPlainText}
-          onStopIfPlaying={() => engine.isPlayingRef.current && engine.stopSpeech(false)}
-          pendingCursorPosRef={engine.pendingCursorPosRef}
-          hasValidCursorRef={engine.hasValidCursorRef}
-        />
+      <main id="top" className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+        <div className={activeView === 'reader' ? 'flex flex-col gap-6' : 'hidden'}>
+          <EditorPanel
+            text={text}
+            onTextChange={handleTextChange}
+            textareaRef={textareaRef}
+            fontSize={fontSize}
+            onChangeFontSize={(size) => setFontSize(Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, Math.round(size))))}
+            chunkMaxChars={chunkMaxChars}
+            onChangeChunkMaxChars={(val) => setChunkMaxChars(Math.min(MAX_CHUNK_CHARS, Math.max(MIN_CHUNK_CHARS, Math.round(val / 10) * 10)))}
+            onCommitChunkMaxChars={(val) => {
+              const clamped = Math.min(MAX_CHUNK_CHARS, Math.max(MIN_CHUNK_CHARS, Math.round(val / 10) * 10));
+              setChunkMaxChars(clamped);
+              engine.rebuildActiveQueue(clamped);
+            }}
+            autoScroll={autoScroll}
+            onToggleAutoScroll={setAutoScroll}
+            highlightChunk={highlightChunk}
+            highlightWord={highlightWord}
+            progress={engine.progress}
+            chunkIndicator={engine.chunkIndicator}
+            onPaste={handlePasteBtn}
+            onClear={handleClearBtn}
+            onClearPasteRead={handleClearPasteRead}
+            onCursorSync={handleCursorSync}
+            onEnterFromEditor={handleStartFromCursor}
+            onDropPdfFile={handlePdfFile}
+            onDropPlainText={handleDropPlainText}
+            onStopIfPlaying={() => engine.isPlayingRef.current && engine.stopSpeech(false)}
+            pendingCursorPosRef={engine.pendingCursorPosRef}
+            hasValidCursorRef={engine.hasValidCursorRef}
+          />
 
-        <ControlsPanel
-          pauseBtnRef={pauseBtnRef}
-          isPlaying={engine.isPlaying}
-          isPaused={engine.isPaused}
-          isRecordingMp3={mp3.isRecordingMp3}
-          isEncodingMp3={mp3.isEncodingMp3}
-          rate={rate}
-          onChangeRate={(newRate) => {
-            const clamped = Math.min(2.5, Math.max(0.5, parseFloat(newRate.toFixed(1))));
-            setRate(clamped);
-            setTimeout(() => engine.restartCurrentChunk(), 0);
-          }}
-          voices={engine.voices}
-          voiceName={voiceName}
-          onChangeVoice={(v) => {
-            setVoiceName(v);
-            setTimeout(() => engine.restartCurrentChunk(), 0);
-          }}
-          onRefreshVoices={engine.populateVoices}
-          onSpeak={() => handleStartFromCursor()}
-          onTogglePause={engine.togglePause}
-          onStop={handleStop}
-          onOpenMp3Modal={handleOpenMp3Modal}
-          onSelectPdfFile={handlePdfFile}
-        />
+          <ControlsPanel
+            pauseBtnRef={pauseBtnRef}
+            isPlaying={engine.isPlaying}
+            isPaused={engine.isPaused}
+            isRecordingMp3={mp3.isRecordingMp3}
+            isEncodingMp3={mp3.isEncodingMp3}
+            rate={rate}
+            onChangeRate={(newRate) => {
+              const clamped = Math.min(2.5, Math.max(0.5, parseFloat(newRate.toFixed(1))));
+              setRate(clamped);
+              setTimeout(() => engine.restartCurrentChunk(), 0);
+            }}
+            voices={engine.voices}
+            voiceName={voiceName}
+            onChangeVoice={(v) => {
+              setVoiceName(v);
+              setTimeout(() => engine.restartCurrentChunk(), 0);
+            }}
+            onRefreshVoices={engine.populateVoices}
+            onSpeak={() => handleStartFromCursor()}
+            onTogglePause={engine.togglePause}
+            onStop={handleStop}
+            onOpenMp3Modal={handleOpenMp3Modal}
+            onSelectPdfFile={handlePdfFile}
+          />
+        </div>
 
-        <BooksCatalog onListenBookTxt={handleListenBookTxt} />
+        <div className={activeView === 'books' ? 'block' : 'hidden'}>
+          <BooksCatalog
+            onListenBookTxt={handleListenBookTxt}
+            onBackToReader={() => handleChangeView('reader')}
+          />
+        </div>
       </main>
 
       <CaptureGuideModal

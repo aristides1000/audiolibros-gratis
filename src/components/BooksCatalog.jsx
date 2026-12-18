@@ -24,7 +24,7 @@ function slugifyTitle(text = '') {
     .replace(/^-+|-+$/g, '');
 }
 
-export default function BooksCatalog({ onListenBookTxt }) {
+export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
   const [query, setQuery] = useState(() => getSessionSpanishWord());
   const [selectedCategory, setSelectedCategory] = useState('');
   const [minRating, setMinRating] = useState(0);
@@ -469,11 +469,17 @@ export default function BooksCatalog({ onListenBookTxt }) {
         </button>
       </div>
 
-      <div className="flex justify-end">
-        <a href="#top" className="text-xs text-indigo-300 hover:text-indigo-200 hover:underline">
-          ↑ Volver al lector de texto a voz
-        </a>
-      </div>
+      {onBackToReader && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={onBackToReader}
+            className="text-xs text-indigo-300 hover:text-indigo-200 hover:underline cursor-pointer"
+          >
+            ← Volver al lector de texto a voz
+          </button>
+        </div>
+      )}
     </section>
   );
 }
