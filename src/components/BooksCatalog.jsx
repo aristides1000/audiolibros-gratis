@@ -3,6 +3,7 @@ import { PAGE_SIZE } from '../config/constants';
 import { fetchGoogleBooks, fetchOpenLibraryBooks } from '../services/booksApi';
 import { fetchAllTxtIndexes } from '../services/txtRepoService';
 import {
+  buildBookFilename,
   buildGoogleAiBookSearchUrl,
   getSessionSpanishWord,
   mergeBookLists,
@@ -33,6 +34,7 @@ export default function BooksCatalog({ onListenBookTxt }) {
   const [statusText, setStatusText] = useState('Cargando libros...');
   const [isLoading, setIsLoading] = useState(false);
   const [canFetchMore, setCanFetchMore] = useState(true);
+  const [copiedKey, setCopiedKey] = useState('');
 
   const apiPageRef = useRef(1);
   const googleStartRef = useRef(0);
@@ -205,6 +207,28 @@ export default function BooksCatalog({ onListenBookTxt }) {
     }
   }, [fetchNextBatch, query, selectedCategory]);
 
+  const handleCopyFormat = async (e, book, cardKey) => {
+    e.stopPropagation();
+    const filename = buildBookFilename(book);
+    if (!filename) return;
+
+    try {
+      await navigator.clipboard.writeText(filename);
+    } catch {
+      const input = document.createElement('textarea');
+      input.value = filename;
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand('copy');
+      document.body.removeChild(input);
+    }
+
+    setCopiedKey(cardKey);
+    setTimeout(() => {
+      setCopiedKey((prev) => (prev === cardKey ? '' : prev));
+    }, 1600);
+  };
+
   useEffect(() => {
     resetAndLoad(query, '');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -333,8 +357,8 @@ export default function BooksCatalog({ onListenBookTxt }) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {visibleBooks.map((book, index) => {
-          const txtEntry =
-            findTxtEntry(book);
+          const cardKey = `${book.id || book.title}-${index}`;
+          const txtEntry = findTxtEntry(book);
           const googleAiUrl = buildGoogleAiBookSearchUrl(book.title, book.authors);
 
           const handleCardClick = () => {
@@ -347,7 +371,7 @@ export default function BooksCatalog({ onListenBookTxt }) {
 
           return (
             <div
-              key={`${book.id || book.title}-${index}`}
+              key={cardKey}
               role="button"
               tabIndex={0}
               onClick={handleCardClick}
@@ -399,6 +423,14 @@ export default function BooksCatalog({ onListenBookTxt }) {
                     <span className="px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/25 text-amber-300 font-semibold">
                       {book.ratingNum !== null ? `★ ${book.ratingNum.toFixed(1)}` : '★ Sin rating'}
                     </span>
+                    <button
+                      type="button"
+                      onClick={(e) => handleCopyFormat(e, book, cardKey)}
+                      title="Copiar formato: Titulo--autor--año"
+                      className="px-2 py-0.5 rounded-md bg-slate-900 hover:bg-indigo-500/20 border border-slate-700 hover:border-indigo-500/50 text-slate-300 hover:text-indigo-200 font-medium transition cursor-pointer"
+                    >
+                      {copiedKey === cardKey ? '✓ Copiado' : 'Formato'}
+                    </button>
                   </div>
 
                   {txtEntry ? (

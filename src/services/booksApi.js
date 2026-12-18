@@ -41,6 +41,7 @@ export async function fetchOpenLibraryBooks(rawQuery, categoryFilter = '', page 
         : [];
       const coverUrl = doc.cover_i ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg` : '';
       const yearText = doc.first_publish_year ? `Publicado en ${doc.first_publish_year}.` : '';
+      const year = doc.first_publish_year ? String(doc.first_publish_year).trim() : '';
       const subjectsText = categories.length
         ? `Temas: ${categories.slice(0, 3).map(translateCategoryToSpanish).join(', ')}.`
         : '';
@@ -49,6 +50,7 @@ export async function fetchOpenLibraryBooks(rawQuery, categoryFilter = '', page 
         id,
         title,
         authors,
+        year,
         pages,
         ratingNum,
         categories,
@@ -84,6 +86,8 @@ export async function fetchGoogleBooks(rawQuery, categoryFilter = '', startIndex
       const authors = Array.isArray(info.authors) && info.authors.length
         ? info.authors.slice(0, 2).join(', ')
         : 'Autor no especificado';
+      const yearMatch = String(info.publishedDate || '').match(/\b(1[5-9]\d{2}|20\d{2})\b/);
+      const year = yearMatch ? yearMatch[1] : '';
       const pages = typeof info.pageCount === 'number' && info.pageCount > 0 ? info.pageCount : null;
       const ratingNum = typeof info.averageRating === 'number' && info.averageRating > 0 ? info.averageRating : null;
       const categories = Array.isArray(info.categories)
@@ -97,6 +101,7 @@ export async function fetchGoogleBooks(rawQuery, categoryFilter = '', startIndex
         id: item.id || '',
         title,
         authors,
+        year,
         pages,
         ratingNum,
         categories,

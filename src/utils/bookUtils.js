@@ -119,3 +119,26 @@ export function sortByRatingDescNullsLast(a, b) {
   if (!hasA && hasB) return 1;
   return Number(b.isEs) - Number(a.isEs);
 }
+
+export function buildBookFilename(book) {
+  const sanitize = (value) =>
+    String(value || '')
+      .replace(/[\\/:*?"<>|]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  const title = sanitize(book?.title);
+  if (!title) return '';
+
+  const firstAuthor = sanitize(String(book?.authors || '').split(',')[0]);
+  const hasValidAuthor =
+    firstAuthor &&
+    !['autor no especificado', 'desconocido', 'unknown'].includes(firstAuthor.toLowerCase());
+
+  const year = sanitize(book?.year);
+  const parts = [title];
+  if (hasValidAuthor) parts.push(firstAuthor);
+  if (year) parts.push(year);
+
+  return parts.join('--');
+}
