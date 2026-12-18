@@ -28,6 +28,7 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
   const [query, setQuery] = useState(() => getSessionSpanishWord());
   const [selectedCategory, setSelectedCategory] = useState('');
   const [minRating, setMinRating] = useState(0);
+  const [onlyAvailableTxt, setOnlyAvailableTxt] = useState(false);
   const [catalog, setCatalog] = useState([]);
   const [txtIndex, setTxtIndex] = useState({});
   const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
@@ -90,9 +91,39 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
     };
   }, [txtIndex]);
 
+  const availableTxtBooks = useMemo(() => {
+    return Object.entries(txtIndex)
+      .map(([id, meta]) => {
+        const lang = (meta?.language || 'es').toLowerCase();
+        const isEs = lang.startsWith('es');
+        const details = [];
+        if (meta?.words) details.push(`${Number(meta.words).toLocaleString('es-ES')} palabras`);
+        if (meta?.size_kb) details.push(`${meta.size_kb} KB`);
+        if (meta?.year) details.push(`Año ${meta.year}`);
+
+        return {
+          id,
+          title: meta?.title || id,
+          authors: meta?.author || 'Autor no especificado',
+          categories: meta?.category ? [meta.category] : [],
+          description: details.length
+            ? `Listo para escuchar al instante • ${details.join(' • ')}.`
+            : 'Texto disponible en el repositorio para escuchar al instante.',
+          coverUrl: null,
+          pages: null,
+          ratingNum: null,
+          isEs,
+          langLabel: isEs ? 'ES' : lang.toUpperCase(),
+          year: meta?.year || '',
+        };
+      })
+      .sort((a, b) => a.title.localeCompare(b.title, 'es'));
+  }, [txtIndex]);
+
   const categories = useMemo(() => {
+    const sourceList = onlyAvailableTxt ? availableTxtBooks : catalog;
     const map = new Map();
-    for (const book of catalog) {
+    for (const book of sourceList) {
       for (const cat of book.categories || []) {
         const clean = normalizeCategoryTag(cat);
         if (clean && !map.has(clean)) {
@@ -101,9 +132,13 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
       }
     }
     return Array.from(map.entries()).sort((a, b) => a[1].localeCompare(b[1], 'es'));
-  }, [catalog]);
+  }, [availableTxtBooks, catalog, onlyAvailableTxt]);
 
   const filteredBooks = useMemo(() => {
+    if (onlyAvailableTxt) {
+      return availableTxtBooks;
+    }
+
     const catLower = selectedCategory.trim().toLowerCase();
     return catalog
       .filter((book) => {
@@ -117,9 +152,12 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
         return matchesCat && matchesRating;
       })
       .sort(sortByRatingDescNullsLast);
-  }, [catalog, selectedCategory, minRating]);
+  }, [availableTxtBooks, catalog, onlyAvailableTxt, selectedCategory, minRating]);
 
-  const visibleBooks = useMemo(() => filteredBooks.slice(0, visibleLimit), [filteredBooks, visibleLimit]);
+  const visibleBooks = useMemo(
+    () => (onlyAvailableTxt ? filteredBooks : filteredBooks.slice(0, visibleLimit)),
+    [filteredBooks, onlyAvailableTxt, visibleLimit]
+  );
 
   const updateStatusSummary = useCallback((sourceName, totalMatching, shownList, currentQuery, currentCat, currentMinRating) => {
     const spanishCount = shownList.filter((b) => b.isEs).length;
@@ -235,23 +273,32 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
   }, []);
 
   useEffect(() => {
+    if (onlyAvailableTxt) {
+      setStatusText(
+        availableTxtBooks.length > 0
+          ? `Mostrando los ${availableTxtBooks.length} libro(s) disponibles en el repositorio TXT para escuchar al instante.`
+          : 'Aún no hay libros disponibles en el repositorio TXT.'
+      );
+      return;
+    }
+
     if (!isLoading && catalog.length > 0) {
       updateStatusSummary('Open Library + Google Books', filteredBooks.length, visibleBooks, query, selectedCategory, minRating);
     } else if (!isLoading && catalog.length === 0) {
       setStatusText('No se encontraron libros con esos filtros.');
     }
-  }, [catalog.length, filteredBooks.length, isLoading, minRating, query, selectedCategory, updateStatusSummary, visibleBooks]);
+  }, [availableTxtBooks.length, catalog.length, filteredBooks.length, isLoading, minRating, onlyAvailableTxt, query, selectedCategory, updateStatusSummary, visibleBooks]);
 
   const handleLoadMore = useCallback(async () => {
-    if (isLoadingRef.current) return;
+    if (onlyAvailableTxt || isLoadingRef.current) return;
     setVisibleLimit((prev) => prev + PAGE_SIZE);
     if (visibleLimit + PAGE_SIZE > filteredBooks.length && canFetchMoreRef.current) {
       await fetchNextBatch(query, selectedCategory);
     }
-  }, [fetchNextBatch, filteredBooks.length, query, selectedCategory, visibleLimit]);
+  }, [fetchNextBatch, filteredBooks.length, onlyAvailableTxt, query, selectedCategory, visibleLimit]);
 
   useEffect(() => {
-    if (!('IntersectionObserver' in window) || !sentinelRef.current) return;
+    if (onlyAvailableTxt || !('IntersectionObserver' in window) || !sentinelRef.current) return;
     const obs = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting) && !isLoadingRef.current) {
@@ -264,11 +311,12 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
     );
     obs.observe(sentinelRef.current);
     return () => obs.disconnect();
-  }, [filteredBooks.length, handleLoadMore, visibleLimit]);
+  }, [filteredBooks.length, handleLoadMore, onlyAvailableTxt, visibleLimit]);
 
   const handleRandomWord = () => {
     const word = pickRandomSpanishWord(query);
     saveSessionSpanishWord(word);
+    setOnlyAvailableTxt(false);
     setQuery(word);
     resetAndLoad(word, selectedCategory);
   };
@@ -288,6 +336,7 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
       <form
         onSubmit={(e) => {
           e.preventDefault();
+          setOnlyAvailableTxt(false);
           resetAndLoad();
         }}
         className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end bg-slate-950/60 border border-slate-800/90 rounded-2xl p-4"
@@ -315,6 +364,7 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
             id="categorySelect"
             value={selectedCategory}
             onChange={(e) => {
+              setOnlyAvailableTxt(false);
               setSelectedCategory(e.target.value);
               resetAndLoad(query, e.target.value);
             }}
@@ -333,6 +383,7 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
             id="minRatingSelect"
             value={minRating}
             onChange={(e) => {
+              setOnlyAvailableTxt(false);
               setMinRating(parseFloat(e.target.value) || 0);
               setVisibleLimit(PAGE_SIZE);
             }}
@@ -350,6 +401,28 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
           <button type="submit" className="w-full px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition cursor-pointer">
             Ir
           </button>
+        </div>
+
+        <div className="md:col-span-12 pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+          <label
+            htmlFor="onlyAvailableTxtCheckbox"
+            className="inline-flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-200 hover:text-white cursor-pointer select-none"
+          >
+            <input
+              id="onlyAvailableTxtCheckbox"
+              type="checkbox"
+              checked={onlyAvailableTxt}
+              onChange={(e) => {
+                setOnlyAvailableTxt(e.target.checked);
+                setVisibleLimit(PAGE_SIZE);
+              }}
+              className="w-4 h-4 rounded border-slate-600 bg-slate-950 text-emerald-500 focus:ring-emerald-500/40 focus:ring-offset-0 accent-emerald-500 cursor-pointer"
+            />
+            <span>Mostrar solo libros listos para escuchar (TXT disponibles)</span>
+            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">
+              {availableTxtBooks.length} disponibles
+            </span>
+          </label>
         </div>
       </form>
 
@@ -451,23 +524,25 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
         })}
       </div>
 
-      <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-800/70">
-        <div ref={sentinelRef} className="text-xs text-slate-500">
-          {isLoading
-            ? 'Cargando más libros desde la API...'
-            : visibleBooks.length < filteredBooks.length || canFetchMore
-              ? 'Desplázate hacia abajo para cargar más resultados automáticamente.'
-              : `Se muestran todos los ${visibleBooks.length} resultados disponibles.`}
+      {!onlyAvailableTxt && (
+        <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-800/70">
+          <div ref={sentinelRef} className="text-xs text-slate-500">
+            {isLoading
+              ? 'Cargando más libros desde la API...'
+              : visibleBooks.length < filteredBooks.length || canFetchMore
+                ? 'Desplázate hacia abajo para cargar más resultados automáticamente.'
+                : `Se muestran todos los ${visibleBooks.length} resultados disponibles.`}
+          </div>
+          <button
+            type="button"
+            disabled={isLoading || (visibleBooks.length >= filteredBooks.length && !canFetchMore)}
+            onClick={handleLoadMore}
+            className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 text-xs font-semibold border border-slate-700 transition cursor-pointer"
+          >
+            {visibleBooks.length >= filteredBooks.length && !canFetchMore ? 'No hay más resultados' : 'Cargar más libros'}
+          </button>
         </div>
-        <button
-          type="button"
-          disabled={isLoading || (visibleBooks.length >= filteredBooks.length && !canFetchMore)}
-          onClick={handleLoadMore}
-          className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 text-xs font-semibold border border-slate-700 transition cursor-pointer"
-        >
-          {visibleBooks.length >= filteredBooks.length && !canFetchMore ? 'No hay más resultados' : 'Cargar más libros'}
-        </button>
-      </div>
+      )}
 
       {onBackToReader && (
         <div className="flex justify-end">
@@ -483,3 +558,4 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
     </section>
   );
 }
+
