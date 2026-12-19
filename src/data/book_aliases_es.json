@@ -63,6 +63,14 @@
     ],
     "search_query": "Una habitación con vistas filetype:pdf"
   },
+  "a_shadow_1874_library_of_congress": {
+    "en": "A Shadow",
+    "es": "A Shadow",
+    "aliases": [
+      "A Shadow"
+    ],
+    "search_query": "A Shadow filetype:pdf"
+  },
   "a_study_in_scarlet": {
     "en": "A Study in Scarlet",
     "es": "Estudio en escarlata",
@@ -107,6 +115,14 @@
     ],
     "search_query": "Las aventuras de Huckleberry Finn filetype:pdf"
   },
+  "aegis": {
+    "en": "Aegis",
+    "es": "Aegis",
+    "aliases": [
+      "Aegis"
+    ],
+    "search_query": "Aegis filetype:pdf"
+  },
   "aeneis": {
     "en": "Aeneis",
     "es": "Eneida",
@@ -149,6 +165,55 @@
       "Todo está bien si acaba bien"
     ],
     "search_query": "A buen fin no hay mal tiempo filetype:pdf"
+  },
+  "also_sprach_zarathustra": {
+    "en": "Thus Spoke Zarathustra",
+    "es": "Así habló Zaratustra",
+    "aliases": [
+      "Así habló Zaratustra",
+      "Así habló Zarathustra"
+    ],
+    "search_query": "Así habló Zaratustra filetype:pdf"
+  },
+  "andhra_pradesh_government_order_2026_07_15_ene01_e_energy_routine_number_49": {
+    "en": "Andhra Pradesh Government Order, 2026-07-15, Ene01-E- Energy, Routine, Number 49",
+    "es": "Andhra Pradesh Government Order, 2026-07-15, Ene01-E- Energy, Routine, Number 49",
+    "aliases": [
+      "Andhra Pradesh Government Order, 2026-07-15, Ene01-E- Energy, Routine, Number 49"
+    ],
+    "search_query": "Andhra Pradesh Government Order 2026-07-15 Ene01 filetype:pdf"
+  },
+  "andhra_pradesh_government_order_2026_07_15_gad01_general_administration_manuscript_number_125": {
+    "en": "Andhra Pradesh Government Order, 2026-07-15, Gad01 - General Administration, Manuscript, Number 125",
+    "es": "Andhra Pradesh Government Order, 2026-07-15, Gad01 - General Administration, Manuscript, Number 125",
+    "aliases": [
+      "Andhra Pradesh Government Order, 2026-07-15, Gad01 - General Administration, Manuscript, Number 125"
+    ],
+    "search_query": "Andhra Pradesh Government Order 2026-07-15 Gad01 filetype:pdf"
+  },
+  "andhra_pradesh_government_order_2026_07_16_hmf01_health_medical_and_family_welfare_routine_number_648": {
+    "en": "Andhra Pradesh Government Order, 2026-07-16, Hmf01 - Health Medical And Family Welfare, Routine, Number 648",
+    "es": "Andhra Pradesh Government Order, 2026-07-16, Hmf01 - Health Medical And Family Welfare, Routine, Number 648",
+    "aliases": [
+      "Andhra Pradesh Government Order, 2026-07-16, Hmf01 - Health Medical And Family Welfare, Routine, Number 648"
+    ],
+    "search_query": "Andhra Pradesh Government Order 2026-07-16 Hmf01 filetype:pdf"
+  },
+  "andhra_pradesh_government_order_2026_07_16_mau01_municipal_administration_and_urban_development_routine_number_931": {
+    "en": "Andhra Pradesh Government Order, 2026-07-16, Mau01 - Municipal Administration And Urban Development, Routine, Number 931",
+    "es": "Andhra Pradesh Government Order, 2026-07-16, Mau01 - Municipal Administration And Urban Development, Routine, Number 931",
+    "aliases": [
+      "Andhra Pradesh Government Order, 2026-07-16, Mau01 - Municipal Administration And Urban Development, Routine, Number 931"
+    ],
+    "search_query": "Andhra Pradesh Government Order 2026-07-16 Mau01 filetype:pdf"
+  },
+  "andhra_pradesh_government_order_2026_07_17_rev01_revenue_routine_number_1236": {
+    "en": "Andhra Pradesh Government Order, 2026-07-17, Rev01 - Revenue, Routine, Number 1236",
+    "es": "Andhra Pradesh Government Order, 2026-07-17, Rev01 - Revenue, Routine, Number 1236",
+    "aliases": [
+      "Andhra Pradesh Government Order, 2026-07-17, Rev01 - Revenue, Routine, Number 1236"
+    ],
+    "search_query": "Andhra Pradesh Government Order 2026-07-17 Rev01 filetype:pdf"
   },
   "animal_farm": {
     "en": "Animal Farm",
@@ -202,6 +267,14 @@
     ],
     "search_query": "Antonio y Cleopatra filetype:pdf"
   },
+  "applebyte_february_2008": {
+    "en": "Applebyte - February 2008",
+    "es": "Applebyte - February 2008",
+    "aliases": [
+      "Applebyte - February 2008"
+    ],
+    "search_query": "Applebyte February 2008 filetype:pdf"
+  },
   "as_a_man_thinketh": {
     "en": "As a Man Thinketh",
     "es": "Como el hombre piensa",
@@ -211,6 +284,14 @@
       "Como piensa el hombre"
     ],
     "search_query": "Como piensa el hombre filetype:pdf"
+  },
+  "ausom_news_june_2000": {
+    "en": "AUSOM News - June 2000",
+    "es": "AUSOM News - June 2000",
+    "aliases": [
+      "AUSOM News - June 2000"
+    ],
+    "search_query": "AUSOM News June 2000 filetype:pdf"
   },
   "brave_new_world": {
     "en": "Brave New World",
