@@ -35,6 +35,7 @@ export default function EditorPanel({
   const backdropRef = useRef(null);
   const dragCounterRef = useRef(0);
   const [isDragging, setIsDragging] = useState(false);
+  const [showShortcuts, setShowShortcuts] = useState(false);
 
   const highlightHtml = useMemo(() => {
     if (!highlightChunk) return '';
@@ -163,22 +164,9 @@ export default function EditorPanel({
 
   return (
     <section className="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl flex flex-col overflow-hidden">
-      <div className="px-4 py-3 border-b border-slate-800 bg-slate-900/50 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-          <kbd className="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-300 font-mono">Enter</kbd>
-          <span>Leer desde cursor</span>
-          <span className="text-slate-600">•</span>
-          <kbd className="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-300 font-mono">Shift + Enter</kbd>
-          <span>Salto de línea</span>
-          <span className="text-slate-600">•</span>
-          <kbd className="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-indigo-300 font-mono">Ctrl + Shift + Enter</kbd>
-          <span className="text-slate-300">Limpiar, pegar y leer</span>
-          <span className="text-slate-600">•</span>
-          <kbd className="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-indigo-300 font-mono">Enter / Espacio</kbd>
-          <span className="text-slate-300">Pausar o reanudar al leer</span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="border-b border-slate-800 bg-slate-900/50">
+        <div className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1 bg-slate-800 border border-slate-700 rounded-lg px-1.5 py-1 text-xs text-slate-300">
             <button type="button" title="Reducir tamaño de fuente" onClick={() => onChangeFontSize(fontSize - 2)} className="w-6 h-6 rounded hover:bg-slate-700 text-slate-200 font-semibold flex items-center justify-center transition cursor-pointer">
               A−
@@ -204,7 +192,72 @@ export default function EditorPanel({
           <button type="button" onClick={onClearPasteRead} title="Limpiar, pegar del portapapeles, leer y enfocar pausa/reanudar (Ctrl+Shift+Enter)" className="text-xs px-3 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-200 border border-indigo-500/40 transition flex items-center gap-1.5 cursor-pointer">
             Limpiar, pegar y leer
           </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowShortcuts((prev) => !prev)}
+            aria-expanded={showShortcuts}
+            aria-controls="keyboard-shortcuts-panel"
+            title={showShortcuts ? 'Ocultar atajos de teclado' : 'Mostrar atajos de teclado'}
+            className={`text-xs px-3 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer select-none ${
+              showShortcuts
+                ? 'bg-indigo-600/25 text-indigo-100 border-indigo-500/50 shadow-sm shadow-indigo-950/50'
+                : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
+            }`}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5 text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2" ry="2" />
+              <line x1="6" y1="8" x2="6.01" y2="8" />
+              <line x1="10" y1="8" x2="10.01" y2="8" />
+              <line x1="14" y1="8" x2="14.01" y2="8" />
+              <line x1="18" y1="8" x2="18.01" y2="8" />
+              <line x1="8" y1="12" x2="8.01" y2="12" />
+              <line x1="12" y1="12" x2="12.01" y2="12" />
+              <line x1="16" y1="12" x2="16.01" y2="12" />
+              <line x1="7" y1="16" x2="17" y2="16" />
+            </svg>
+            <span>Atajos</span>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${showShortcuts ? 'rotate-180 text-indigo-300' : ''}`}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
         </div>
+
+        {showShortcuts && (
+          <div
+            id="keyboard-shortcuts-panel"
+            className="px-4 py-2.5 border-t border-slate-800/80 bg-slate-950/60"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+              <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800">
+                <span className="text-slate-400">Leer desde cursor</span>
+                <kbd className="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-200 font-mono text-[11px] whitespace-nowrap">Enter</kbd>
+              </div>
+              <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800">
+                <span className="text-slate-400">Salto de línea</span>
+                <kbd className="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-200 font-mono text-[11px] whitespace-nowrap">Shift + Enter</kbd>
+              </div>
+              <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800">
+                <span className="text-slate-300">Limpiar, pegar y leer</span>
+                <kbd className="px-2 py-0.5 bg-slate-800 border border-indigo-500/30 rounded text-indigo-300 font-mono text-[11px] whitespace-nowrap">Ctrl + Shift + Enter</kbd>
+              </div>
+              <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800">
+                <span className="text-slate-300">Pausar o reanudar al leer</span>
+                <kbd className="px-2 py-0.5 bg-slate-800 border border-indigo-500/30 rounded text-indigo-300 font-mono text-[11px] whitespace-nowrap">Enter / Espacio</kbd>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       <div
@@ -297,16 +350,16 @@ export default function EditorPanel({
         </div>
       </div>
 
-      {/* Panel visual de progreso por bloques */}
+      {/* Panel unificado de progreso, métricas y estado de lectura */}
       <div
-        className={`px-5 py-3.5 border-t flex flex-col gap-2.5 ${
+        className={`px-5 py-3 border-t flex flex-col gap-2.5 ${
           isBookCompleted
             ? 'bg-amber-950/35 border-amber-400/50'
             : 'bg-slate-950/80 border-slate-800'
         }`}
       >
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="flex items-baseline gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
             <span
               className={`text-2xl sm:text-3xl font-extrabold tabular-nums leading-none ${
                 isBookCompleted ? 'text-amber-300' : 'text-emerald-400'
@@ -314,21 +367,50 @@ export default function EditorPanel({
             >
               {pct}%
             </span>
-            <div className="flex flex-col">
-              <span className="text-xs font-bold text-white">
-                {isBookCompleted
-                  ? '★ Libro completado al 100%'
-                  : isCompletedNow
-                    ? 'Lectura finalizada'
-                    : hasActiveBook
-                      ? 'Progreso real de lectura'
-                      : 'Progreso del texto'}
-              </span>
-              <span className="text-[11px] text-slate-300">
-                {totalSegments > 0
-                  ? `Bloque actual: ${currentBlockIdx + 1}/${totalSegments} • Completados: ${completedBlocks} • Faltan: ${remainingBlocks}`
-                  : 'Carga un libro o pega un texto para seguir tu progreso.'}
-              </span>
+            <div className="flex flex-col gap-0.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-bold text-white">
+                  {isBookCompleted
+                    ? '★ Libro completado al 100%'
+                    : isCompletedNow
+                      ? 'Lectura finalizada'
+                      : hasActiveBook
+                        ? 'Progreso real de lectura'
+                        : 'Progreso del texto'}
+                </span>
+                <span
+                  className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${
+                    isBookCompleted
+                      ? 'bg-amber-400/15 border-amber-400/40 text-amber-200'
+                      : 'bg-indigo-500/10 border-indigo-500/30 text-indigo-300'
+                  }`}
+                >
+                  {chunkIndicator}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-300">
+                <span>
+                  {totalSegments > 0
+                    ? `Bloque ${currentBlockIdx + 1}/${totalSegments} • Completados: ${completedBlocks} • Faltan: ${remainingBlocks}`
+                    : 'Carga un libro o pega un texto para seguir tu progreso.'}
+                </span>
+                <span className="text-slate-600 hidden sm:inline">|</span>
+                <span className="text-slate-400">
+                  <strong className="text-slate-200 font-medium tabular-nums">{text.length.toLocaleString('es-ES')}</strong> car.
+                </span>
+                <span className="text-slate-600">•</span>
+                <span className="text-slate-400">
+                  <strong className="text-slate-200 font-medium tabular-nums">{wordCount.toLocaleString('es-ES')}</strong> palabras
+                </span>
+                {text.length > 0 && (
+                  <>
+                    <span className="text-slate-600">•</span>
+                    <span className="text-indigo-300/90 tabular-nums">
+                      {blocksPreview} bloque(s) desde cursor (máx. {chunkMaxChars} car.)
+                    </span>
+                  </>
+                )}
+              </div>
             </div>
           </div>
 
@@ -360,7 +442,7 @@ export default function EditorPanel({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-label={`Progreso de lectura: ${pct}%`}
-          className="w-full h-3.5 rounded-lg bg-slate-900 border border-slate-700/80 p-0.5 flex items-stretch gap-[1px] overflow-hidden"
+          className="w-full h-3 rounded-lg bg-slate-900 border border-slate-700/80 p-0.5 flex items-stretch gap-[1px] overflow-hidden"
         >
           {totalSegments > 0 ? (
             Array.from({ length: totalSegments }, (_, idx) => {
@@ -389,19 +471,6 @@ export default function EditorPanel({
           ) : (
             <div className="w-full h-full rounded bg-slate-800/80" />
           )}
-        </div>
-      </div>
-
-      <div className="px-5 py-2.5 bg-slate-950/60 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-        <div className="flex flex-wrap items-center gap-4">
-          <span><strong className="text-slate-200 font-medium">{text.length.toLocaleString('es-ES')}</strong> caracteres</span>
-          <span><strong className="text-slate-200 font-medium">{wordCount.toLocaleString('es-ES')}</strong> palabras</span>
-          {text.length > 0 && (
-            <span className="text-indigo-300/90">{blocksPreview} bloque(s) desde cursor (máx. {chunkMaxChars} car./bloque)</span>
-          )}
-        </div>
-        <div className={isBookCompleted ? 'text-amber-300 font-bold' : 'text-indigo-400 font-medium'}>
-          {chunkIndicator}
         </div>
       </div>
     </section>
