@@ -81,8 +81,10 @@ export default function EditorPanel({
   const pct = progressMetrics?.percent ?? Math.round(progress || 0);
   const completedBlocks = progressMetrics?.completedBlocks ?? 0;
   const remainingBlocks = progressMetrics?.remainingBlocks ?? Math.max(0, totalSegments - completedBlocks);
+  const hasActiveBook = Boolean(progressMetrics?.hasActiveBook);
   const isCompletedNow = Boolean(progressMetrics?.isCompletedNow);
-  const completedCount = progressMetrics?.completedCount || 0;
+  const isBookCompleted = hasActiveBook && isCompletedNow;
+  const completedCount = hasActiveBook ? (progressMetrics?.completedCount || 0) : 0;
 
   const handleScroll = () => {
     if (!textareaRef.current || !backdropRef.current) return;
@@ -294,7 +296,7 @@ export default function EditorPanel({
       {/* Panel visual de progreso por bloques */}
       <div
         className={`px-5 py-3.5 border-t flex flex-col gap-2.5 ${
-          isCompletedNow
+          isBookCompleted
             ? 'bg-amber-950/35 border-amber-400/50'
             : 'bg-slate-950/80 border-slate-800'
         }`}
@@ -303,16 +305,20 @@ export default function EditorPanel({
           <div className="flex items-baseline gap-3">
             <span
               className={`text-2xl sm:text-3xl font-extrabold tabular-nums leading-none ${
-                isCompletedNow ? 'text-amber-300' : 'text-emerald-400'
+                isBookCompleted ? 'text-amber-300' : 'text-emerald-400'
               }`}
             >
               {pct}%
             </span>
             <div className="flex flex-col">
               <span className="text-xs font-bold text-white">
-                {isCompletedNow
+                {isBookCompleted
                   ? '★ Libro completado al 100%'
-                  : 'Progreso real de lectura'}
+                  : isCompletedNow
+                    ? 'Lectura finalizada'
+                    : hasActiveBook
+                      ? 'Progreso real de lectura'
+                      : 'Progreso del texto'}
               </span>
               <span className="text-[11px] text-slate-300">
                 {totalSegments > 0
@@ -324,7 +330,7 @@ export default function EditorPanel({
 
           <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-300">
             <span className="inline-flex items-center gap-1.5">
-              <span className={`w-2.5 h-2.5 rounded-sm ${isCompletedNow ? 'bg-amber-400' : 'bg-emerald-500'}`} />
+              <span className={`w-2.5 h-2.5 rounded-sm ${isBookCompleted ? 'bg-amber-400' : 'bg-emerald-500'}`} />
               <span>Completado</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
@@ -357,8 +363,10 @@ export default function EditorPanel({
               const isDone = completedSet.has(idx);
               const isCurrent = idx === currentBlockIdx;
               let colorClass = 'bg-slate-800';
-              if (isCompletedNow) {
+              if (isBookCompleted) {
                 colorClass = isCurrent ? 'bg-amber-200 ring-1 ring-white/70' : 'bg-amber-400';
+              } else if (isCompletedNow) {
+                colorClass = 'bg-emerald-500';
               } else if (isCurrent) {
                 colorClass = 'bg-indigo-400 animate-pulse';
               } else if (isDone) {
@@ -388,7 +396,7 @@ export default function EditorPanel({
             <span className="text-indigo-300/90">{blocksPreview} bloque(s) desde cursor (máx. {chunkMaxChars} car./bloque)</span>
           )}
         </div>
-        <div className={isCompletedNow ? 'text-amber-300 font-bold' : 'text-indigo-400 font-medium'}>
+        <div className={isBookCompleted ? 'text-amber-300 font-bold' : 'text-indigo-400 font-medium'}>
           {chunkIndicator}
         </div>
       </div>

@@ -188,7 +188,7 @@ export default function App() {
     let nextCount = completedCountRef.current;
     let lastCompletedAt = null;
 
-    if (nextSegments.length >= totalSegments && !passAwardedRef.current) {
+    if (curBook?.key && nextSegments.length >= totalSegments && !passAwardedRef.current) {
       passAwardedRef.current = true;
       nextCount += 1;
       completedCountRef.current = nextCount;
@@ -235,7 +235,11 @@ export default function App() {
       const totalSegments = getTotalSegmentsForLength(textRef.current.length);
       const done = completedSegmentsRef.current.length;
       if (totalSegments > 0 && done >= totalSegments) {
-        engineRef.current?.setChunkIndicator('★ ¡Libro completado al 100%!');
+        engineRef.current?.setChunkIndicator(
+          activeBookRef.current
+            ? '★ ¡Libro completado al 100%!'
+            : `Lectura finalizada (${totalChunks} ${totalChunks === 1 ? 'bloque' : 'bloques'})`
+        );
       } else {
         const pct = totalSegments > 0 ? Math.round((done / totalSegments) * 100) : 0;
         engineRef.current?.setChunkIndicator(
@@ -653,20 +657,22 @@ export default function App() {
       totalSegments > 0 && text.length > 0
         ? getSegmentIndexForOffset(activeCursorPos, text.length, totalSegments)
         : 0;
+    const hasActiveBook = Boolean(activeBook);
     const isCompletedNow = totalSegments > 0 && completedBlocks >= totalSegments;
 
     return {
+      hasActiveBook,
       totalSegments,
       completedSegments: validCompleted,
       completedBlocks,
       remainingBlocks,
       percent,
       currentBlock,
-      completedCount,
+      completedCount: hasActiveBook ? completedCount : 0,
       isCompletedNow,
-      isEverCompleted: completedCount > 0 || isCompletedNow,
+      isEverCompleted: hasActiveBook && (completedCount > 0 || isCompletedNow),
     };
-  }, [activeCursorPos, completedCount, completedSegments, text.length]);
+  }, [activeBook, activeCursorPos, completedCount, completedSegments, text.length]);
 
   const isGoldBanner = progressMetrics.isEverCompleted;
 
@@ -749,7 +755,10 @@ export default function App() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setActiveBook(null)}
+                  onClick={() => {
+                    setActiveBook(null);
+                    setJustCompletedNotice(false);
+                  }}
                   title="Ocultar información del libro"
                   aria-label="Ocultar información del libro"
                   className="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white border border-slate-700 flex items-center justify-center text-xs transition cursor-pointer"
@@ -760,7 +769,7 @@ export default function App() {
             </div>
           )}
 
-          {justCompletedNotice && progressMetrics.isCompletedNow && (
+          {activeBook && justCompletedNotice && progressMetrics.isCompletedNow && (
             <div className="bg-amber-500/15 border border-amber-400/60 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-amber-100 shadow-lg shadow-amber-500/10">
               <p className="text-sm font-semibold">
                 ★ ¡Felicidades! Completaste el 100% de los bloques de este libro
