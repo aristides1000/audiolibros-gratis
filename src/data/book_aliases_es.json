@@ -1,0 +1,302 @@
+{
+  "1984": {
+    "en": "1984",
+    "es": "1984",
+    "aliases": [
+      "1984",
+      "Nineteen Eighty-Four",
+      "Mil novecientos ochenta y cuatro"
+    ],
+    "search_query": "1984 George Orwell filetype:pdf"
+  },
+  "a_christmas_carol": {
+    "en": "A Christmas Carol",
+    "es": "Cuento de Navidad",
+    "aliases": [
+      "Cuento de Navidad",
+      "Canción de Navidad"
+    ],
+    "search_query": "Cuento de Navidad filetype:pdf"
+  },
+  "a_midsummer_night_s_dream": {
+    "en": "A Midsummer Night's Dream",
+    "es": "El sueño de una noche de verano",
+    "aliases": [
+      "El sueño de una noche de verano",
+      "Sueño de una noche de verano"
+    ],
+    "search_query": "El sueño de una noche de verano filetype:pdf"
+  },
+  "a_study_in_scarlet": {
+    "en": "A Study in Scarlet",
+    "es": "Estudio en escarlata",
+    "aliases": [
+      "Estudio en escarlata"
+    ],
+    "search_query": "Estudio en escarlata filetype:pdf"
+  },
+  "a_tale_of_two_cities": {
+    "en": "A Tale of Two Cities",
+    "es": "Historia de dos ciudades",
+    "aliases": [
+      "Historia de dos ciudades"
+    ],
+    "search_query": "Historia de dos ciudades filetype:pdf"
+  },
+  "activitybook": {
+    "en": "Activitybook",
+    "es": "Libro de actividades",
+    "aliases": [
+      "Libro de actividades",
+      "Activitybook"
+    ],
+    "search_query": "Libro de actividades filetype:pdf"
+  },
+  "adventures_of_huckleberry_finn": {
+    "en": "Adventures of Huckleberry Finn",
+    "es": "Las aventuras de Huckleberry Finn",
+    "aliases": [
+      "Las aventuras de Huckleberry Finn",
+      "Aventuras de Huckleberry Finn",
+      "Huckleberry Finn"
+    ],
+    "search_query": "Las aventuras de Huckleberry Finn filetype:pdf"
+  },
+  "alice_s_adventures_in_wonderland": {
+    "en": "Alice's Adventures in Wonderland",
+    "es": "Alicia en el país de las maravillas",
+    "aliases": [
+      "Alicia en el país de las maravillas",
+      "Las aventuras de Alicia en el país de las maravillas"
+    ],
+    "search_query": "Alicia en el país de las maravillas filetype:pdf"
+  },
+  "all_s_well_that_ends_well": {
+    "en": "All's Well That Ends Well",
+    "es": "A buen fin no hay mal tiempo",
+    "aliases": [
+      "A buen fin no hay mal tiempo",
+      "Todo está bien si acaba bien"
+    ],
+    "search_query": "A buen fin no hay mal tiempo filetype:pdf"
+  },
+  "animal_farm": {
+    "en": "Animal Farm",
+    "es": "Rebelión en la granja",
+    "aliases": [
+      "Rebelión en la granja",
+      "La granja de los animales"
+    ],
+    "search_query": "Rebelión en la granja filetype:pdf"
+  },
+  "anne_of_avonlea": {
+    "en": "Anne of Avonlea",
+    "es": "Ana de Avonlea",
+    "aliases": [
+      "Ana de Avonlea"
+    ],
+    "search_query": "Ana de Avonlea filetype:pdf"
+  },
+  "anne_of_green_gables": {
+    "en": "Anne of Green Gables",
+    "es": "Ana de las Tejas Verdes",
+    "aliases": [
+      "Ana de las Tejas Verdes",
+      "Ana la de Tejas Verdes"
+    ],
+    "search_query": "Ana de las Tejas Verdes filetype:pdf"
+  },
+  "anne_s_house_of_dreams": {
+    "en": "Anne's House of Dreams",
+    "es": "La casa de los sueños de Ana",
+    "aliases": [
+      "La casa de los sueños de Ana",
+      "Ana y su casa de sueños"
+    ],
+    "search_query": "La casa de los sueños de Ana filetype:pdf"
+  },
+  "antony_and_cleopatra": {
+    "en": "Antony and Cleopatra",
+    "es": "Antonio y Cleopatra",
+    "aliases": [
+      "Antonio y Cleopatra"
+    ],
+    "search_query": "Antonio y Cleopatra filetype:pdf"
+  },
+  "brave_new_world": {
+    "en": "Brave New World",
+    "es": "Un mundo feliz",
+    "aliases": [
+      "Un mundo feliz"
+    ],
+    "search_query": "Un mundo feliz filetype:pdf"
+  },
+  "crime_and_punishment": {
+    "en": "Crime and Punishment",
+    "es": "Crimen y castigo",
+    "aliases": [
+      "Crimen y castigo"
+    ],
+    "search_query": "Crimen y castigo filetype:pdf"
+  },
+  "dracula": {
+    "en": "Dracula",
+    "es": "Drácula",
+    "aliases": [
+      "Drácula"
+    ],
+    "search_query": "Drácula filetype:pdf"
+  },
+  "dune": {
+    "en": "Dune",
+    "es": "Dune",
+    "aliases": [
+      "Dune",
+      "Duna"
+    ],
+    "search_query": "Dune filetype:pdf"
+  },
+  "fahrenheit_451": {
+    "en": "Fahrenheit 451",
+    "es": "Fahrenheit 451",
+    "aliases": [
+      "Fahrenheit 451"
+    ],
+    "search_query": "Fahrenheit 451 filetype:pdf"
+  },
+  "frankenstein": {
+    "en": "Frankenstein",
+    "es": "Frankenstein",
+    "aliases": [
+      "Frankenstein",
+      "Frankenstein o el moderno Prometeo"
+    ],
+    "search_query": "Frankenstein filetype:pdf"
+  },
+  "great_expectations": {
+    "en": "Great Expectations",
+    "es": "Grandes esperanzas",
+    "aliases": [
+      "Grandes esperanzas"
+    ],
+    "search_query": "Grandes esperanzas filetype:pdf"
+  },
+  "jane_eyre": {
+    "en": "Jane Eyre",
+    "es": "Jane Eyre",
+    "aliases": [
+      "Jane Eyre"
+    ],
+    "search_query": "Jane Eyre filetype:pdf"
+  },
+  "moby_dick": {
+    "en": "Moby-Dick",
+    "es": "Moby Dick",
+    "aliases": [
+      "Moby Dick",
+      "Moby-Dick"
+    ],
+    "search_query": "Moby Dick filetype:pdf"
+  },
+  "pride_and_prejudice": {
+    "en": "Pride and Prejudice",
+    "es": "Orgullo y prejuicio",
+    "aliases": [
+      "Orgullo y prejuicio"
+    ],
+    "search_query": "Orgullo y prejuicio filetype:pdf"
+  },
+  "sense_and_sensibility": {
+    "en": "Sense and Sensibility",
+    "es": "Sentido y sensibilidad",
+    "aliases": [
+      "Sentido y sensibilidad",
+      "Sensatez y sentimientos"
+    ],
+    "search_query": "Sentido y sensibilidad filetype:pdf"
+  },
+  "the_catcher_in_the_rye": {
+    "en": "The Catcher in the Rye",
+    "es": "El guardián entre el centeno",
+    "aliases": [
+      "El guardián entre el centeno",
+      "El cazador oculto"
+    ],
+    "search_query": "El guardián entre el centeno filetype:pdf"
+  },
+  "the_count_of_monte_cristo": {
+    "en": "The Count of Monte Cristo",
+    "es": "El conde de Montecristo",
+    "aliases": [
+      "El conde de Montecristo"
+    ],
+    "search_query": "El conde de Montecristo filetype:pdf"
+  },
+  "the_great_gatsby": {
+    "en": "The Great Gatsby",
+    "es": "El gran Gatsby",
+    "aliases": [
+      "El gran Gatsby"
+    ],
+    "search_query": "El gran Gatsby filetype:pdf"
+  },
+  "the_little_prince": {
+    "en": "The Little Prince",
+    "es": "El principito",
+    "aliases": [
+      "El principito"
+    ],
+    "search_query": "El principito filetype:pdf"
+  },
+  "the_lord_of_the_rings": {
+    "en": "The Lord of the Rings",
+    "es": "El Señor de los Anillos",
+    "aliases": [
+      "El Señor de los Anillos"
+    ],
+    "search_query": "El Señor de los Anillos filetype:pdf"
+  },
+  "the_odyssey": {
+    "en": "The Odyssey",
+    "es": "La Odisea",
+    "aliases": [
+      "La Odisea",
+      "Odisea"
+    ],
+    "search_query": "La Odisea filetype:pdf"
+  },
+  "the_picture_of_dorian_gray": {
+    "en": "The Picture of Dorian Gray",
+    "es": "El retrato de Dorian Gray",
+    "aliases": [
+      "El retrato de Dorian Gray"
+    ],
+    "search_query": "El retrato de Dorian Gray filetype:pdf"
+  },
+  "to_kill_a_mockingbird": {
+    "en": "To Kill a Mockingbird",
+    "es": "Matar a un ruiseñor",
+    "aliases": [
+      "Matar a un ruiseñor",
+      "Matar un ruiseñor"
+    ],
+    "search_query": "Matar a un ruiseñor filetype:pdf"
+  },
+  "war_and_peace": {
+    "en": "War and Peace",
+    "es": "Guerra y paz",
+    "aliases": [
+      "Guerra y paz",
+      "La guerra y la paz"
+    ],
+    "search_query": "Guerra y paz filetype:pdf"
+  },
+  "wuthering_heights": {
+    "en": "Wuthering Heights",
+    "es": "Cumbres borrascosas",
+    "aliases": [
+      "Cumbres borrascosas"
+    ],
+    "search_query": "Cumbres borrascosas filetype:pdf"
+  }
+}
