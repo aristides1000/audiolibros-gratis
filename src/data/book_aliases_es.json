@@ -307,22 +307,6 @@
     ],
     "search_query": "Carmilla filetype:pdf"
   },
-  "christmas_coloring_books": {
-    "en": "Christmas Coloring Books",
-    "es": "Libros para colorear de Navidad",
-    "aliases": [
-      "Libros para colorear de Navidad"
-    ],
-    "search_query": "Libros para colorear de Navidad filetype:pdf"
-  },
-  "coin_world_02_03_2014": {
-    "en": "Coin World [02/03/2014]",
-    "es": "Coin World [02/03/2014]",
-    "aliases": [
-      "Coin World [02/03/2014]"
-    ],
-    "search_query": "Coin World 02 03 2014 filetype:pdf"
-  },
   "confessions": {
     "en": "Confessions",
     "es": "Confesiones",
@@ -355,14 +339,6 @@
     ],
     "search_query": "Crimen y castigo filetype:pdf"
   },
-  "cuaderno": {
-    "en": "Notebook",
-    "es": "Cuaderno",
-    "aliases": [
-      "Cuaderno"
-    ],
-    "search_query": "Cuaderno filetype:pdf"
-  },
   "cymbeline": {
     "en": "Cymbeline",
     "es": "Cimbelino",
@@ -371,6 +347,141 @@
     ],
     "search_query": "Cimbelino filetype:pdf"
   },
+  "david_copperfield": {
+    "en": "David Copperfield",
+    "es": "David Copperfield",
+    "aliases": [
+      "David Copperfield",
+      "David Copperfield. Historia personal, experiencias, creaciones y observaciones de David Copperfield el joven"
+    ],
+    "search_query": "David Copperfield filetype:pdf"
+  },
+  "de_la_democratie_en_amerique": {
+    "en": "Democracy in America",
+    "es": "La democracia en América",
+    "aliases": [
+      "La democracia en América"
+    ],
+    "search_query": "La democracia en América filetype:pdf"
+  },
+  "de_rerum_natura": {
+    "en": "On the Nature of Things",
+    "es": "De la naturaleza de las cosas",
+    "aliases": [
+      "De la naturaleza de las cosas",
+      "Sobre la naturaleza de las cosas"
+    ],
+    "search_query": "De la naturaleza de las cosas filetype:pdf"
+  },
+  "death_comes_for_the_archbishop": {
+    "en": "Death Comes for the Archbishop",
+    "es": "La muerte le sienta al arzobispo",
+    "aliases": [
+      "La muerte le sienta al arzobispo",
+      "La muerte llega para el arzobispo"
+    ],
+    "search_query": "La muerte le sienta al arzobispo filetype:pdf"
+  },
+  "decamerone": {
+    "en": "The Decameron",
+    "es": "Decamerón",
+    "aliases": [
+      "Decamerón",
+      "Decamerone"
+    ],
+    "search_query": "Decamerón filetype:pdf"
+  },
+  "der_antichrist": {
+    "en": "The Antichrist",
+    "es": "El anticristo",
+    "aliases": [
+      "El anticristo",
+      "Maldición sobre el cristianismo"
+    ],
+    "search_query": "El anticristo filetype:pdf"
+  },
+  "der_proce": {
+    "en": "The Trial",
+    "es": "El proceso",
+    "aliases": [
+      "El proceso"
+    ],
+    "search_query": "El proceso filetype:pdf"
+  },
+  "der_ritt_der_walkuren": {
+    "en": "The Ride of the Valkyries",
+    "es": "La cabalgata de las valquirias",
+    "aliases": [
+      "La cabalgata de las valquirias"
+    ],
+    "search_query": "La cabalgata de las valquirias filetype:pdf"
+  },
+  "desert_gold": {
+    "en": "Desert Gold",
+    "es": "Oro del desierto",
+    "aliases": [
+      "Oro del desierto"
+    ],
+    "search_query": "Oro del desierto filetype:pdf"
+  },
+  "design_manual_for_roads_and_bridges": {
+    "en": "Design Manual for Roads and Bridges",
+    "es": "Manual de diseño para carreteras y puentes",
+    "aliases": [
+      "Manual de diseño para carreteras y puentes"
+    ],
+    "search_query": "Manual de diseño para carreteras y puentes filetype:pdf"
+  },
+  "dialogues_concerning_natural_religion": {
+    "en": "Dialogues Concerning Natural Religion",
+    "es": "Diálogos sobre la religión natural",
+    "aliases": [
+      "Diálogos sobre la religión natural"
+    ],
+    "search_query": "Diálogos sobre la religión natural filetype:pdf"
+  },
+  "die_verwandlung": {
+    "en": "The Metamorphosis",
+    "es": "La metamorfosis",
+    "aliases": [
+      "La metamorfosis",
+      "La transformación"
+    ],
+    "search_query": "La metamorfosis filetype:pdf"
+  },
+  "do_it_for_me_please": {
+    "en": "Do It for Me, Please!",
+    "es": "¡Hazlo por mí, por favor!",
+    "aliases": [
+      "¡Hazlo por mí, por favor!"
+    ],
+    "search_query": "Hazlo por mi por favor filetype:pdf"
+  },
+  "don_quijote_de_la_mancha": {
+    "en": "Don Quixote",
+    "es": "Don Quijote de la Mancha",
+    "aliases": [
+      "Don Quijote de la Mancha",
+      "El ingenioso hidalgo don Quijote de la Mancha"
+    ],
+    "search_query": "Don Quijote de la Mancha filetype:pdf"
+  },
+  "donnegan": {
+    "en": "Donnegan",
+    "es": "Donnegan",
+    "aliases": [
+      "Donnegan"
+    ],
+    "search_query": "Donnegan filetype:pdf"
+  },
+  "dorothy_and_the_wizard_in_oz": {
+    "en": "Dorothy and the Wizard in Oz",
+    "es": "Dorothy y el mago en Oz",
+    "aliases": [
+      "Dorothy y el mago en Oz"
+    ],
+    "search_query": "Dorothy y el mago en Oz filetype:pdf"
+  },
   "dracula": {
     "en": "Dracula",
     "es": "Drácula",
@@ -378,6 +489,32 @@
       "Drácula"
     ],
     "search_query": "Drácula filetype:pdf"
+  },
+  "dracula_s_guest_and_other_weird_stories": {
+    "en": "Dracula's Guest and Other Weird Stories",
+    "es": "El invitado de Drácula",
+    "aliases": [
+      "El invitado de Drácula",
+      "El invitado de Dracula y otros cuentos extraños"
+    ],
+    "search_query": "El invitado de Drácula filetype:pdf"
+  },
+  "du_cote_de_chez_swann": {
+    "en": "Swann's Way",
+    "es": "Por el camino de Swann",
+    "aliases": [
+      "Por el camino de Swann",
+      "Por la parte de Swann"
+    ],
+    "search_query": "Por el camino de Swann filetype:pdf"
+  },
+  "dubliners": {
+    "en": "Dubliners",
+    "es": "Dublineses",
+    "aliases": [
+      "Dublineses"
+    ],
+    "search_query": "Dublineses filetype:pdf"
   },
   "dune": {
     "en": "Dune",
