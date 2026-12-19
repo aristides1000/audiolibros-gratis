@@ -15,6 +15,7 @@ import {
 } from './config/constants';
 import { useMp3Capture } from './hooks/useMp3Capture';
 import { useSpeechEngine } from './hooks/useSpeechEngine';
+import { useSpeechToText } from './hooks/useSpeechToText';
 import { extractTextFromPdfFile } from './services/pdfService';
 import { fetchBookTextByUrl } from './services/txtRepoService';
 import {
@@ -27,7 +28,7 @@ import {
   loadAllBookProgress,
   saveBookProgressEntry,
 } from './utils/progressUtils';
-import { cleanTextForTTS, isWindowsOS } from './utils/textUtils';
+import { cleanTextForTTS, copyTextToClipboard, isWindowsOS, joinDictatedText } from './utils/textUtils';
 
 function loadSavedState() {
   try {
@@ -45,6 +46,8 @@ export default function App() {
   const initialProgressEntry = initialBook?.key ? loadAllBookProgress()[initialBook.key] : null;
 
   const [activeView, setActiveView] = useState('reader');
+  const [mode, setMode] = useState('tts');
+  const [copiedNotice, setCopiedNotice] = useState(false);
   const [activeBook, setActiveBook] = useState(initialBook);
   const [text, setText] = useState(initialText);
   const [fontSize, setFontSize] = useState(
@@ -85,6 +88,10 @@ export default function App() {
   const pauseBtnRef = useRef(null);
   const pendingFocusPauseRef = useRef(false);
   const textRef = useRef(text);
+  const modeRef = useRef(mode);
+  const baseTextBeforeDictationRef = useRef('');
+  const suppressCopyOnStopRef = useRef(false);
+  const copiedTimerRef = useRef(null);
   const activeBookRef = useRef(activeBook);
   const completedSegmentsRef = useRef(completedSegments);
   const completedCountRef = useRef(completedCount);
@@ -92,10 +99,18 @@ export default function App() {
   const stateRef = useRef({ fontSize, rate, chunkMaxChars, voiceName });
 
   useEffect(() => { textRef.current = text; }, [text]);
+  useEffect(() => { modeRef.current = mode; }, [mode]);
   useEffect(() => { activeBookRef.current = activeBook; }, [activeBook]);
   useEffect(() => { completedSegmentsRef.current = completedSegments; }, [completedSegments]);
   useEffect(() => { completedCountRef.current = completedCount; }, [completedCount]);
   useEffect(() => { stateRef.current = { fontSize, rate, chunkMaxChars, voiceName }; }, [fontSize, rate, chunkMaxChars, voiceName]);
+
+  useEffect(() => () => {
+    if (copiedTimerRef.current !== null) {
+      clearTimeout(copiedTimerRef.current);
+      copiedTimerRef.current = null;
+    }
+  }, []);
 
   const handleChangeView = useCallback((view) => {
     setActiveView(view);
@@ -260,6 +275,99 @@ export default function App() {
   useEffect(() => { isRecordingProxyRef.current = mp3.isRecordingMp3; }, [mp3.isRecordingMp3]);
   useEffect(() => { isPausedProxyRef.current = engine.isPaused; }, [engine.isPaused]);
 
+  const showCopiedNotice = useCallback(() => {
+    if (copiedTimerRef.current !== null) {
+      clearTimeout(copiedTimerRef.current);
+    }
+    setCopiedNotice(true);
+    copiedTimerRef.current = setTimeout(() => {
+      setCopiedNotice(false);
+      copiedTimerRef.current = null;
+    }, 2500);
+  }, []);
+
+  const handleCopyCurrentText = useCallback(async () => {
+    const content = textRef.current;
+    if (!content.trim()) return;
+    const copied = await copyTextToClipboard(content);
+    if (copied) showCopiedNotice();
+  }, [showCopiedNotice]);
+
+  const handleDictationTranscriptUpdate = useCallback(({ finalTranscript }) => {
+    if (!finalTranscript) return;
+    const nextText = joinDictatedText(baseTextBeforeDictationRef.current, finalTranscript);
+    if (nextText !== textRef.current) {
+      setText(nextText);
+      textRef.current = nextText;
+      saveState();
+    }
+  }, [saveState]);
+
+  const handleDictationSessionEnd = useCallback(async (combinedTranscript) => {
+    const shouldSuppressCopy = suppressCopyOnStopRef.current;
+    suppressCopyOnStopRef.current = false;
+
+    const trimmed = String(combinedTranscript || '').trim();
+    if (!trimmed) return;
+
+    const nextText = joinDictatedText(baseTextBeforeDictationRef.current, trimmed);
+    setText(nextText);
+    textRef.current = nextText;
+    engineRef.current.pendingCursorPosRef.current = nextText.length;
+    engineRef.current.lastReadOffsetRef.current = nextText.length;
+    engineRef.current.hasValidCursorRef.current = nextText.length > 0;
+    setActiveCursorPos(nextText.length);
+    saveState();
+
+    requestAnimationFrame(() => {
+      textareaRef.current?.setSelectionRange(nextText.length, nextText.length);
+    });
+
+    if (!shouldSuppressCopy) {
+      const copied = await copyTextToClipboard(nextText);
+      if (copied) showCopiedNotice();
+    }
+  }, [saveState, showCopiedNotice]);
+
+  const stt = useSpeechToText({
+    lang: 'es-ES',
+    onTranscriptUpdate: handleDictationTranscriptUpdate,
+    onSessionEnd: handleDictationSessionEnd,
+  });
+
+  const handleToggleDictation = useCallback(() => {
+    if (stt.isListeningRef.current) {
+      stt.stopListening();
+      return;
+    }
+    if (!stt.isSupported) return;
+    if (engineRef.current?.isPlayingRef.current) {
+      engineRef.current.stopSpeech(false);
+    }
+    if (copiedTimerRef.current !== null) {
+      clearTimeout(copiedTimerRef.current);
+      copiedTimerRef.current = null;
+    }
+    setCopiedNotice(false);
+    suppressCopyOnStopRef.current = false;
+    baseTextBeforeDictationRef.current = textRef.current;
+    stt.startListening();
+  }, [stt]);
+
+  const handleChangeMode = useCallback((nextMode) => {
+    if (nextMode === modeRef.current) return;
+    if (modeRef.current === 'tts' && engineRef.current?.isPlayingRef.current) {
+      engineRef.current.stopSpeech(false);
+    }
+    if (modeRef.current === 'stt' && stt.isListeningRef.current) {
+      suppressCopyOnStopRef.current = true;
+      stt.stopListening();
+    }
+    setMode(nextMode);
+    modeRef.current = nextMode;
+    saveState();
+  }, [saveState, stt]);
+
   const requestPauseFocus = useCallback(() => {
     pendingFocusPauseRef.current = true;
     if (engineRef.current?.isPlaying) {
@@ -291,7 +399,7 @@ export default function App() {
 
   useEffect(() => {
     saveState();
-  }, [fontSize, rate, chunkMaxChars, voiceName, activeBook, saveState]);
+  }, [fontSize, rate, chunkMaxChars, voiceName, activeBook, text, mode, saveState]);
 
   const handleCursorSync = useCallback((pos) => {
     if (typeof pos !== 'number') return;
@@ -336,6 +444,14 @@ export default function App() {
       textareaRef.current?.focus();
     }
   }, [engine, requestPauseFocus]);
+
+  const handleEnterFromEditor = useCallback((cursorPos) => {
+    if (modeRef.current === 'stt') {
+      handleToggleDictation();
+      return;
+    }
+    handleStartFromCursor(cursorPos);
+  }, [handleStartFromCursor, handleToggleDictation]);
 
   const handleStop = useCallback(() => {
     engine.stopSpeech(true, mp3.finishAndExportCapturedMp3);
@@ -515,18 +631,23 @@ export default function App() {
   }, [engine, resetLocalProgress, saveState]);
 
   const handleClearBtn = useCallback(() => {
+    if (stt.isListeningRef.current) {
+      suppressCopyOnStopRef.current = true;
+      stt.stopListening();
+    }
     engine.stopSpeech(false);
     setActiveBook(null);
     activeBookRef.current = null;
     resetLocalProgress();
     setText('');
     textRef.current = '';
+    baseTextBeforeDictationRef.current = '';
     engine.pendingCursorPosRef.current = 0;
     engine.lastReadOffsetRef.current = 0;
     engine.hasValidCursorRef.current = false;
     saveState();
     textareaRef.current?.focus();
-  }, [engine, resetLocalProgress, saveState]);
+  }, [engine, resetLocalProgress, saveState, stt]);
 
   const handleClearPasteRead = useCallback(async () => {
     engine.stopSpeech(false);
@@ -596,15 +717,21 @@ export default function App() {
       if (activeView !== 'reader') return;
 
       if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && e.key === 'Enter') {
-        if (isCaptureModalOpen) return;
+        if (isCaptureModalOpen || modeRef.current !== 'tts') return;
         e.preventDefault();
         handleClearPasteRead();
         return;
       }
-      if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
-        if (isCaptureModalOpen) return;
-        const tag = document.activeElement?.tagName?.toLowerCase() || '';
-        if (tag === 'button' || tag === 'select' || tag === 'input') return;
+      if (e.key === 'Enter' && !e.repeat && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        if (isCaptureModalOpen || e.defaultPrevented) return;
+        const activeEl = document.activeElement;
+        const tag = activeEl?.tagName?.toLowerCase() || '';
+        if (tag === 'button' || tag === 'select' || tag === 'input' || tag === 'a' || activeEl?.isContentEditable) return;
+        if (modeRef.current === 'stt') {
+          e.preventDefault();
+          handleToggleDictation();
+          return;
+        }
         if (!engine.isPlayingRef.current && textRef.current.trim()) {
           e.preventDefault();
           handleStartFromCursor();
@@ -622,7 +749,7 @@ export default function App() {
       document.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('beforeunload', onBeforeUnload);
     };
-  }, [activeView, engine, handleClearPasteRead, handleStartFromCursor, isCaptureModalOpen, mp3, saveState]);
+  }, [activeView, engine, handleClearPasteRead, handleStartFromCursor, handleToggleDictation, isCaptureModalOpen, mp3, saveState]);
 
   useEffect(() => {
     if (engine.isPlaying && pendingFocusPauseRef.current && activeView === 'reader') {
@@ -635,17 +762,19 @@ export default function App() {
     }
   }, [activeView, engine.isPlaying]);
 
-  const statusState = isDownloadingTxt
-    ? 'downloading'
-    : isExtractingPdf
-      ? 'extracting'
-      : mp3.isRecordingMp3
-        ? 'recording'
-        : engine.isPaused
-          ? 'paused'
-          : engine.isPlaying
-            ? 'playing'
-            : 'idle';
+  const statusState = stt.isListening
+    ? 'dictating'
+    : isDownloadingTxt
+      ? 'downloading'
+      : isExtractingPdf
+        ? 'extracting'
+        : mp3.isRecordingMp3
+          ? 'recording'
+          : engine.isPaused
+            ? 'paused'
+            : engine.isPlaying
+              ? 'playing'
+              : 'idle';
 
   const progressMetrics = useMemo(() => {
     const totalSegments = getTotalSegmentsForLength(text.length);
@@ -685,8 +814,46 @@ export default function App() {
       />
 
       <main id="top" className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
-        <div className={activeView === 'reader' ? 'flex flex-col gap-6' : 'hidden'}>
-          {activeBook && (
+        <div className={activeView === 'reader' ? 'flex flex-col gap-4' : 'hidden'}>
+          <div className="flex items-center justify-between gap-3">
+            <div
+              role="tablist"
+              aria-label="Modo de voz"
+              className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-900 border border-slate-800 shadow-sm"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'tts'}
+                onClick={() => handleChangeMode('tts')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                  mode === 'tts'
+                    ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-900/50'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/80'
+                }`}
+              >
+                Texto a voz
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'stt'}
+                onClick={() => handleChangeMode('stt')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
+                  mode === 'stt'
+                    ? stt.isListening
+                      ? 'bg-rose-600 text-white shadow-sm shadow-rose-900/50'
+                      : 'bg-indigo-600 text-white shadow-sm shadow-indigo-900/50'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/80'
+                }`}
+              >
+                {stt.isListening && <span className="w-2 h-2 rounded-full bg-white animate-ping" />}
+                <span>Voz a texto</span>
+              </button>
+            </div>
+          </div>
+
+          {mode === 'tts' && activeBook && (
             <div
               className={`rounded-2xl px-4 py-3.5 shadow-lg flex flex-wrap items-center justify-between gap-3 border transition ${
                 isGoldBanner
@@ -769,7 +936,7 @@ export default function App() {
             </div>
           )}
 
-          {activeBook && justCompletedNotice && progressMetrics.isCompletedNow && (
+          {mode === 'tts' && activeBook && justCompletedNotice && progressMetrics.isCompletedNow && (
             <div className="bg-amber-500/15 border border-amber-400/60 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-amber-100 shadow-lg shadow-amber-500/10">
               <p className="text-sm font-semibold">
                 ★ ¡Felicidades! Completaste el 100% de los bloques de este libro
@@ -786,6 +953,7 @@ export default function App() {
           )}
 
           <EditorPanel
+            mode={mode}
             text={text}
             onTextChange={handleTextChange}
             textareaRef={textareaRef}
@@ -809,12 +977,19 @@ export default function App() {
             onClear={handleClearBtn}
             onClearPasteRead={handleClearPasteRead}
             onCursorSync={handleCursorSync}
-            onEnterFromEditor={handleStartFromCursor}
+            onEnterFromEditor={handleEnterFromEditor}
             onDropPdfFile={handlePdfFile}
             onDropPlainText={handleDropPlainText}
             onStopIfPlaying={() => engine.isPlayingRef.current && engine.stopSpeech(false)}
             pendingCursorPosRef={engine.pendingCursorPosRef}
             hasValidCursorRef={engine.hasValidCursorRef}
+            isSttSupported={stt.isSupported}
+            isListening={stt.isListening}
+            interimTranscript={stt.interimTranscript}
+            sttError={stt.error}
+            copiedNotice={copiedNotice}
+            onToggleListening={handleToggleDictation}
+            onCopyText={handleCopyCurrentText}
             controlsRow={
               <ControlsPanel
                 pauseBtnRef={pauseBtnRef}

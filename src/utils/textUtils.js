@@ -80,3 +80,50 @@ export function escapeHTML(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 }
+
+export function joinDictatedText(baseText, addition) {
+  const base = String(baseText || '');
+  const extra = String(addition || '').trim();
+  if (!extra) return base;
+  if (!base.trim()) return extra;
+  const separator = /\s$/.test(base) ? '' : ' ';
+  return `${base}${separator}${extra}`;
+}
+
+export async function copyTextToClipboard(text) {
+  const content = String(text ?? '');
+  if (!content) return false;
+
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(content);
+      return true;
+    } catch {
+      // Fallback a execCommand cuando Clipboard API no está disponible o es denegada
+    }
+  }
+
+  if (typeof document === 'undefined') return false;
+
+  try {
+    const previousFocus = document.activeElement;
+    const temp = document.createElement('textarea');
+    temp.value = content;
+    temp.setAttribute('readonly', '');
+    temp.style.position = 'fixed';
+    temp.style.top = '-9999px';
+    temp.style.left = '-9999px';
+    document.body.appendChild(temp);
+    temp.focus();
+    temp.select();
+    temp.setSelectionRange(0, content.length);
+    const copied = typeof document.execCommand === 'function' ? document.execCommand('copy') : false;
+    document.body.removeChild(temp);
+    if (previousFocus && typeof previousFocus.focus === 'function') {
+      previousFocus.focus();
+    }
+    return Boolean(copied);
+  } catch {
+    return false;
+  }
+}

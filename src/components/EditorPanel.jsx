@@ -5,6 +5,7 @@ import { formatCompletionLabel } from '../utils/progressUtils';
 import { cleanTextForTTS, escapeHTML } from '../utils/textUtils';
 
 export default function EditorPanel({
+  mode = 'tts',
   text,
   onTextChange,
   textareaRef,
@@ -31,7 +32,15 @@ export default function EditorPanel({
   pendingCursorPosRef,
   hasValidCursorRef,
   controlsRow,
+  isSttSupported = true,
+  isListening = false,
+  interimTranscript = '',
+  sttError = '',
+  copiedNotice = false,
+  onToggleListening,
+  onCopyText,
 }) {
+  const isSttMode = mode === 'stt';
   const backdropRef = useRef(null);
   const dragCounterRef = useRef(0);
   const [isDragging, setIsDragging] = useState(false);
@@ -179,19 +188,32 @@ export default function EditorPanel({
             </button>
           </div>
 
-          <label className="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer select-none">
-            <input type="checkbox" checked={autoScroll} onChange={(e) => onToggleAutoScroll(e.target.checked)} className="accent-indigo-500 rounded cursor-pointer" />
-            <span>Auto-scroll</span>
-          </label>
+          {!isSttMode && (
+            <label className="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" checked={autoScroll} onChange={(e) => onToggleAutoScroll(e.target.checked)} className="accent-indigo-500 rounded cursor-pointer" />
+              <span>Auto-scroll</span>
+            </label>
+          )}
           <button type="button" onClick={onPaste} className="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
             Pegar
           </button>
           <button type="button" onClick={onClear} className="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-950/60 hover:text-rose-300 hover:border-rose-800/60 text-slate-300 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
             Limpiar
           </button>
-          <button type="button" onClick={onClearPasteRead} title="Limpiar, pegar del portapapeles, leer y enfocar pausa/reanudar (Ctrl+Shift+Enter)" className="text-xs px-3 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-200 border border-indigo-500/40 transition flex items-center gap-1.5 cursor-pointer">
-            Limpiar, pegar y leer
-          </button>
+          {isSttMode ? (
+            <button
+              type="button"
+              onClick={onCopyText}
+              disabled={!text.trim()}
+              className="text-xs px-3 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 disabled:opacity-40 disabled:pointer-events-none text-indigo-200 border border-indigo-500/40 transition flex items-center gap-1.5 cursor-pointer"
+            >
+              {copiedNotice ? 'Texto copiado' : 'Copiar'}
+            </button>
+          ) : (
+            <button type="button" onClick={onClearPasteRead} title="Limpiar, pegar del portapapeles, leer y enfocar pausa/reanudar (Ctrl+Shift+Enter)" className="text-xs px-3 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-200 border border-indigo-500/40 transition flex items-center gap-1.5 cursor-pointer">
+              Limpiar, pegar y leer
+            </button>
+          )}
           </div>
 
           <button
@@ -238,42 +260,81 @@ export default function EditorPanel({
             id="keyboard-shortcuts-panel"
             className="px-4 py-2.5 border-t border-slate-800/80 bg-slate-950/60"
           >
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
-              <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800">
-                <span className="text-slate-400">Leer desde cursor</span>
-                <kbd className="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-200 font-mono text-[11px] whitespace-nowrap">Enter</kbd>
+            {isSttMode ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800">
+                  <span className="text-slate-300">Iniciar o detener dictado y copiar</span>
+                  <kbd className="px-2 py-0.5 bg-slate-800 border border-indigo-500/30 rounded text-indigo-300 font-mono text-[11px] whitespace-nowrap">Enter</kbd>
+                </div>
+                <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800">
+                  <span className="text-slate-400">Salto de línea</span>
+                  <kbd className="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-200 font-mono text-[11px] whitespace-nowrap">Shift + Enter</kbd>
+                </div>
               </div>
-              <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800">
-                <span className="text-slate-400">Salto de línea</span>
-                <kbd className="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-200 font-mono text-[11px] whitespace-nowrap">Shift + Enter</kbd>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+                <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800">
+                  <span className="text-slate-400">Leer desde cursor</span>
+                  <kbd className="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-200 font-mono text-[11px] whitespace-nowrap">Enter</kbd>
+                </div>
+                <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800">
+                  <span className="text-slate-400">Salto de línea</span>
+                  <kbd className="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-200 font-mono text-[11px] whitespace-nowrap">Shift + Enter</kbd>
+                </div>
+                <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800">
+                  <span className="text-slate-300">Limpiar, pegar y leer</span>
+                  <kbd className="px-2 py-0.5 bg-slate-800 border border-indigo-500/30 rounded text-indigo-300 font-mono text-[11px] whitespace-nowrap">Ctrl + Shift + Enter</kbd>
+                </div>
+                <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800">
+                  <span className="text-slate-300">Pausar o reanudar al leer</span>
+                  <kbd className="px-2 py-0.5 bg-slate-800 border border-indigo-500/30 rounded text-indigo-300 font-mono text-[11px] whitespace-nowrap">Enter / Espacio</kbd>
+                </div>
               </div>
-              <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800">
-                <span className="text-slate-300">Limpiar, pegar y leer</span>
-                <kbd className="px-2 py-0.5 bg-slate-800 border border-indigo-500/30 rounded text-indigo-300 font-mono text-[11px] whitespace-nowrap">Ctrl + Shift + Enter</kbd>
-              </div>
-              <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800">
-                <span className="text-slate-300">Pausar o reanudar al leer</span>
-                <kbd className="px-2 py-0.5 bg-slate-800 border border-indigo-500/30 rounded text-indigo-300 font-mono text-[11px] whitespace-nowrap">Enter / Espacio</kbd>
-              </div>
-            </div>
+            )}
           </div>
         )}
       </div>
 
-      <div
-        onDragEnter={handleDragEnter}
-        onDragOver={handleDragOver}
-        onDragLeave={handleDragLeave}
-        onDrop={handleDrop}
-        className="relative flex-1 min-h-[340px] sm:min-h-[390px] bg-slate-900/40 transition-colors"
-      >
+      {isSttMode && !isSttSupported && (
         <div
-          ref={backdropRef}
-          aria-hidden="true"
-          style={fontSizeStyle}
-          className="editor-metrics absolute inset-0 overflow-y-auto pointer-events-none text-transparent select-none"
-          dangerouslySetInnerHTML={{ __html: highlightHtml }}
-        />
+          role="alert"
+          className="px-4 py-2.5 bg-amber-950/50 border-b border-amber-500/40 text-amber-200 text-xs flex items-center gap-2"
+        >
+          <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
+          <span>
+            Tu navegador no soporta el reconocimiento de voz (Web Speech API). Para dictar por voz, usa Google Chrome, Microsoft Edge o Brave; mientras tanto puedes seguir escribiendo y guardando tu texto aquí.
+          </span>
+        </div>
+      )}
+
+      {isSttMode && sttError && isSttSupported && (
+        <div
+          role="alert"
+          className="px-4 py-2 bg-rose-950/50 border-b border-rose-500/40 text-rose-200 text-xs flex items-center gap-2"
+        >
+          <span className="w-2 h-2 rounded-full bg-rose-400 shrink-0" />
+          <span>{sttError}</span>
+        </div>
+      )}
+
+      <div
+        onDragEnter={isSttMode ? undefined : handleDragEnter}
+        onDragOver={isSttMode ? undefined : handleDragOver}
+        onDragLeave={isSttMode ? undefined : handleDragLeave}
+        onDrop={isSttMode ? undefined : handleDrop}
+        className={`relative flex-1 min-h-[340px] sm:min-h-[390px] bg-slate-900/40 transition-colors ${
+          isSttMode && isListening ? 'ring-2 ring-inset ring-rose-500/60' : ''
+        }`}
+      >
+        {!isSttMode && (
+          <div
+            ref={backdropRef}
+            aria-hidden="true"
+            style={fontSizeStyle}
+            className="editor-metrics absolute inset-0 overflow-y-auto pointer-events-none text-transparent select-none"
+            dangerouslySetInnerHTML={{ __html: highlightHtml }}
+          />
+        )}
 
         <textarea
           ref={textareaRef}
@@ -290,14 +351,21 @@ export default function EditorPanel({
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
               e.preventDefault();
-              onEnterFromEditor(e.target.selectionStart);
+              e.stopPropagation();
+              if (!e.repeat) {
+                onEnterFromEditor(e.target.selectionStart);
+              }
             }
           }}
           className="editor-metrics relative w-full h-full min-h-[340px] sm:min-h-[390px] bg-transparent text-slate-100 placeholder-slate-500 resize-none focus:outline-none overflow-y-auto"
-          placeholder="Escribe o pega aquí un texto, o arrastra un archivo PDF aquí para leerlo automáticamente. Haz clic en cualquier palabra para empezar a leer desde allí..."
+          placeholder={
+            isSttMode
+              ? 'Presiona Enter (o el botón Grabar) para dictar en español. Presiona Enter nuevamente para detener y copiar el texto al portapapeles...'
+              : 'Escribe o pega aquí un texto, o arrastra un archivo PDF aquí para leerlo automáticamente. Haz clic en cualquier palabra para empezar a leer desde allí...'
+          }
         />
 
-        {isDragging && (
+        {!isSttMode && isDragging && (
           <div className="flex absolute inset-0 z-20 pointer-events-none bg-indigo-950/75 border-2 border-dashed border-indigo-400 backdrop-blur-[2px] flex-col items-center justify-center gap-2 text-center p-6">
             <div className="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/50 flex items-center justify-center text-indigo-300">
               <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -313,166 +381,233 @@ export default function EditorPanel({
         )}
       </div>
 
-      {/* Barra unificada: controles de lectura + voz + PDF + máx. caracteres por bloque */}
-      <div className="px-3 py-2 bg-slate-900/90 border-t border-slate-800/90 flex items-center justify-between gap-2 overflow-x-auto text-xs">
-        {controlsRow}
+      {isSttMode ? (
+        <>
+          {isListening && interimTranscript && (
+            <div className="px-4 py-2 bg-rose-950/25 border-t border-rose-500/30 text-xs text-rose-100 flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse shrink-0" />
+              <span className="italic truncate">{interimTranscript}</span>
+            </div>
+          )}
 
-        <span className="h-5 w-px bg-slate-700/80 shrink-0" />
+          <div className="px-4 py-2.5 bg-slate-900/90 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={!isSttSupported}
+                onClick={onToggleListening}
+                className={`px-3 py-1.5 rounded-lg font-semibold text-xs border transition flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:pointer-events-none ${
+                  isListening
+                    ? 'bg-rose-600 hover:bg-rose-500 text-white border-rose-400/60 shadow-sm shadow-rose-900/50'
+                    : 'bg-indigo-600 hover:bg-indigo-500 text-white border-indigo-400/50 shadow-sm shadow-indigo-900/50'
+                }`}
+              >
+                <span className={`w-2 h-2 rounded-full ${isListening ? 'bg-white animate-ping' : 'bg-white/90'}`} />
+                <span>{isListening ? 'Detener y copiar' : 'Grabar voz'}</span>
+              </button>
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          <label htmlFor="maxCharsSlider" className="font-medium text-slate-400 whitespace-nowrap">
-            Bloque:
-          </label>
-          <span className="font-mono font-bold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[11px] whitespace-nowrap">
-            {chunkMaxChars}
-          </span>
-          <input
-            id="maxCharsSlider"
-            type="range"
-            min={MIN_CHUNK_CHARS}
-            max={MAX_CHUNK_CHARS}
-            step={10}
-            value={chunkMaxChars}
-            title={`Máx. caracteres por bloque: ${chunkMaxChars}`}
-            onChange={(e) => onChangeChunkMaxChars(parseInt(e.target.value, 10))}
-            onMouseUp={(e) => onCommitChunkMaxChars(parseInt(e.target.value, 10))}
-            onTouchEnd={(e) => onCommitChunkMaxChars(parseInt(e.target.value, 10))}
-            className="w-16 xl:w-20 h-1.5 bg-slate-700 rounded-lg cursor-pointer accent-indigo-500"
-          />
-          <button
-            type="button"
-            title="Restablecer límite por bloque a 600 caracteres"
-            onClick={() => onCommitChunkMaxChars(DEFAULT_CHUNK_CHARS)}
-            className="px-1.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-medium transition cursor-pointer shrink-0"
-          >
-            600
-          </button>
-        </div>
-      </div>
-
-      {/* Panel unificado de progreso, métricas y estado de lectura */}
-      <div
-        className={`px-5 py-3 border-t flex flex-col gap-2.5 ${
-          isBookCompleted
-            ? 'bg-amber-950/35 border-amber-400/50'
-            : 'bg-slate-950/80 border-slate-800'
-        }`}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span
-              className={`text-2xl sm:text-3xl font-extrabold tabular-nums leading-none ${
-                isBookCompleted ? 'text-amber-300' : 'text-emerald-400'
-              }`}
-            >
-              {pct}%
-            </span>
-            <div className="flex flex-col gap-0.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold text-white">
-                  {isBookCompleted
-                    ? '★ Libro completado al 100%'
-                    : isCompletedNow
-                      ? 'Lectura finalizada'
-                      : hasActiveBook
-                        ? 'Progreso real de lectura'
-                        : 'Progreso del texto'}
-                </span>
+              {isListening ? (
                 <span
-                  className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${
-                    isBookCompleted
-                      ? 'bg-amber-400/15 border-amber-400/40 text-amber-200'
-                      : 'bg-indigo-500/10 border-indigo-500/30 text-indigo-300'
-                  }`}
+                  role="status"
+                  aria-live="polite"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-200 font-medium"
                 >
-                  {chunkIndicator}
+                  <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
+                  <span>Grabando... Presiona Enter para detener</span>
                 </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-300">
-                <span>
-                  {totalSegments > 0
-                    ? `Bloque ${currentBlockIdx + 1}/${totalSegments} • Completados: ${completedBlocks} • Faltan: ${remainingBlocks}`
-                    : 'Carga un libro o pega un texto para seguir tu progreso.'}
+              ) : copiedNotice ? (
+                <span
+                  role="status"
+                  aria-live="polite"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-semibold"
+                >
+                  <span>✓ Texto copiado</span>
                 </span>
-                <span className="text-slate-600 hidden sm:inline">|</span>
+              ) : isSttSupported ? (
                 <span className="text-slate-400">
-                  <strong className="text-slate-200 font-medium tabular-nums">{text.length.toLocaleString('es-ES')}</strong> car.
+                  Idioma: <strong className="text-slate-200 font-medium">es-ES</strong> • Presiona{' '}
+                  <kbd className="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-200 font-mono text-[10px]">Enter</kbd> para grabar
                 </span>
-                <span className="text-slate-600">•</span>
-                <span className="text-slate-400">
-                  <strong className="text-slate-200 font-medium tabular-nums">{wordCount.toLocaleString('es-ES')}</strong> palabras
-                </span>
-                {text.length > 0 && (
-                  <>
-                    <span className="text-slate-600">•</span>
-                    <span className="text-indigo-300/90 tabular-nums">
-                      {blocksPreview} bloque(s) desde cursor (máx. {chunkMaxChars} car.)
-                    </span>
-                  </>
-                )}
-              </div>
+              ) : (
+                <span className="text-amber-300">Reconocimiento de voz no disponible</span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2 text-[11px] text-slate-400">
+              <span>
+                <strong className="text-slate-200 font-medium tabular-nums">{text.length.toLocaleString('es-ES')}</strong> car.
+              </span>
+              <span className="text-slate-600">•</span>
+              <span>
+                <strong className="text-slate-200 font-medium tabular-nums">{wordCount.toLocaleString('es-ES')}</strong> palabras
+              </span>
+            </div>
+          </div>
+        </>
+      ) : (
+        <>
+          {/* Barra unificada: controles de lectura + voz + PDF + máx. caracteres por bloque */}
+          <div className="px-3 py-2 bg-slate-900/90 border-t border-slate-800/90 flex items-center justify-between gap-2 overflow-x-auto text-xs">
+            {controlsRow}
+
+            <span className="h-5 w-px bg-slate-700/80 shrink-0" />
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <label htmlFor="maxCharsSlider" className="font-medium text-slate-400 whitespace-nowrap">
+                Bloque:
+              </label>
+              <span className="font-mono font-bold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[11px] whitespace-nowrap">
+                {chunkMaxChars}
+              </span>
+              <input
+                id="maxCharsSlider"
+                type="range"
+                min={MIN_CHUNK_CHARS}
+                max={MAX_CHUNK_CHARS}
+                step={10}
+                value={chunkMaxChars}
+                title={`Máx. caracteres por bloque: ${chunkMaxChars}`}
+                onChange={(e) => onChangeChunkMaxChars(parseInt(e.target.value, 10))}
+                onMouseUp={(e) => onCommitChunkMaxChars(parseInt(e.target.value, 10))}
+                onTouchEnd={(e) => onCommitChunkMaxChars(parseInt(e.target.value, 10))}
+                className="w-16 xl:w-20 h-1.5 bg-slate-700 rounded-lg cursor-pointer accent-indigo-500"
+              />
+              <button
+                type="button"
+                title="Restablecer límite por bloque a 600 caracteres"
+                onClick={() => onCommitChunkMaxChars(DEFAULT_CHUNK_CHARS)}
+                className="px-1.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-medium transition cursor-pointer shrink-0"
+              >
+                600
+              </button>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-300">
-            <span className="inline-flex items-center gap-1.5">
-              <span className={`w-2.5 h-2.5 rounded-sm ${isBookCompleted ? 'bg-amber-400' : 'bg-emerald-500'}`} />
-              <span>Completado</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-indigo-400" />
-              <span>Actual</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-slate-700" />
-              <span>Pendiente</span>
-            </span>
-            {completedCount > 0 && (
-              <span className="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-amber-200 font-bold">
-                ★ {formatCompletionLabel(completedCount)}
-              </span>
-            )}
-          </div>
-        </div>
+          {/* Panel unificado de progreso, métricas y estado de lectura */}
+          <div
+            className={`px-5 py-3 border-t flex flex-col gap-2.5 ${
+              isBookCompleted
+                ? 'bg-amber-950/35 border-amber-400/50'
+                : 'bg-slate-950/80 border-slate-800'
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span
+                  className={`text-2xl sm:text-3xl font-extrabold tabular-nums leading-none ${
+                    isBookCompleted ? 'text-amber-300' : 'text-emerald-400'
+                  }`}
+                >
+                  {pct}%
+                </span>
+                <div className="flex flex-col gap-0.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-bold text-white">
+                      {isBookCompleted
+                        ? '★ Libro completado al 100%'
+                        : isCompletedNow
+                          ? 'Lectura finalizada'
+                          : hasActiveBook
+                            ? 'Progreso real de lectura'
+                            : 'Progreso del texto'}
+                    </span>
+                    <span
+                      className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${
+                        isBookCompleted
+                          ? 'bg-amber-400/15 border-amber-400/40 text-amber-200'
+                          : 'bg-indigo-500/10 border-indigo-500/30 text-indigo-300'
+                      }`}
+                    >
+                      {chunkIndicator}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-300">
+                    <span>
+                      {totalSegments > 0
+                        ? `Bloque ${currentBlockIdx + 1}/${totalSegments} • Completados: ${completedBlocks} • Faltan: ${remainingBlocks}`
+                        : 'Carga un libro o pega un texto para seguir tu progreso.'}
+                    </span>
+                    <span className="text-slate-600 hidden sm:inline">|</span>
+                    <span className="text-slate-400">
+                      <strong className="text-slate-200 font-medium tabular-nums">{text.length.toLocaleString('es-ES')}</strong> car.
+                    </span>
+                    <span className="text-slate-600">•</span>
+                    <span className="text-slate-400">
+                      <strong className="text-slate-200 font-medium tabular-nums">{wordCount.toLocaleString('es-ES')}</strong> palabras
+                    </span>
+                    {text.length > 0 && (
+                      <>
+                        <span className="text-slate-600">•</span>
+                        <span className="text-indigo-300/90 tabular-nums">
+                          {blocksPreview} bloque(s) desde cursor (máx. {chunkMaxChars} car.)
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
 
-        {/* Barra segmentada */}
-        <div
-          role="progressbar"
-          aria-valuenow={pct}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-label={`Progreso de lectura: ${pct}%`}
-          className="w-full h-3 rounded-lg bg-slate-900 border border-slate-700/80 p-0.5 flex items-stretch gap-[1px] overflow-hidden"
-        >
-          {totalSegments > 0 ? (
-            Array.from({ length: totalSegments }, (_, idx) => {
-              const isDone = completedSet.has(idx);
-              const isCurrent = idx === currentBlockIdx;
-              let colorClass = 'bg-slate-800';
-              if (isBookCompleted) {
-                colorClass = isCurrent ? 'bg-amber-200 ring-1 ring-white/70' : 'bg-amber-400';
-              } else if (isCompletedNow) {
-                colorClass = 'bg-emerald-500';
-              } else if (isCurrent) {
-                colorClass = 'bg-indigo-400 animate-pulse';
-              } else if (isDone) {
-                colorClass = 'bg-emerald-500';
-              }
-              return (
-                <div
-                  key={idx}
-                  title={`Bloque ${idx + 1} de ${totalSegments} (${
-                    isCompletedNow || isDone ? 'Completado' : isCurrent ? 'En lectura' : 'Pendiente'
-                  })`}
-                  className={`flex-1 h-full rounded-[2px] transition-colors duration-200 ${colorClass}`}
-                />
-              );
-            })
-          ) : (
-            <div className="w-full h-full rounded bg-slate-800/80" />
-          )}
-        </div>
-      </div>
+              <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-300">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className={`w-2.5 h-2.5 rounded-sm ${isBookCompleted ? 'bg-amber-400' : 'bg-emerald-500'}`} />
+                  <span>Completado</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-sm bg-indigo-400" />
+                  <span>Actual</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-sm bg-slate-700" />
+                  <span>Pendiente</span>
+                </span>
+                {completedCount > 0 && (
+                  <span className="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-amber-200 font-bold">
+                    ★ {formatCompletionLabel(completedCount)}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Barra segmentada */}
+            <div
+              role="progressbar"
+              aria-valuenow={pct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={`Progreso de lectura: ${pct}%`}
+              className="w-full h-3 rounded-lg bg-slate-900 border border-slate-700/80 p-0.5 flex items-stretch gap-[1px] overflow-hidden"
+            >
+              {totalSegments > 0 ? (
+                Array.from({ length: totalSegments }, (_, idx) => {
+                  const isDone = completedSet.has(idx);
+                  const isCurrent = idx === currentBlockIdx;
+                  let colorClass = 'bg-slate-800';
+                  if (isBookCompleted) {
+                    colorClass = isCurrent ? 'bg-amber-200 ring-1 ring-white/70' : 'bg-amber-400';
+                  } else if (isCompletedNow) {
+                    colorClass = 'bg-emerald-500';
+                  } else if (isCurrent) {
+                    colorClass = 'bg-indigo-400 animate-pulse';
+                  } else if (isDone) {
+                    colorClass = 'bg-emerald-500';
+                  }
+                  return (
+                    <div
+                      key={idx}
+                      title={`Bloque ${idx + 1} de ${totalSegments} (${
+                        isCompletedNow || isDone ? 'Completado' : isCurrent ? 'En lectura' : 'Pendiente'
+                      })`}
+                      className={`flex-1 h-full rounded-[2px] transition-colors duration-200 ${colorClass}`}
+                    />
+                  );
+                })
+              ) : (
+                <div className="w-full h-full rounded bg-slate-800/80" />
+              )}
+            </div>
+          </div>
+        </>
+      )}
     </section>
   );
 }

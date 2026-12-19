@@ -1,5 +1,6 @@
 export default function Navbar({ statusState, activeView = 'reader', onChangeView }) {
   const statusMap = {
+    dictating: { dot: 'bg-rose-500 animate-ping', text: 'Grabando voz...' },
     recording: { dot: 'bg-rose-500 animate-ping', text: 'Grabando MP3...' },
     playing: { dot: 'bg-emerald-400 animate-pulse', text: 'Leyendo' },
     paused: { dot: 'bg-amber-400', text: 'En pausa' },
