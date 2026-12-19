@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_CHUNK_CHARS, DEFAULT_FONT_SIZE, MAX_CHUNK_CHARS, MIN_CHUNK_CHARS } from '../config/constants';
 import { getStartIndexFromCursor, splitTextIntoIndexedChunks } from '../utils/chunking';
+import { formatCompletionLabel } from '../utils/progressUtils';
 import { cleanTextForTTS, escapeHTML } from '../utils/textUtils';
 
 export default function EditorPanel({
@@ -17,6 +18,7 @@ export default function EditorPanel({
   highlightChunk,
   highlightWord,
   progress,
+  progressMetrics,
   chunkIndicator,
   onPaste,
   onClear,
@@ -68,6 +70,19 @@ export default function EditorPanel({
     const startPos = getStartIndexFromCursor(text, pendingCursorPosRef.current, hasValidCursorRef.current);
     return splitTextIntoIndexedChunks(text, startPos, chunkMaxChars).length;
   }, [text, chunkMaxChars, pendingCursorPosRef, hasValidCursorRef]);
+
+  const completedSet = useMemo(
+    () => new Set(progressMetrics?.completedSegments || []),
+    [progressMetrics?.completedSegments]
+  );
+
+  const totalSegments = progressMetrics?.totalSegments || 0;
+  const currentBlockIdx = progressMetrics?.currentBlock ?? 0;
+  const pct = progressMetrics?.percent ?? Math.round(progress || 0);
+  const completedBlocks = progressMetrics?.completedBlocks ?? 0;
+  const remainingBlocks = progressMetrics?.remainingBlocks ?? Math.max(0, totalSegments - completedBlocks);
+  const isCompletedNow = Boolean(progressMetrics?.isCompletedNow);
+  const completedCount = progressMetrics?.completedCount || 0;
 
   const handleScroll = () => {
     if (!textareaRef.current || !backdropRef.current) return;
@@ -276,19 +291,106 @@ export default function EditorPanel({
         </div>
       </div>
 
-      <div className="w-full h-1.5 bg-slate-800 overflow-hidden">
-        <div className="h-full bg-indigo-500 transition-all duration-300" style={{ width: `${progress}%` }} />
+      {/* Panel visual de progreso por bloques */}
+      <div
+        className={`px-5 py-3.5 border-t flex flex-col gap-2.5 ${
+          isCompletedNow
+            ? 'bg-amber-950/35 border-amber-400/50'
+            : 'bg-slate-950/80 border-slate-800'
+        }`}
+      >
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="flex items-baseline gap-3">
+            <span
+              className={`text-2xl sm:text-3xl font-extrabold tabular-nums leading-none ${
+                isCompletedNow ? 'text-amber-300' : 'text-emerald-400'
+              }`}
+            >
+              {pct}%
+            </span>
+            <div className="flex flex-col">
+              <span className="text-xs font-bold text-white">
+                {isCompletedNow
+                  ? '★ Libro completado al 100%'
+                  : 'Progreso real de lectura'}
+              </span>
+              <span className="text-[11px] text-slate-300">
+                {totalSegments > 0
+                  ? `Bloque actual: ${currentBlockIdx + 1}/${totalSegments} • Completados: ${completedBlocks} • Faltan: ${remainingBlocks}`
+                  : 'Carga un libro o pega un texto para seguir tu progreso.'}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-300">
+            <span className="inline-flex items-center gap-1.5">
+              <span className={`w-2.5 h-2.5 rounded-sm ${isCompletedNow ? 'bg-amber-400' : 'bg-emerald-500'}`} />
+              <span>Completado</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-sm bg-indigo-400" />
+              <span>Actual</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-sm bg-slate-700" />
+              <span>Pendiente</span>
+            </span>
+            {completedCount > 0 && (
+              <span className="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-amber-200 font-bold">
+                ★ {formatCompletionLabel(completedCount)}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Barra segmentada */}
+        <div
+          role="progressbar"
+          aria-valuenow={pct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={`Progreso de lectura: ${pct}%`}
+          className="w-full h-3.5 rounded-lg bg-slate-900 border border-slate-700/80 p-0.5 flex items-stretch gap-[1px] overflow-hidden"
+        >
+          {totalSegments > 0 ? (
+            Array.from({ length: totalSegments }, (_, idx) => {
+              const isDone = completedSet.has(idx);
+              const isCurrent = idx === currentBlockIdx;
+              let colorClass = 'bg-slate-800';
+              if (isCompletedNow) {
+                colorClass = isCurrent ? 'bg-amber-200 ring-1 ring-white/70' : 'bg-amber-400';
+              } else if (isCurrent) {
+                colorClass = 'bg-indigo-400 animate-pulse';
+              } else if (isDone) {
+                colorClass = 'bg-emerald-500';
+              }
+              return (
+                <div
+                  key={idx}
+                  title={`Bloque ${idx + 1} de ${totalSegments} (${
+                    isCompletedNow || isDone ? 'Completado' : isCurrent ? 'En lectura' : 'Pendiente'
+                  })`}
+                  className={`flex-1 h-full rounded-[2px] transition-colors duration-200 ${colorClass}`}
+                />
+              );
+            })
+          ) : (
+            <div className="w-full h-full rounded bg-slate-800/80" />
+          )}
+        </div>
       </div>
 
       <div className="px-5 py-2.5 bg-slate-950/60 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
           <span><strong className="text-slate-200 font-medium">{text.length.toLocaleString('es-ES')}</strong> caracteres</span>
           <span><strong className="text-slate-200 font-medium">{wordCount.toLocaleString('es-ES')}</strong> palabras</span>
           {text.length > 0 && (
             <span className="text-indigo-300/90">{blocksPreview} bloque(s) desde cursor (máx. {chunkMaxChars} car./bloque)</span>
           )}
         </div>
-        <div className="text-indigo-400 font-medium">{chunkIndicator}</div>
+        <div className={isCompletedNow ? 'text-amber-300 font-bold' : 'text-indigo-400 font-medium'}>
+          {chunkIndicator}
+        </div>
       </div>
     </section>
   );

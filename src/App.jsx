@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import BooksCatalog from './components/BooksCatalog';
 import CaptureGuideModal from './components/CaptureGuideModal';
 import ControlsPanel from './components/ControlsPanel';
 import EditorPanel from './components/EditorPanel';
 import Navbar from './components/Navbar';
 import {
-  BOOK_PROGRESS_KEY,
   DEFAULT_CHUNK_CHARS,
   DEFAULT_FONT_SIZE,
   MAX_CHUNK_CHARS,
@@ -18,6 +17,16 @@ import { useMp3Capture } from './hooks/useMp3Capture';
 import { useSpeechEngine } from './hooks/useSpeechEngine';
 import { extractTextFromPdfFile } from './services/pdfService';
 import { fetchBookTextByUrl } from './services/txtRepoService';
+import {
+  computeProgressMetrics,
+  formatCompletionLabel,
+  getBookProgressKey,
+  getSegmentIndexForOffset,
+  getSegmentsForRange,
+  getTotalSegmentsForLength,
+  loadAllBookProgress,
+  saveBookProgressEntry,
+} from './utils/progressUtils';
 import { cleanTextForTTS, isWindowsOS } from './utils/textUtils';
 
 function loadSavedState() {
@@ -29,53 +38,15 @@ function loadSavedState() {
   }
 }
 
-function getBookProgressKey(book) {
-  if (!book) return '';
-  if (book.id) return String(book.id).trim();
-  const parts = [book.title, book.authors, book.year]
-    .filter(Boolean)
-    .map((s) =>
-      String(s)
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '')
-    )
-    .filter(Boolean);
-  return parts.join('--');
-}
-
-function loadAllBookProgress() {
-  try {
-    const raw = localStorage.getItem(BOOK_PROGRESS_KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch {
-    return {};
-  }
-}
-
-function saveBookProgressEntry(key, cursorPos, lastReadOffset, totalLength) {
-  if (!key) return;
-  try {
-    const all = loadAllBookProgress();
-    all[key] = {
-      cursorPos,
-      lastReadOffset,
-      totalLength,
-      updatedAt: Date.now(),
-    };
-    localStorage.setItem(BOOK_PROGRESS_KEY, JSON.stringify(all));
-  } catch {}
-}
-
 export default function App() {
   const initial = loadSavedState() || {};
+  const initialBook = initial.activeBook && initial.activeBook.title ? initial.activeBook : null;
+  const initialText = typeof initial.text === 'string' ? initial.text : '';
+  const initialProgressEntry = initialBook?.key ? loadAllBookProgress()[initialBook.key] : null;
+
   const [activeView, setActiveView] = useState('reader');
-  const [activeBook, setActiveBook] = useState(
-    initial.activeBook && initial.activeBook.title ? initial.activeBook : null
-  );
-  const [text, setText] = useState(typeof initial.text === 'string' ? initial.text : '');
+  const [activeBook, setActiveBook] = useState(initialBook);
+  const [text, setText] = useState(initialText);
   const [fontSize, setFontSize] = useState(
     typeof initial.fontSize === 'number' ? Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, initial.fontSize)) : DEFAULT_FONT_SIZE
   );
@@ -93,26 +64,55 @@ export default function App() {
   const [isDownloadingTxt, setIsDownloadingTxt] = useState(false);
   const [highlightChunk, setHighlightChunk] = useState(null);
   const [highlightWord, setHighlightWord] = useState(null);
+  const [justCompletedNotice, setJustCompletedNotice] = useState(false);
+  const [progressVersion, setProgressVersion] = useState(0);
+
+  const [completedSegments, setCompletedSegments] = useState(() =>
+    Array.isArray(initialProgressEntry?.completedSegments)
+      ? initialProgressEntry.completedSegments
+      : Array.isArray(initial.completedSegments)
+        ? initial.completedSegments
+        : []
+  );
+  const [completedCount, setCompletedCount] = useState(() =>
+    Math.max(0, Number(initialProgressEntry?.completedCount ?? initial.completedCount ?? 0))
+  );
+  const [activeCursorPos, setActiveCursorPos] = useState(() =>
+    typeof initial.cursorPos === 'number' ? initial.cursorPos : 0
+  );
 
   const textareaRef = useRef(null);
   const pauseBtnRef = useRef(null);
   const pendingFocusPauseRef = useRef(false);
   const textRef = useRef(text);
   const activeBookRef = useRef(activeBook);
+  const completedSegmentsRef = useRef(completedSegments);
+  const completedCountRef = useRef(completedCount);
+  const passAwardedRef = useRef(false);
   const stateRef = useRef({ fontSize, rate, chunkMaxChars, voiceName });
 
   useEffect(() => { textRef.current = text; }, [text]);
   useEffect(() => { activeBookRef.current = activeBook; }, [activeBook]);
+  useEffect(() => { completedSegmentsRef.current = completedSegments; }, [completedSegments]);
+  useEffect(() => { completedCountRef.current = completedCount; }, [completedCount]);
   useEffect(() => { stateRef.current = { fontSize, rate, chunkMaxChars, voiceName }; }, [fontSize, rate, chunkMaxChars, voiceName]);
 
   const handleChangeView = useCallback((view) => {
     setActiveView(view);
+    if (view === 'books') {
+      setProgressVersion((v) => v + 1);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   const handleHighlightChange = useCallback((chunk, word) => {
     setHighlightChunk(chunk);
     setHighlightWord(word);
+    if (word && typeof word.start === 'number') {
+      setActiveCursorPos(word.start);
+    } else if (chunk && typeof chunk.start === 'number') {
+      setActiveCursorPos(chunk.start);
+    }
   }, []);
 
   const mp3Ref = useRef(null);
@@ -123,11 +123,19 @@ export default function App() {
       const eng = engineRef.current;
       const curText = textRef.current;
       const curBook = activeBookRef.current;
+      const totalSegments = getTotalSegmentsForLength(curText.length);
       const cursorPos = eng ? Math.max(0, Math.min(curText.length, eng.pendingCursorPosRef.current)) : 0;
       const lastReadOffset = eng ? Math.max(0, Math.min(curText.length, eng.lastReadOffsetRef.current)) : 0;
 
       if (curBook?.key && curText.length > 0) {
-        saveBookProgressEntry(curBook.key, cursorPos, lastReadOffset, curText.length);
+        saveBookProgressEntry(curBook.key, {
+          cursorPos,
+          lastReadOffset,
+          totalLength: curText.length,
+          totalSegments,
+          completedSegments: completedSegmentsRef.current,
+          completedCount: completedCountRef.current,
+        });
       }
 
       localStorage.setItem(
@@ -138,11 +146,73 @@ export default function App() {
           activeBook: curBook,
           cursorPos,
           lastReadOffset,
+          completedSegments: completedSegmentsRef.current,
+          completedCount: completedCountRef.current,
           hasValidCursor: Boolean(eng?.hasValidCursorRef.current) || cursorPos > 0,
         })
       );
     } catch {}
   }, []);
+
+  const handleChunkCompleted = useCallback((chunkObj) => {
+    const curText = textRef.current;
+    if (!curText.length || !chunkObj) return;
+
+    const totalSegments = getTotalSegmentsForLength(curText.length);
+    if (totalSegments <= 0) return;
+
+    const newlyFinished = getSegmentsForRange(
+      chunkObj.start,
+      chunkObj.end,
+      curText.length,
+      totalSegments
+    );
+    if (!newlyFinished.length) return;
+
+    const merged = new Set(completedSegmentsRef.current);
+    let changed = false;
+    for (const seg of newlyFinished) {
+      if (!merged.has(seg)) {
+        merged.add(seg);
+        changed = true;
+      }
+    }
+
+    if (!changed) return;
+
+    const nextSegments = Array.from(merged).sort((a, b) => a - b);
+    completedSegmentsRef.current = nextSegments;
+    setCompletedSegments(nextSegments);
+
+    const curBook = activeBookRef.current;
+    let nextCount = completedCountRef.current;
+    let lastCompletedAt = null;
+
+    if (nextSegments.length >= totalSegments && !passAwardedRef.current) {
+      passAwardedRef.current = true;
+      nextCount += 1;
+      completedCountRef.current = nextCount;
+      setCompletedCount(nextCount);
+      setJustCompletedNotice(true);
+      lastCompletedAt = Date.now();
+    }
+
+    if (curBook?.key) {
+      const eng = engineRef.current;
+      saveBookProgressEntry(curBook.key, {
+        cursorPos: eng ? eng.pendingCursorPosRef.current : chunkObj.end,
+        lastReadOffset: eng ? eng.lastReadOffsetRef.current : chunkObj.end,
+        totalLength: curText.length,
+        totalSegments,
+        completedSegments: nextSegments,
+        completedCount: nextCount,
+        ...(lastCompletedAt ? { lastCompletedAt } : {}),
+      });
+      setProgressVersion((v) => v + 1);
+    }
+
+    saveState();
+  }, [saveState]);
 
   const isRecordingProxyRef = useRef(false);
   const isPausedProxyRef = useRef(false);
@@ -155,12 +225,22 @@ export default function App() {
     onSaveState: saveState,
     onSetVoiceName: setVoiceName,
     onHighlightChange: handleHighlightChange,
+    onChunkCompleted: handleChunkCompleted,
     isRecordingRef: isRecordingProxyRef,
     onChunkCompleteAll: (totalChunks) => {
       if (mp3Ref.current?.isRecordingRef.current) {
         setTimeout(() => mp3Ref.current.finishAndExportCapturedMp3(true), 300);
+        return;
+      }
+      const totalSegments = getTotalSegmentsForLength(textRef.current.length);
+      const done = completedSegmentsRef.current.length;
+      if (totalSegments > 0 && done >= totalSegments) {
+        engineRef.current?.setChunkIndicator('★ ¡Libro completado al 100%!');
       } else {
-        engineRef.current?.setChunkIndicator(`Lectura completada (${totalChunks} bloques)`);
+        const pct = totalSegments > 0 ? Math.round((done / totalSegments) * 100) : 0;
+        engineRef.current?.setChunkIndicator(
+          `Llegaste al final (${totalChunks} bloques) • Progreso real: ${pct}% (${done}/${totalSegments})`
+        );
       }
     },
   });
@@ -195,7 +275,13 @@ export default function App() {
     engine.pendingCursorPosRef.current = chosen;
     engine.lastReadOffsetRef.current = rawOffset > 0 ? Math.min(text.length, rawOffset) : chosen;
     engine.hasValidCursorRef.current = Boolean(initial.hasValidCursor) || chosen > 0;
+    setActiveCursorPos(chosen);
     if (chosen > 0) textareaRef.current?.setSelectionRange(chosen, chosen);
+
+    const totalSeg = getTotalSegmentsForLength(text.length);
+    if (totalSeg > 0 && completedSegmentsRef.current.length >= totalSeg) {
+      passAwardedRef.current = true;
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -208,6 +294,7 @@ export default function App() {
     const safe = Math.max(0, Math.min(textRef.current.length, pos));
     engine.pendingCursorPosRef.current = safe;
     engine.lastReadOffsetRef.current = safe;
+    setActiveCursorPos(safe);
     if (safe > 0) engine.hasValidCursorRef.current = true;
     saveState();
   }, [engine, saveState]);
@@ -219,7 +306,16 @@ export default function App() {
       const safe = Math.max(0, Math.min(nextText.length, nextCursor));
       engine.pendingCursorPosRef.current = safe;
       engine.lastReadOffsetRef.current = safe;
+      setActiveCursorPos(safe);
       engine.hasValidCursorRef.current = true;
+    }
+    if (!activeBookRef.current) {
+      completedSegmentsRef.current = [];
+      setCompletedSegments([]);
+      completedCountRef.current = 0;
+      setCompletedCount(0);
+      passAwardedRef.current = false;
+      setJustCompletedNotice(false);
     }
     if (engine.isPlayingRef.current) {
       engine.stopSpeech(false);
@@ -248,13 +344,37 @@ export default function App() {
     engine.pendingCursorPosRef.current = 0;
     engine.lastReadOffsetRef.current = 0;
     engine.hasValidCursorRef.current = false;
+    setActiveCursorPos(0);
+    completedSegmentsRef.current = [];
+    setCompletedSegments([]);
+    passAwardedRef.current = false;
+    setJustCompletedNotice(false);
+
     if (activeBookRef.current?.key) {
-      saveBookProgressEntry(activeBookRef.current.key, 0, 0, textRef.current.length);
+      saveBookProgressEntry(activeBookRef.current.key, {
+        cursorPos: 0,
+        lastReadOffset: 0,
+        totalLength: textRef.current.length,
+        totalSegments: getTotalSegmentsForLength(textRef.current.length),
+        completedSegments: [],
+        completedCount: completedCountRef.current,
+      });
+      setProgressVersion((v) => v + 1);
     }
     saveState();
     requestAnimationFrame(() => textareaRef.current?.setSelectionRange(0, 0));
     if (engine.startSpeech(null, textRef.current, 0)) requestPauseFocus();
   }, [engine, requestPauseFocus, saveState]);
+
+  const resetLocalProgress = useCallback(() => {
+    completedSegmentsRef.current = [];
+    setCompletedSegments([]);
+    completedCountRef.current = 0;
+    setCompletedCount(0);
+    passAwardedRef.current = false;
+    setJustCompletedNotice(false);
+    setActiveCursorPos(0);
+  }, []);
 
   const handlePdfFile = useCallback(async (file) => {
     if (!file || isExtractingPdf) return;
@@ -262,6 +382,7 @@ export default function App() {
     setActiveView('reader');
     setActiveBook(null);
     activeBookRef.current = null;
+    resetLocalProgress();
     if (engine.isPlayingRef.current) engine.stopSpeech(false);
     engine.clearHighlight();
     engine.setChunkIndicator(`Leyendo PDF: ${file.name}`);
@@ -289,13 +410,14 @@ export default function App() {
     } finally {
       setIsExtractingPdf(false);
     }
-  }, [engine, isExtractingPdf, requestPauseFocus, saveState]);
+  }, [engine, isExtractingPdf, requestPauseFocus, resetLocalProgress, saveState]);
 
   const handleDropPlainText = useCallback((droppedText) => {
     if (engine.isPlayingRef.current) engine.stopSpeech(false);
     engine.clearHighlight();
     setActiveBook(null);
     activeBookRef.current = null;
+    resetLocalProgress();
     const cleaned = cleanTextForTTS(droppedText);
     setText(cleaned);
     textRef.current = cleaned;
@@ -304,7 +426,7 @@ export default function App() {
     engine.hasValidCursorRef.current = false;
     saveState();
     if (engine.startSpeech(null, cleaned, 0)) requestPauseFocus();
-  }, [engine, requestPauseFocus, saveState]);
+  }, [engine, requestPauseFocus, resetLocalProgress, saveState]);
 
   const handleListenBookTxt = useCallback(async (book, sourceUrl) => {
     const bookKey = getBookProgressKey(book);
@@ -317,7 +439,6 @@ export default function App() {
       coverUrl: book.coverUrl || '',
     };
 
-    // Guardamos el progreso del libro anterior antes de cambiar
     saveState();
 
     setIsDownloadingTxt(true);
@@ -333,6 +454,7 @@ export default function App() {
 
       const allProgress = loadAllBookProgress();
       const savedEntry = allProgress[bookKey];
+      const metrics = computeProgressMetrics(savedEntry, cleaned.length);
       const rawSavedOffset = Number(savedEntry?.cursorPos || savedEntry?.lastReadOffset || 0);
       const resumeOffset =
         rawSavedOffset > 0 && rawSavedOffset < cleaned.length ? rawSavedOffset : 0;
@@ -341,9 +463,18 @@ export default function App() {
       activeBookRef.current = nextBookMeta;
       setText(cleaned);
       textRef.current = cleaned;
+
+      completedSegmentsRef.current = metrics.completedSegments;
+      setCompletedSegments(metrics.completedSegments);
+      completedCountRef.current = metrics.completedCount;
+      setCompletedCount(metrics.completedCount);
+      passAwardedRef.current = metrics.isCompletedNow;
+      setJustCompletedNotice(metrics.isCompletedNow);
+
       engine.pendingCursorPosRef.current = resumeOffset;
       engine.lastReadOffsetRef.current = resumeOffset;
       engine.hasValidCursorRef.current = resumeOffset > 0;
+      setActiveCursorPos(resumeOffset);
       saveState();
 
       requestAnimationFrame(() => {
@@ -366,6 +497,7 @@ export default function App() {
       const cleaned = cleanTextForTTS(clip);
       setActiveBook(null);
       activeBookRef.current = null;
+      resetLocalProgress();
       setText(cleaned);
       textRef.current = cleaned;
       engine.pendingCursorPosRef.current = 0;
@@ -376,12 +508,13 @@ export default function App() {
     } catch {
       alert('No se pudo acceder al portapapeles. Usa Ctrl+V dentro del cuadro de texto.');
     }
-  }, [engine, saveState]);
+  }, [engine, resetLocalProgress, saveState]);
 
   const handleClearBtn = useCallback(() => {
     engine.stopSpeech(false);
     setActiveBook(null);
     activeBookRef.current = null;
+    resetLocalProgress();
     setText('');
     textRef.current = '';
     engine.pendingCursorPosRef.current = 0;
@@ -389,12 +522,13 @@ export default function App() {
     engine.hasValidCursorRef.current = false;
     saveState();
     textareaRef.current?.focus();
-  }, [engine, saveState]);
+  }, [engine, resetLocalProgress, saveState]);
 
   const handleClearPasteRead = useCallback(async () => {
     engine.stopSpeech(false);
     setActiveBook(null);
     activeBookRef.current = null;
+    resetLocalProgress();
     setText('');
     textRef.current = '';
     engine.pendingCursorPosRef.current = 0;
@@ -418,7 +552,7 @@ export default function App() {
       alert('No se pudo acceder al portapapeles. Usa Ctrl+V dentro del cuadro de texto.');
       textareaRef.current?.focus();
     }
-  }, [engine, requestPauseFocus, saveState]);
+  }, [engine, requestPauseFocus, resetLocalProgress, saveState]);
 
   const handleOpenMp3Modal = useCallback(() => {
     if (!isWindowsOS()) return;
@@ -509,10 +643,32 @@ export default function App() {
             ? 'playing'
             : 'idle';
 
-  const savedPercent =
-    activeBook && text.length > 0 && engine.pendingCursorPosRef.current > 0
-      ? Math.min(100, Math.round((engine.pendingCursorPosRef.current / text.length) * 100))
-      : 0;
+  const progressMetrics = useMemo(() => {
+    const totalSegments = getTotalSegmentsForLength(text.length);
+    const validCompleted = completedSegments.filter((idx) => idx >= 0 && idx < totalSegments);
+    const completedBlocks = validCompleted.length;
+    const remainingBlocks = Math.max(0, totalSegments - completedBlocks);
+    const percent = totalSegments > 0 ? Math.min(100, Math.round((completedBlocks / totalSegments) * 100)) : 0;
+    const currentBlock =
+      totalSegments > 0 && text.length > 0
+        ? getSegmentIndexForOffset(activeCursorPos, text.length, totalSegments)
+        : 0;
+    const isCompletedNow = totalSegments > 0 && completedBlocks >= totalSegments;
+
+    return {
+      totalSegments,
+      completedSegments: validCompleted,
+      completedBlocks,
+      remainingBlocks,
+      percent,
+      currentBlock,
+      completedCount,
+      isCompletedNow,
+      isEverCompleted: completedCount > 0 || isCompletedNow,
+    };
+  }, [activeCursorPos, completedCount, completedSegments, text.length]);
+
+  const isGoldBanner = progressMetrics.isEverCompleted;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -525,25 +681,55 @@ export default function App() {
       <main id="top" className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
         <div className={activeView === 'reader' ? 'flex flex-col gap-6' : 'hidden'}>
           {activeBook && (
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3 shadow-lg flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
+            <div
+              className={`rounded-2xl px-4 py-3.5 shadow-lg flex flex-wrap items-center justify-between gap-3 border transition ${
+                isGoldBanner
+                  ? 'bg-gradient-to-r from-amber-950/60 via-slate-900 to-amber-950/40 border-amber-400/60 shadow-amber-500/10'
+                  : 'bg-slate-900 border-slate-800'
+              }`}
+            >
+              <div className="flex items-center gap-3 min-w-0 flex-1">
                 {activeBook.coverUrl && (
                   <img
                     src={activeBook.coverUrl}
                     alt={activeBook.title}
-                    className="w-11 h-16 rounded-lg object-cover border border-slate-700 shrink-0"
+                    className={`w-12 h-16 rounded-lg object-cover shrink-0 border ${
+                      isGoldBanner ? 'border-amber-400/70' : 'border-slate-700'
+                    }`}
                     onError={(e) => { e.currentTarget.style.display = 'none'; }}
                   />
                 )}
-                <div className="min-w-0 flex flex-col gap-0.5">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-indigo-300">
-                    Libro actual{savedPercent > 0 ? ` • Progreso guardado: ${savedPercent}%` : ''}
-                  </span>
-                  <h2 className="text-sm sm:text-base font-bold text-white truncate">
+                <div className="min-w-0 flex flex-col gap-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
+                        progressMetrics.isCompletedNow
+                          ? 'bg-amber-400/20 border-amber-400/60 text-amber-200'
+                          : isGoldBanner
+                            ? 'bg-amber-500/15 border-amber-400/40 text-amber-300'
+                            : 'bg-indigo-500/15 border-indigo-500/30 text-indigo-300'
+                      }`}
+                    >
+                      {progressMetrics.isCompletedNow
+                        ? `★ ¡Libro completado! • 100%`
+                        : `Libro actual • ${progressMetrics.percent}% completado`}
+                    </span>
+
+                    {progressMetrics.completedCount > 0 && (
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-amber-200">
+                        ★ {formatCompletionLabel(progressMetrics.completedCount)}
+                      </span>
+                    )}
+                  </div>
+
+                  <h2 className={`text-sm sm:text-base font-bold truncate ${isGoldBanner ? 'text-amber-100' : 'text-white'}`}>
                     {activeBook.title}
                   </h2>
-                  <p className="text-xs text-slate-400 truncate">
-                    {activeBook.authors}{activeBook.year ? ` • ${activeBook.year}` : ''}
+                  <p className="text-xs text-slate-300 truncate">
+                    {activeBook.authors}{activeBook.year ? ` • ${activeBook.year}` : ''} •{' '}
+                    <span className={progressMetrics.isCompletedNow ? 'text-amber-300 font-semibold' : 'text-emerald-300 font-semibold'}>
+                      {progressMetrics.completedBlocks}/{progressMetrics.totalSegments} bloques leídos
+                    </span>
                   </p>
                 </div>
               </div>
@@ -552,10 +738,14 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleRestartBookFromStart}
-                  title="Reiniciar la lectura de este libro desde el principio"
-                  className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition cursor-pointer"
+                  title="Reiniciar la lectura de este libro desde el principio (conserva el contador de veces terminado)"
+                  className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition cursor-pointer ${
+                    isGoldBanner
+                      ? 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-100 border-amber-400/50'
+                      : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
+                  }`}
                 >
-                  Desde el inicio
+                  {progressMetrics.isCompletedNow ? 'Leer de nuevo' : 'Desde el inicio'}
                 </button>
                 <button
                   type="button"
@@ -567,6 +757,22 @@ export default function App() {
                   ✕
                 </button>
               </div>
+            </div>
+          )}
+
+          {justCompletedNotice && progressMetrics.isCompletedNow && (
+            <div className="bg-amber-500/15 border border-amber-400/60 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-amber-100 shadow-lg shadow-amber-500/10">
+              <p className="text-sm font-semibold">
+                ★ ¡Felicidades! Completaste el 100% de los bloques de este libro
+                {progressMetrics.completedCount > 0 ? ` (${formatCompletionLabel(progressMetrics.completedCount)})` : ''}.
+              </p>
+              <button
+                type="button"
+                onClick={() => setJustCompletedNotice(false)}
+                className="text-xs px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/40 cursor-pointer"
+              >
+                Cerrar aviso
+              </button>
             </div>
           )}
 
@@ -588,6 +794,7 @@ export default function App() {
             highlightChunk={highlightChunk}
             highlightWord={highlightWord}
             progress={engine.progress}
+            progressMetrics={progressMetrics}
             chunkIndicator={engine.chunkIndicator}
             onPaste={handlePasteBtn}
             onClear={handleClearBtn}
@@ -630,6 +837,7 @@ export default function App() {
 
         <div className={activeView === 'books' ? 'block' : 'hidden'}>
           <BooksCatalog
+            progressVersion={progressVersion}
             onListenBookTxt={handleListenBookTxt}
             onBackToReader={() => handleChangeView('reader')}
           />

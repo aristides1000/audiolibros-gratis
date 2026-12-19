@@ -16,6 +16,7 @@ export function useSpeechEngine({
   onSaveState,
   onSetVoiceName,
   onHighlightChange,
+  onChunkCompleted,
   onChunkCompleteAll,
   isRecordingRef,
 }) {
@@ -247,6 +248,7 @@ export function useSpeechEngine({
         const spokenText = prepareTextForSpeech(chunkObj.text);
 
         if (!spokenText) {
+          onChunkCompleted?.(chunkObj, idx, chunks.length);
           if (idx === chunks.length - 1) {
             isPlayingRef.current = false;
             isPausedRef.current = false;
@@ -334,6 +336,7 @@ export function useSpeechEngine({
         utterance.onend = () => {
           if (sessionId !== speechSessionIdRef.current) return;
           clearWordTimer();
+          onChunkCompleted?.(chunkObj, idx, chunks.length);
 
           if (idx === chunks.length - 1) {
             isPlayingRef.current = false;
@@ -362,7 +365,20 @@ export function useSpeechEngine({
         synth.speak(utterance);
       }
     },
-    [clearHighlight, clearWordTimer, isRecordingRef, onChunkCompleteAll, onHighlightChange, onSaveState, populateVoices, startWordSyncLoop, stopSpeech, synth, textRef]
+    [
+      clearHighlight,
+      clearWordTimer,
+      isRecordingRef,
+      onChunkCompleteAll,
+      onChunkCompleted,
+      onHighlightChange,
+      onSaveState,
+      populateVoices,
+      startWordSyncLoop,
+      stopSpeech,
+      synth,
+      textRef,
+    ]
   );
 
   const startSpeech = useCallback(

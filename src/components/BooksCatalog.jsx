@@ -13,6 +13,12 @@ import {
   sortByRatingDescNullsLast,
   translateCategoryToSpanish,
 } from '../utils/bookUtils';
+import {
+  computeProgressMetrics,
+  formatCompletionLabel,
+  getBookProgressKey,
+  loadAllBookProgress,
+} from '../utils/progressUtils';
 
 function slugifyTitle(text = '') {
   return text
@@ -97,7 +103,6 @@ function pickBestCoverMatch(candidates, title, author, year = '') {
         }
       }
 
-      // Descarta cualquier candidato que no coincida con el título del libro
       if (titleScore === 0) return null;
 
       let authorScore = 0;
@@ -148,7 +153,7 @@ function pickBestCoverMatch(candidates, title, author, year = '') {
   return best.item;
 }
 
-export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
+export default function BooksCatalog({ onListenBookTxt, onBackToReader, progressVersion = 0 }) {
   const [query, setQuery] = useState(() => getSessionSpanishWord());
   const [selectedCategory, setSelectedCategory] = useState('');
   const [minRating, setMinRating] = useState(0);
@@ -169,6 +174,11 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
   const isLoadingRef = useRef(false);
   const sentinelRef = useRef(null);
   const enrichedIdsRef = useRef(new Set());
+
+  const savedProgressMap = useMemo(() => {
+    void progressVersion;
+    return loadAllBookProgress();
+  }, [progressVersion]);
 
   useEffect(() => {
     fetchAllTxtIndexes().then(setTxtIndex);
@@ -628,6 +638,11 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
           const cardKey = `${book.id || book.title}-${index}`;
           const txtEntry = findTxtEntry(book);
           const googleAiUrl = buildGoogleAiBookSearchUrl(book.title, book.authors);
+          const progressKey = getBookProgressKey(book);
+          const rawProgress = savedProgressMap[progressKey] || (txtEntry?.id ? savedProgressMap[txtEntry.id] : null);
+          const bookProgress = rawProgress ? computeProgressMetrics(rawProgress) : null;
+          const isEverCompleted = Boolean(bookProgress?.isEverCompleted);
+          const hasPartialProgress = Boolean(bookProgress && bookProgress.percent > 0 && !bookProgress.isCompletedNow);
 
           const handleCardClick = () => {
             if (txtEntry) {
@@ -649,10 +664,16 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
                   handleCardClick();
                 }
               }}
-              className="group cursor-pointer bg-slate-950/75 hover:bg-slate-950 border border-slate-800 hover:border-indigo-500/60 rounded-2xl overflow-hidden flex items-stretch transition shadow-md min-h-[190px]"
+              className={`group cursor-pointer rounded-2xl overflow-hidden flex items-stretch transition shadow-md min-h-[190px] border ${
+                isEverCompleted
+                  ? 'bg-gradient-to-br from-amber-950/35 via-slate-950/90 to-slate-950 hover:from-amber-950/50 border-amber-400/70 hover:border-amber-300 shadow-amber-500/10'
+                  : 'bg-slate-950/75 hover:bg-slate-950 border-slate-800 hover:border-indigo-500/60'
+              }`}
             >
               {book.coverUrl && (
-                <div className="w-28 sm:w-32 shrink-0 bg-slate-900 border-r border-slate-800/80 overflow-hidden">
+                <div className={`w-28 sm:w-32 shrink-0 bg-slate-900 overflow-hidden border-r ${
+                  isEverCompleted ? 'border-amber-400/40' : 'border-slate-800/80'
+                }`}>
                   <img
                     src={book.coverUrl}
                     alt={book.title}
@@ -666,7 +687,11 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
               <div className="p-3.5 flex-1 min-w-0 flex flex-col justify-between gap-2.5">
                 <div className="flex flex-col gap-1">
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-sm font-bold text-white group-hover:text-indigo-300 transition line-clamp-2">{book.title}</h3>
+                    <h3 className={`text-sm font-bold transition line-clamp-2 ${
+                      isEverCompleted ? 'text-amber-200 group-hover:text-amber-100' : 'text-white group-hover:text-indigo-300'
+                    }`}>
+                      {book.title}
+                    </h3>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         type="button"
@@ -689,9 +714,35 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
                       {book.categories.slice(0, 2).map(translateCategoryToSpanish).join(' • ')}
                     </p>
                   )}
+
+                  {isEverCompleted && (
+                    <div className="mt-1 inline-flex w-fit items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-amber-200 text-[10px] font-bold">
+                      <span>★</span>
+                      <span>
+                        {bookProgress?.completedCount > 0
+                          ? formatCompletionLabel(bookProgress.completedCount)
+                          : 'Completado'}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <p className="text-xs text-slate-400 leading-relaxed line-clamp-3">{book.description}</p>
+
+                {hasPartialProgress && (
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center justify-between text-[11px] font-semibold">
+                      <span className="text-emerald-300">{bookProgress.percent}% completado</span>
+                      <span className="text-slate-400">{bookProgress.completedBlocks}/{bookProgress.totalSegments} bloques</span>
+                    </div>
+                    <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                      <div
+                        className="h-full bg-emerald-500 transition-all duration-300"
+                        style={{ width: `${bookProgress.percent}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
 
                 <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2 text-[11px]">
                   <div className="flex items-center gap-1.5 text-slate-300">
@@ -704,7 +755,11 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
                   </div>
 
                   {txtEntry ? (
-                    <span className="px-2.5 py-1 rounded-md bg-emerald-600/20 group-hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 font-semibold shrink-0 transition">
+                    <span className={`px-2.5 py-1 rounded-md font-semibold shrink-0 transition border ${
+                      isEverCompleted
+                        ? 'bg-amber-500/20 group-hover:bg-amber-500/35 border-amber-400/50 text-amber-200'
+                        : 'bg-emerald-600/20 group-hover:bg-emerald-600/35 border-emerald-500/40 text-emerald-300'
+                    }`}>
                       ▶ Escuchar TXT
                     </span>
                   ) : (
@@ -753,4 +808,3 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader }) {
     </section>
   );
 }
-
