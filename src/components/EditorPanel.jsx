@@ -30,6 +30,7 @@ export default function EditorPanel({
   onStopIfPlaying,
   pendingCursorPosRef,
   hasValidCursorRef,
+  controlsRow,
 }) {
   const backdropRef = useRef(null);
   const dragCounterRef = useRef(0);
@@ -259,17 +260,19 @@ export default function EditorPanel({
         )}
       </div>
 
-      <div className="px-5 py-2.5 bg-slate-900/80 border-t border-slate-800/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
-        <div className="flex items-center gap-2 text-slate-300">
-          <label htmlFor="maxCharsSlider" className="font-medium text-slate-300 whitespace-nowrap">
-            Máx. caracteres por bloque:
-          </label>
-          <span className="font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">
-            {chunkMaxChars} car.
-          </span>
-        </div>
+      {/* Barra unificada: controles de lectura + voz + PDF + máx. caracteres por bloque */}
+      <div className="px-3 py-2 bg-slate-900/90 border-t border-slate-800/90 flex items-center justify-between gap-2 overflow-x-auto text-xs">
+        {controlsRow}
 
-        <div className="flex items-center gap-3 flex-1 sm:max-w-md">
+        <span className="h-5 w-px bg-slate-700/80 shrink-0" />
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <label htmlFor="maxCharsSlider" className="font-medium text-slate-400 whitespace-nowrap">
+            Bloque:
+          </label>
+          <span className="font-mono font-bold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[11px] whitespace-nowrap">
+            {chunkMaxChars}
+          </span>
           <input
             id="maxCharsSlider"
             type="range"
@@ -277,18 +280,19 @@ export default function EditorPanel({
             max={MAX_CHUNK_CHARS}
             step={10}
             value={chunkMaxChars}
+            title={`Máx. caracteres por bloque: ${chunkMaxChars}`}
             onChange={(e) => onChangeChunkMaxChars(parseInt(e.target.value, 10))}
             onMouseUp={(e) => onCommitChunkMaxChars(parseInt(e.target.value, 10))}
             onTouchEnd={(e) => onCommitChunkMaxChars(parseInt(e.target.value, 10))}
-            className="flex-1 h-1.5 bg-slate-700 rounded-lg cursor-pointer"
+            className="w-16 xl:w-20 h-1.5 bg-slate-700 rounded-lg cursor-pointer accent-indigo-500"
           />
           <button
             type="button"
             title="Restablecer límite por bloque a 600 caracteres"
             onClick={() => onCommitChunkMaxChars(DEFAULT_CHUNK_CHARS)}
-            className="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-medium transition cursor-pointer shrink-0"
+            className="px-1.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-medium transition cursor-pointer shrink-0"
           >
-            600 máx.
+            600
           </button>
         </div>
       </div>

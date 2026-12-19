@@ -266,7 +266,7 @@ export default function App() {
       requestAnimationFrame(() => {
         if (pauseBtnRef.current && !pauseBtnRef.current.disabled) {
           pendingFocusPauseRef.current = false;
-          pauseBtnRef.current.focus({ preventScroll: true });
+          pauseBtnRef.current.focus();
         }
       });
     }
@@ -333,7 +333,7 @@ export default function App() {
     if (engine.startSpeech(null, textRef.current, cursorOverride)) {
       requestPauseFocus();
     } else {
-      textareaRef.current?.focus({ preventScroll: true });
+      textareaRef.current?.focus();
     }
   }, [engine, requestPauseFocus]);
 
@@ -509,8 +509,6 @@ export default function App() {
       engine.hasValidCursorRef.current = false;
       engine.clearHighlight();
       saveState();
-      if (textareaRef.current) textareaRef.current.scrollTop = 0;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
       alert('No se pudo acceder al portapapeles. Usa Ctrl+V dentro del cuadro de texto.');
     }
@@ -527,11 +525,7 @@ export default function App() {
     engine.lastReadOffsetRef.current = 0;
     engine.hasValidCursorRef.current = false;
     saveState();
-    if (textareaRef.current) {
-      textareaRef.current.scrollTop = 0;
-      textareaRef.current.focus({ preventScroll: true });
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    textareaRef.current?.focus();
   }, [engine, resetLocalProgress, saveState]);
 
   const handleClearPasteRead = useCallback(async () => {
@@ -553,23 +547,21 @@ export default function App() {
       setText(cleaned);
       textRef.current = cleaned;
       saveState();
-      if (textareaRef.current) textareaRef.current.scrollTop = 0;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
       if (cleaned.trim()) {
         if (engine.startSpeech(null, cleaned, 0)) requestPauseFocus();
       } else {
-        textareaRef.current?.focus({ preventScroll: true });
+        textareaRef.current?.focus();
       }
     } catch {
       alert('No se pudo acceder al portapapeles. Usa Ctrl+V dentro del cuadro de texto.');
-      textareaRef.current?.focus({ preventScroll: true });
+      textareaRef.current?.focus();
     }
   }, [engine, requestPauseFocus, resetLocalProgress, saveState]);
 
   const handleOpenMp3Modal = useCallback(() => {
     if (!isWindowsOS()) return;
     if (!textRef.current.trim()) {
-      textareaRef.current?.focus({ preventScroll: true });
+      textareaRef.current?.focus();
       return;
     }
     if (!navigator.mediaDevices?.getDisplayMedia) {
@@ -637,7 +629,7 @@ export default function App() {
       pendingFocusPauseRef.current = false;
       requestAnimationFrame(() => {
         if (pauseBtnRef.current && !pauseBtnRef.current.disabled) {
-          pauseBtnRef.current.focus({ preventScroll: true });
+          pauseBtnRef.current.focus();
         }
       });
     }
@@ -823,32 +815,33 @@ export default function App() {
             onStopIfPlaying={() => engine.isPlayingRef.current && engine.stopSpeech(false)}
             pendingCursorPosRef={engine.pendingCursorPosRef}
             hasValidCursorRef={engine.hasValidCursorRef}
-          />
-
-          <ControlsPanel
-            pauseBtnRef={pauseBtnRef}
-            isPlaying={engine.isPlaying}
-            isPaused={engine.isPaused}
-            isRecordingMp3={mp3.isRecordingMp3}
-            isEncodingMp3={mp3.isEncodingMp3}
-            rate={rate}
-            onChangeRate={(newRate) => {
-              const clamped = Math.min(2.5, Math.max(0.5, parseFloat(newRate.toFixed(1))));
-              setRate(clamped);
-              setTimeout(() => engine.restartCurrentChunk(), 0);
-            }}
-            voices={engine.voices}
-            voiceName={voiceName}
-            onChangeVoice={(v) => {
-              setVoiceName(v);
-              setTimeout(() => engine.restartCurrentChunk(), 0);
-            }}
-            onRefreshVoices={engine.populateVoices}
-            onSpeak={() => handleStartFromCursor()}
-            onTogglePause={engine.togglePause}
-            onStop={handleStop}
-            onOpenMp3Modal={handleOpenMp3Modal}
-            onSelectPdfFile={handlePdfFile}
+            controlsRow={
+              <ControlsPanel
+                pauseBtnRef={pauseBtnRef}
+                isPlaying={engine.isPlaying}
+                isPaused={engine.isPaused}
+                isRecordingMp3={mp3.isRecordingMp3}
+                isEncodingMp3={mp3.isEncodingMp3}
+                rate={rate}
+                onChangeRate={(newRate) => {
+                  const clamped = Math.min(2.5, Math.max(0.5, parseFloat(newRate.toFixed(1))));
+                  setRate(clamped);
+                  setTimeout(() => engine.restartCurrentChunk(), 0);
+                }}
+                voices={engine.voices}
+                voiceName={voiceName}
+                onChangeVoice={(v) => {
+                  setVoiceName(v);
+                  setTimeout(() => engine.restartCurrentChunk(), 0);
+                }}
+                onRefreshVoices={engine.populateVoices}
+                onSpeak={() => handleStartFromCursor()}
+                onTogglePause={engine.togglePause}
+                onStop={handleStop}
+                onOpenMp3Modal={handleOpenMp3Modal}
+                onSelectPdfFile={handlePdfFile}
+              />
+            }
           />
         </div>
 
