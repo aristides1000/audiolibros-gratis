@@ -14,6 +14,13 @@ const DEFAULT_LIMIT = 20;
 const DEFAULT_BATCH_SIZE = 10;
 const EXIT_RETRYABLE_ERROR = 2;
 
+const EXCLUDED_KEYS = new Set([
+  'activitybook',
+  'activity_book',
+  'aegis',
+  'a_shadow_1874_library_of_congress',
+]);
+
 export function normalizeAliasKey(text = '') {
   return String(text || '')
     .normalize('NFD')
@@ -548,7 +555,16 @@ async function generateForBatch(args) {
   const seenPending = new Set();
   for (const item of candidates) {
     const key = normalizeAliasKey(item.title);
-    if (!key || master[key] || batch[key] || allTmpKeys.has(key) || seenPending.has(key)) continue;
+    if (
+      !key ||
+      EXCLUDED_KEYS.has(key) ||
+      master[key] ||
+      batch[key] ||
+      allTmpKeys.has(key) ||
+      seenPending.has(key)
+    ) {
+      continue;
+    }
     seenPending.add(key);
     pending.push({ ...item, key });
     if (pending.length >= args.limit) break;
