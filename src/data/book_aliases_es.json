@@ -282,6 +282,71 @@
     ],
     "search_query": "A fuego lento Jack London filetype:pdf"
   },
+  "candide": {
+    "en": "Candide",
+    "es": "Cándido",
+    "aliases": [
+      "Cándido",
+      "Cándido o el optimismo"
+    ],
+    "search_query": "Cándido filetype:pdf"
+  },
+  "captains_courageous": {
+    "en": "Captains Courageous",
+    "es": "Capitanes intrépidos",
+    "aliases": [
+      "Capitanes intrépidos"
+    ],
+    "search_query": "Capitanes intrépidos filetype:pdf"
+  },
+  "carmilla": {
+    "en": "Carmilla",
+    "es": "Carmilla",
+    "aliases": [
+      "Carmilla"
+    ],
+    "search_query": "Carmilla filetype:pdf"
+  },
+  "christmas_coloring_books": {
+    "en": "Christmas Coloring Books",
+    "es": "Libros para colorear de Navidad",
+    "aliases": [
+      "Libros para colorear de Navidad"
+    ],
+    "search_query": "Libros para colorear de Navidad filetype:pdf"
+  },
+  "coin_world_02_03_2014": {
+    "en": "Coin World [02/03/2014]",
+    "es": "Coin World [02/03/2014]",
+    "aliases": [
+      "Coin World [02/03/2014]"
+    ],
+    "search_query": "Coin World 02 03 2014 filetype:pdf"
+  },
+  "confessions": {
+    "en": "Confessions",
+    "es": "Confesiones",
+    "aliases": [
+      "Confesiones"
+    ],
+    "search_query": "Confesiones filetype:pdf"
+  },
+  "coriolanus": {
+    "en": "Coriolanus",
+    "es": "Coriolano",
+    "aliases": [
+      "Coriolano"
+    ],
+    "search_query": "Coriolano filetype:pdf"
+  },
+  "cranford": {
+    "en": "Cranford",
+    "es": "Cranford",
+    "aliases": [
+      "Cranford"
+    ],
+    "search_query": "Cranford filetype:pdf"
+  },
   "crime_and_punishment": {
     "en": "Crime and Punishment",
     "es": "Crimen y castigo",
@@ -289,6 +354,22 @@
       "Crimen y castigo"
     ],
     "search_query": "Crimen y castigo filetype:pdf"
+  },
+  "cuaderno": {
+    "en": "Notebook",
+    "es": "Cuaderno",
+    "aliases": [
+      "Cuaderno"
+    ],
+    "search_query": "Cuaderno filetype:pdf"
+  },
+  "cymbeline": {
+    "en": "Cymbeline",
+    "es": "Cimbelino",
+    "aliases": [
+      "Cimbelino"
+    ],
+    "search_query": "Cimbelino filetype:pdf"
   },
   "dracula": {
     "en": "Dracula",
