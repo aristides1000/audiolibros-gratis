@@ -525,6 +525,90 @@
     ],
     "search_query": "Dune filetype:pdf"
   },
+  "eight_cousins": {
+    "en": "Eight Cousins",
+    "es": "Ocho primos",
+    "aliases": [
+      "Ocho primos",
+      "Tía Hill y sus sobrinos"
+    ],
+    "search_query": "Ocho primos filetype:pdf"
+  },
+  "emily_climbs": {
+    "en": "Emily Climbs",
+    "es": "Emily sube la cuesta",
+    "aliases": [
+      "Emily sube la cuesta",
+      "Los ascensos de Emily"
+    ],
+    "search_query": "Emily sube la cuesta filetype:pdf"
+  },
+  "emily_of_new_moon": {
+    "en": "Emily of New Moon",
+    "es": "Emily, la de New Moon",
+    "aliases": [
+      "Emily, la de New Moon",
+      "Emily de New Moon"
+    ],
+    "search_query": "Emily, la de New Moon filetype:pdf"
+  },
+  "emily_s_quest": {
+    "en": "Emily's Quest",
+    "es": "La búsqueda de Emily",
+    "aliases": [
+      "La búsqueda de Emily",
+      "Emily busca su destino"
+    ],
+    "search_query": "La búsqueda de Emily filetype:pdf"
+  },
+  "emma": {
+    "en": "Emma",
+    "es": "Emma",
+    "aliases": [
+      "Emma"
+    ],
+    "search_query": "Emma filetype:pdf"
+  },
+  "erewhon": {
+    "en": "Erewhon",
+    "es": "Erewhon",
+    "aliases": [
+      "Erewhon"
+    ],
+    "search_query": "Erewhon filetype:pdf"
+  },
+  "essais": {
+    "en": "Essays",
+    "es": "Ensayos",
+    "aliases": [
+      "Ensayos"
+    ],
+    "search_query": "Ensayos Montaigne filetype:pdf"
+  },
+  "esther_waters_a_novel": {
+    "en": "Esther Waters",
+    "es": "Esther Waters",
+    "aliases": [
+      "Esther Waters"
+    ],
+    "search_query": "Esther Waters filetype:pdf"
+  },
+  "ethan_frome": {
+    "en": "Ethan Frome",
+    "es": "Ethan Frome",
+    "aliases": [
+      "Ethan Frome"
+    ],
+    "search_query": "Ethan Frome filetype:pdf"
+  },
+  "eugenics_and_other_evils": {
+    "en": "Eugenics and Other Evils",
+    "es": "Eugenesia y otros males",
+    "aliases": [
+      "Eugenesia y otros males"
+    ],
+    "search_query": "Eugenesia y otros males filetype:pdf"
+  },
   "fahrenheit_451": {
     "en": "Fahrenheit 451",
     "es": "Fahrenheit 451",
