@@ -213,4 +213,43 @@ describe('App', () => {
     fireEvent.keyDown(clearBtn, { key: 'Enter' });
     expect(instances).toHaveLength(0);
   });
+
+  it('borra el texto anterior al iniciar una nueva grabación en "Voz a texto"', async () => {
+    const { MockSpeechRecognition, instances } = createMockSpeechRecognition();
+    window.SpeechRecognition = MockSpeechRecognition;
+
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      writable: true,
+      configurable: true,
+      value: { writeText },
+    });
+
+    await act(async () => {
+      render(<App />);
+    });
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Voz a texto' }));
+    const textarea = screen.getByRole('textbox');
+    fireEvent.change(textarea, { target: { value: 'Mensaje anterior.' } });
+    expect(textarea).toHaveValue('Mensaje anterior.');
+
+    // Iniciar nueva grabación con el botón "Grabar voz"
+    fireEvent.click(screen.getByRole('button', { name: 'Grabar voz' }));
+    expect(textarea).toHaveValue('');
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)).text).toBe('');
+
+    act(() => {
+      instances[0].onresult?.({
+        results: [{ isFinal: true, 0: { transcript: 'nuevo mensaje' } }],
+      });
+    });
+
+    await act(async () => {
+      fireEvent.keyDown(textarea, { key: 'Enter' });
+    });
+
+    expect(textarea).toHaveValue('Nuevo mensaje.');
+    expect(writeText).toHaveBeenCalledWith('Nuevo mensaje.');
+  });
 });

@@ -352,9 +352,18 @@ export default function App() {
     }
     setCopiedNotice(false);
     suppressCopyOnStopRef.current = false;
-    baseTextBeforeDictationRef.current = textRef.current;
+    baseTextBeforeDictationRef.current = '';
+    setText('');
+    textRef.current = '';
+    if (engineRef.current) {
+      engineRef.current.pendingCursorPosRef.current = 0;
+      engineRef.current.lastReadOffsetRef.current = 0;
+      engineRef.current.hasValidCursorRef.current = false;
+    }
+    setActiveCursorPos(0);
+    saveState();
     stt.startListening();
-  }, [stt]);
+  }, [saveState, stt]);
 
   const handleChangeMode = useCallback((nextMode) => {
     if (nextMode === modeRef.current) return;
