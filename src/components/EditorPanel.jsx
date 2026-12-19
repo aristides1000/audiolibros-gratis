@@ -30,11 +30,11 @@ export default function EditorPanel({
   onStopIfPlaying,
   pendingCursorPosRef,
   hasValidCursorRef,
+  controlsRow,
 }) {
   const backdropRef = useRef(null);
   const dragCounterRef = useRef(0);
   const [isDragging, setIsDragging] = useState(false);
-  const [showShortcuts, setShowShortcuts] = useState(false);
 
   const highlightHtml = useMemo(() => {
     if (!highlightChunk) return '';
@@ -163,9 +163,22 @@ export default function EditorPanel({
 
   return (
     <section className="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl flex flex-col overflow-hidden">
-      <div className="border-b border-slate-800 bg-slate-900/50">
-        <div className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
+      <div className="px-4 py-3 border-b border-slate-800 bg-slate-900/50 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+          <kbd className="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-300 font-mono">Enter</kbd>
+          <span>Leer desde cursor</span>
+          <span className="text-slate-600">•</span>
+          <kbd className="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-300 font-mono">Shift + Enter</kbd>
+          <span>Salto de línea</span>
+          <span className="text-slate-600">•</span>
+          <kbd className="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-indigo-300 font-mono">Ctrl + Shift + Enter</kbd>
+          <span className="text-slate-300">Limpiar, pegar y leer</span>
+          <span className="text-slate-600">•</span>
+          <kbd className="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-indigo-300 font-mono">Enter / Espacio</kbd>
+          <span className="text-slate-300">Pausar o reanudar al leer</span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1 bg-slate-800 border border-slate-700 rounded-lg px-1.5 py-1 text-xs text-slate-300">
             <button type="button" title="Reducir tamaño de fuente" onClick={() => onChangeFontSize(fontSize - 2)} className="w-6 h-6 rounded hover:bg-slate-700 text-slate-200 font-semibold flex items-center justify-center transition cursor-pointer">
               A−
@@ -191,72 +204,7 @@ export default function EditorPanel({
           <button type="button" onClick={onClearPasteRead} title="Limpiar, pegar del portapapeles, leer y enfocar pausa/reanudar (Ctrl+Shift+Enter)" className="text-xs px-3 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-200 border border-indigo-500/40 transition flex items-center gap-1.5 cursor-pointer">
             Limpiar, pegar y leer
           </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setShowShortcuts((prev) => !prev)}
-            aria-expanded={showShortcuts}
-            aria-controls="keyboard-shortcuts-panel"
-            title={showShortcuts ? 'Ocultar atajos de teclado' : 'Mostrar atajos de teclado'}
-            className={`text-xs px-3 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer select-none ${
-              showShortcuts
-                ? 'bg-indigo-600/25 text-indigo-100 border-indigo-500/50 shadow-sm shadow-indigo-950/50'
-                : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
-            }`}
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5 text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="2" y="4" width="20" height="16" rx="2" ry="2" />
-              <line x1="6" y1="8" x2="6.01" y2="8" />
-              <line x1="10" y1="8" x2="10.01" y2="8" />
-              <line x1="14" y1="8" x2="14.01" y2="8" />
-              <line x1="18" y1="8" x2="18.01" y2="8" />
-              <line x1="8" y1="12" x2="8.01" y2="12" />
-              <line x1="12" y1="12" x2="12.01" y2="12" />
-              <line x1="16" y1="12" x2="16.01" y2="12" />
-              <line x1="7" y1="16" x2="17" y2="16" />
-            </svg>
-            <span>Atajos</span>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${showShortcuts ? 'rotate-180 text-indigo-300' : ''}`}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
-          </button>
         </div>
-
-        {showShortcuts && (
-          <div
-            id="keyboard-shortcuts-panel"
-            className="px-4 py-2.5 border-t border-slate-800/80 bg-slate-950/60"
-          >
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
-              <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800">
-                <span className="text-slate-400">Leer desde cursor</span>
-                <kbd className="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-200 font-mono text-[11px] whitespace-nowrap">Enter</kbd>
-              </div>
-              <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800">
-                <span className="text-slate-400">Salto de línea</span>
-                <kbd className="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-200 font-mono text-[11px] whitespace-nowrap">Shift + Enter</kbd>
-              </div>
-              <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800">
-                <span className="text-slate-300">Limpiar, pegar y leer</span>
-                <kbd className="px-2 py-0.5 bg-slate-800 border border-indigo-500/30 rounded text-indigo-300 font-mono text-[11px] whitespace-nowrap">Ctrl + Shift + Enter</kbd>
-              </div>
-              <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800">
-                <span className="text-slate-300">Pausar o reanudar al leer</span>
-                <kbd className="px-2 py-0.5 bg-slate-800 border border-indigo-500/30 rounded text-indigo-300 font-mono text-[11px] whitespace-nowrap">Enter / Espacio</kbd>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
 
       <div
@@ -312,17 +260,19 @@ export default function EditorPanel({
         )}
       </div>
 
-      <div className="px-5 py-2.5 bg-slate-900/80 border-t border-slate-800/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
-        <div className="flex items-center gap-2 text-slate-300">
-          <label htmlFor="maxCharsSlider" className="font-medium text-slate-300 whitespace-nowrap">
-            Máx. caracteres por bloque:
-          </label>
-          <span className="font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">
-            {chunkMaxChars} car.
-          </span>
-        </div>
+      {/* Barra unificada: controles de lectura + voz + PDF + máx. caracteres por bloque */}
+      <div className="px-3 py-2 bg-slate-900/90 border-t border-slate-800/90 flex items-center justify-between gap-2 overflow-x-auto text-xs">
+        {controlsRow}
 
-        <div className="flex items-center gap-3 flex-1 sm:max-w-md">
+        <span className="h-5 w-px bg-slate-700/80 shrink-0" />
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <label htmlFor="maxCharsSlider" className="font-medium text-slate-400 whitespace-nowrap">
+            Bloque:
+          </label>
+          <span className="font-mono font-bold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[11px] whitespace-nowrap">
+            {chunkMaxChars}
+          </span>
           <input
             id="maxCharsSlider"
             type="range"
@@ -330,18 +280,19 @@ export default function EditorPanel({
             max={MAX_CHUNK_CHARS}
             step={10}
             value={chunkMaxChars}
+            title={`Máx. caracteres por bloque: ${chunkMaxChars}`}
             onChange={(e) => onChangeChunkMaxChars(parseInt(e.target.value, 10))}
             onMouseUp={(e) => onCommitChunkMaxChars(parseInt(e.target.value, 10))}
             onTouchEnd={(e) => onCommitChunkMaxChars(parseInt(e.target.value, 10))}
-            className="flex-1 h-1.5 bg-slate-700 rounded-lg cursor-pointer"
+            className="w-16 xl:w-20 h-1.5 bg-slate-700 rounded-lg cursor-pointer accent-indigo-500"
           />
           <button
             type="button"
             title="Restablecer límite por bloque a 600 caracteres"
             onClick={() => onCommitChunkMaxChars(DEFAULT_CHUNK_CHARS)}
-            className="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-medium transition cursor-pointer shrink-0"
+            className="px-1.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-medium transition cursor-pointer shrink-0"
           >
-            600 máx.
+            600
           </button>
         </div>
       </div>
