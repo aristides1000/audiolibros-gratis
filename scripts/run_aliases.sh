@@ -131,6 +131,14 @@ merge_and_sync_git() {
     return "$merge_rc"
   fi
 
+  echo "==> Ejecutando limpieza de claves excluidas..."
+  node scripts/prune_aliases.mjs
+  local prune_rc=$?
+  if [[ $prune_rc -ne 0 ]]; then
+    echo "Error al depurar claves excluidas (exit=$prune_rc)." >&2
+    return "$prune_rc"
+  fi
+
   git status --short -- "$MASTER_FILE"
 
   if [[ -z "$(git status --porcelain -- "$MASTER_FILE")" ]]; then

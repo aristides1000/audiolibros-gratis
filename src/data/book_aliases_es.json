@@ -245,14 +245,6 @@
     ],
     "search_query": "Cuentos de hadas americanos de Baum filetype:pdf"
   },
-  "bill": {
-    "en": "Bill",
-    "es": "Proyecto de ley",
-    "aliases": [
-      "Proyecto de ley"
-    ],
-    "search_query": "Proyecto de ley filetype:pdf"
-  },
   "black_beauty": {
     "en": "Black Beauty",
     "es": "Bellezas Negras",
@@ -271,23 +263,6 @@
       "Casa sombría"
     ],
     "search_query": "Casa desolada filetype:pdf"
-  },
-  "book_of_common_prayer": {
-    "en": "Book of Common Prayer",
-    "es": "Libro de oración común",
-    "aliases": [
-      "Libro de oración común"
-    ],
-    "search_query": "Libro de oración común filetype:pdf"
-  },
-  "bram_stoker_s_dracula_omnibus": {
-    "en": "Bram Stoker's Dracula Omnibus",
-    "es": "Drácula Omnibus",
-    "aliases": [
-      "Drácula Omnibus",
-      "Drácula de Bram Stoker Omnibus"
-    ],
-    "search_query": "Drácula Omnibus filetype:pdf"
   },
   "brave_new_world": {
     "en": "Brave New World",

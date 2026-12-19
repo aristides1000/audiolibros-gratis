@@ -7,19 +7,13 @@ const __dirname = path.dirname(__filename);
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 const MASTER_FILE = path.join(PROJECT_ROOT, 'src', 'data', 'book_aliases_es.json');
 const TMP_DIR = path.join(PROJECT_ROOT, 'scripts', 'aliases_tmp');
+const EXCLUDED_KEYS_FILE = path.join(PROJECT_ROOT, 'scripts', 'excluded_keys.json');
 
 const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const DEFAULT_DELAY_SECONDS = 6;
 const DEFAULT_LIMIT = 20;
 const DEFAULT_BATCH_SIZE = 10;
 const EXIT_RETRYABLE_ERROR = 2;
-
-const EXCLUDED_KEYS = new Set([
-  'activitybook',
-  'activity_book',
-  'aegis',
-  'a_shadow_1874_library_of_congress',
-]);
 
 export function normalizeAliasKey(text = '') {
   return String(text || '')
@@ -28,6 +22,18 @@ export function normalizeAliasKey(text = '') {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '');
+}
+
+async function loadExcludedKeys() {
+  try {
+    const raw = await fs.readFile(EXCLUDED_KEYS_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return new Set();
+    return new Set(parsed.map((key) => normalizeAliasKey(key)).filter(Boolean));
+  } catch (err) {
+    if (err?.code === 'ENOENT') return new Set();
+    throw err;
+  }
 }
 
 function parseArgs(argv) {
@@ -551,6 +557,7 @@ async function generateForBatch(args) {
     }
   }
 
+  const EXCLUDED_KEYS = await loadExcludedKeys();
   const pending = [];
   const seenPending = new Set();
   for (const item of candidates) {
