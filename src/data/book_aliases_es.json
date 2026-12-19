@@ -87,6 +87,14 @@
     ],
     "search_query": "Historia de Roma desde su fundación Livio filetype:pdf"
   },
+  "activitybook": {
+    "en": "Activitybook",
+    "es": "Activitybook",
+    "aliases": [
+      "Activitybook"
+    ],
+    "search_query": "Activitybook filetype:pdf"
+  },
   "adventures_of_huckleberry_finn": {
     "en": "Adventures of Huckleberry Finn",
     "es": "Las aventuras de Huckleberry Finn",
