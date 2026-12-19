@@ -534,6 +534,14 @@
     ],
     "search_query": "Ocho primos filetype:pdf"
   },
+  "el_dorado": {
+    "en": "El Dorado",
+    "es": "El Dorado",
+    "aliases": [
+      "El Dorado"
+    ],
+    "search_query": "El Dorado Emma Orczy filetype:pdf"
+  },
   "emily_climbs": {
     "en": "Emily Climbs",
     "es": "Emily sube la cuesta",
@@ -577,6 +585,15 @@
     ],
     "search_query": "Erewhon filetype:pdf"
   },
+  "erling_the_bold": {
+    "en": "Erling the Bold",
+    "es": "Erling el Valiente",
+    "aliases": [
+      "Erling el Valiente",
+      "Erling the Bold"
+    ],
+    "search_query": "Erling el Valiente filetype:pdf"
+  },
   "essais": {
     "en": "Essays",
     "es": "Ensayos",
@@ -608,6 +625,14 @@
       "Eugenesia y otros males"
     ],
     "search_query": "Eugenesia y otros males filetype:pdf"
+  },
+  "eugenie_grandet": {
+    "en": "Eugénie Grandet",
+    "es": "Eugenia Grandet",
+    "aliases": [
+      "Eugenia Grandet"
+    ],
+    "search_query": "Eugenia Grandet filetype:pdf"
   },
   "fahrenheit_451": {
     "en": "Fahrenheit 451",
