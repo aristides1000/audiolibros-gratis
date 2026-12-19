@@ -18,6 +18,24 @@
     ],
     "search_query": "Cuento de Navidad filetype:pdf"
   },
+  "a_connecticut_yankee_in_king_arthur_s_court": {
+    "en": "A Connecticut Yankee in King Arthur's Court",
+    "es": "Un yanqui en la corte del rey Arturo",
+    "aliases": [
+      "Un yanqui en la corte del rey Arturo",
+      "Un yanqui yankee en la corte del rey Arturo"
+    ],
+    "search_query": "Un yanqui en la corte del rey Arturo filetype:pdf"
+  },
+  "a_little_princess": {
+    "en": "A Little Princess",
+    "es": "La princesita",
+    "aliases": [
+      "La princesita",
+      "Una pequeña princesa"
+    ],
+    "search_query": "La princesita filetype:pdf"
+  },
   "a_midsummer_night_s_dream": {
     "en": "A Midsummer Night's Dream",
     "es": "El sueño de una noche de verano",
@@ -26,6 +44,24 @@
       "Sueño de una noche de verano"
     ],
     "search_query": "El sueño de una noche de verano filetype:pdf"
+  },
+  "a_portrait_of_the_artist_as_a_young_man": {
+    "en": "A Portrait of the Artist as a Young Man",
+    "es": "Retrato del artista adolescente",
+    "aliases": [
+      "Retrato del artista adolescente",
+      "Retrato del artista como joven"
+    ],
+    "search_query": "Retrato del artista adolescente filetype:pdf"
+  },
+  "a_room_with_a_view": {
+    "en": "A Room with a View",
+    "es": "Una habitación con vistas",
+    "aliases": [
+      "Una habitación con vistas",
+      "Un cuarto con vista"
+    ],
+    "search_query": "Una habitación con vistas filetype:pdf"
   },
   "a_study_in_scarlet": {
     "en": "A Study in Scarlet",
@@ -42,6 +78,15 @@
       "Historia de dos ciudades"
     ],
     "search_query": "Historia de dos ciudades filetype:pdf"
+  },
+  "ab_urbe_condita": {
+    "en": "Ab urbe condita",
+    "es": "Historia de Roma desde su fundación",
+    "aliases": [
+      "Historia de Roma desde su fundación",
+      "Ab urbe condita"
+    ],
+    "search_query": "Historia de Roma desde su fundacion Livio filetype:pdf"
   },
   "activitybook": {
     "en": "Activitybook",
@@ -62,6 +107,22 @@
     ],
     "search_query": "Las aventuras de Huckleberry Finn filetype:pdf"
   },
+  "aeneis": {
+    "en": "Aeneis",
+    "es": "Eneida",
+    "aliases": [
+      "Eneida"
+    ],
+    "search_query": "Eneida filetype:pdf"
+  },
+  "agnes_grey": {
+    "en": "Agnes Grey",
+    "es": "Agnes Grey",
+    "aliases": [
+      "Agnes Grey"
+    ],
+    "search_query": "Agnes Grey filetype:pdf"
+  },
   "alice_s_adventures_in_wonderland": {
     "en": "Alice's Adventures in Wonderland",
     "es": "Alicia en el país de las maravillas",
@@ -70,6 +131,15 @@
       "Las aventuras de Alicia en el país de las maravillas"
     ],
     "search_query": "Alicia en el país de las maravillas filetype:pdf"
+  },
+  "alice_s_adventures_in_wonderland_through_the_looking_glass": {
+    "en": "Alice's Adventures in Wonderland / Through the Looking Glass",
+    "es": "Alicia en el país de las maravillas y A través del espejo",
+    "aliases": [
+      "Alicia en el país de las maravillas y A través del espejo",
+      "Alicia en el país de las maravillas"
+    ],
+    "search_query": "Alicia en el pais de las maravillas a traves del espejo filetype:pdf"
   },
   "all_s_well_that_ends_well": {
     "en": "All's Well That Ends Well",
@@ -106,6 +176,15 @@
     ],
     "search_query": "Ana de las Tejas Verdes filetype:pdf"
   },
+  "anne_of_the_island": {
+    "en": "Anne of the Island",
+    "es": "Ana de la Isla",
+    "aliases": [
+      "Ana de la Isla",
+      "Ana la de Tejadas Verdes 3: Ana de la isla"
+    ],
+    "search_query": "Ana de la Isla filetype:pdf"
+  },
   "anne_s_house_of_dreams": {
     "en": "Anne's House of Dreams",
     "es": "La casa de los sueños de Ana",
@@ -122,6 +201,16 @@
       "Antonio y Cleopatra"
     ],
     "search_query": "Antonio y Cleopatra filetype:pdf"
+  },
+  "as_a_man_thinketh": {
+    "en": "As a Man Thinketh",
+    "es": "Como el hombre piensa",
+    "aliases": [
+      "Como el hombre piensa",
+      "Así como el hombre piensa",
+      "Como piensa el hombre"
+    ],
+    "search_query": "Como piensa el hombre filetype:pdf"
   },
   "brave_new_world": {
     "en": "Brave New World",
