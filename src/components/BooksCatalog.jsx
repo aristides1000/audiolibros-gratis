@@ -387,7 +387,7 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader, progress
     setIsLoading(true);
 
     const prevLen = catalogRef.current.length;
-    const sourceName = 'Open Library + Google Books + Gutendex';
+    const sourceName = 'Open Library + Google Books';
     let batch = [];
 
     try {
@@ -472,9 +472,18 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader, progress
       return;
     }
 
-    if (!isLoading && catalog.length > 0) {
-      updateStatusSummary('Open Library + Google Books + Gutendex', filteredBooks.length, visibleBooks, query, selectedCategory, minRating);
-    } else if (!isLoading && catalog.length === 0) {
+    if (isLoading) {
+      setStatusText(
+        catalog.length > 0
+          ? `Mostrando ${visibleBooks.length} libro(s) • Cargando más desde Open Library y Google Books...`
+          : 'Buscando libros en Open Library y Google Books...'
+      );
+      return;
+    }
+
+    if (catalog.length > 0) {
+      updateStatusSummary('Open Library + Google Books', filteredBooks.length, visibleBooks, query, selectedCategory, minRating);
+    } else {
       setStatusText('No se encontraron libros con esos filtros.');
     }
   }, [availableTxtBooks.length, catalog.length, filteredBooks.length, isLoading, minRating, onlyAvailableTxt, query, selectedCategory, updateStatusSummary, visibleBooks]);
@@ -515,7 +524,7 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader, progress
     <section id="seccion-libros" className="scroll-mt-20 bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col gap-5">
       <div className="flex flex-col gap-1 border-b border-slate-800 pb-4">
         <span className="inline-block w-fit text-[11px] font-semibold uppercase tracking-wider text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 px-2.5 py-0.5 rounded-full mb-1">
-          Búsqueda Asistida con IA en Google • Open Library + Google Books • Gutendex
+          Búsqueda Asistida con IA en Google • Open Library + Google Books
         </span>
         <h2 className="text-xl font-bold text-white">Catálogo de libros por búsqueda, categoría y rating</h2>
         <p className="text-xs sm:text-sm text-slate-400">

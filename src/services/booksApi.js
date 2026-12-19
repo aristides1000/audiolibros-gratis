@@ -6,6 +6,18 @@ import {
   translateCategoryToSpanish,
 } from '../utils/bookUtils';
 
+const API_TIMEOUT_MS = 8000;
+
+async function fetchWithTimeout(url, timeoutMs = API_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function fetchOpenLibraryBooks(rawQuery, categoryFilter = '', page = 1) {
   const baseTerm = rawQuery || pickRandomSpanishWord();
   const qTerm = categoryFilter ? `${baseTerm} ${categoryFilter}`.trim() : baseTerm;
@@ -16,7 +28,7 @@ export async function fetchOpenLibraryBooks(rawQuery, categoryFilter = '', page 
     fields: 'key,title,author_name,cover_i,number_of_pages_median,ratings_average,first_publish_year,subject,language',
   });
 
-  const res = await fetch(`https://openlibrary.org/search.json?${params.toString()}`);
+  const res = await fetchWithTimeout(`https://openlibrary.org/search.json?${params.toString()}`);
   if (!res.ok) throw new Error(`Open Library HTTP ${res.status}`);
 
   const data = await res.json();
@@ -69,7 +81,7 @@ export async function fetchGoogleBooks(rawQuery, categoryFilter = '', startIndex
 
   const fetchLang = async (lang) => {
     const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(fullQuery)}&langRestrict=${lang}&startIndex=${startIndex}&maxResults=12`;
-    const res = await fetch(url);
+    const res = await fetchWithTimeout(url);
     if (!res.ok) return [];
     const data = await res.json();
     return Array.isArray(data.items) ? data.items.map((item) => ({ item, lang })) : [];
@@ -129,15 +141,6 @@ function normalizeTextForDedupe(text = '') {
     .trim();
 }
 
-function formatGutendexAuthorName(rawName = '') {
-  const clean = String(rawName || '').trim();
-  if (!clean) return '';
-  if (clean.includes(',')) {
-    const parts = clean.split(',').map((p) => p.trim()).filter(Boolean);
-    if (parts.length >= 2) return `${parts[1]} ${parts[0]}`.trim();
-  }
-  return clean;
-}
 
 function extractFirstAuthorSurname(authorsText = '') {
   const firstAuthor = String(authorsText || '').split(',')[0].trim();
@@ -171,54 +174,6 @@ function computeBookQualityScore(book) {
   return score;
 }
 
-export async function fetchGutendexBooks(rawQuery, page = 1) {
-  const term = String(rawQuery || '').trim() || pickRandomSpanishWord();
-  const url = `https://gutendex.com/books/?search=${encodeURIComponent(term)}&page=${page}`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Gutendex HTTP ${res.status}`);
-
-  const data = await res.json();
-  const results = Array.isArray(data.results) ? data.results : [];
-
-  return results
-    .filter((book) => book?.title)
-    .map((book) => {
-      const title = String(book.title).trim();
-      const authors = Array.isArray(book.authors) && book.authors.length
-        ? book.authors
-            .slice(0, 2)
-            .map((a) => formatGutendexAuthorName(a?.name || ''))
-            .filter(Boolean)
-            .join(', ') || 'Autor no especificado'
-        : 'Autor no especificado';
-      const categories = Array.isArray(book.subjects)
-        ? book.subjects.map((s) => normalizeCategoryTag(s)).filter(Boolean).slice(0, 5)
-        : [];
-      const coverUrl = book.formats?.['image/jpeg'] || '';
-      const languages = Array.isArray(book.languages) ? book.languages : [];
-      const isEs = isSpanishEdition(languages);
-      const summary = Array.isArray(book.summaries) && book.summaries[0]
-        ? String(book.summaries[0]).trim()
-        : '';
-      const topicsText = categories.length
-        ? `Temas: ${categories.slice(0, 3).map(translateCategoryToSpanish).join(', ')}.`
-        : '';
-
-      return {
-        id: book.id !== undefined && book.id !== null ? `gutenberg-${book.id}` : '',
-        title,
-        authors,
-        year: '',
-        pages: null,
-        ratingNum: null,
-        categories,
-        coverUrl,
-        description: [summary, topicsText].filter(Boolean).join(' ') || 'Sin descripción disponible.',
-        isEs,
-        langLabel: formatLanguageLabel(languages),
-      };
-    });
-}
 
 export function deduplicateBooks(books) {
   if (!Array.isArray(books) || !books.length) return [];
@@ -260,7 +215,6 @@ export async function fetchAllCatalogBooks(rawQuery, categoryFilter = '', page =
   const sources = [
     { name: 'Open Library', promise: fetchOpenLibraryBooks(rawQuery, categoryFilter, page) },
     { name: 'Google Books', promise: fetchGoogleBooks(rawQuery, categoryFilter, startIndex) },
-    { name: 'Gutendex', promise: fetchGutendexBooks(rawQuery, page) },
   ];
 
   const settled = await Promise.allSettled(sources.map((s) => s.promise));

@@ -300,33 +300,6 @@ async function fetchCandidatesFromGoogleBooks(letter) {
   return candidates;
 }
 
-async function fetchCandidatesFromGutendex(letter) {
-  const url = `https://gutendex.com/books/?languages=en&search=${encodeURIComponent(letter)}`;
-  const res = await fetch(url);
-  if (!res.ok) {
-    throw new Error(`Gutendex respondió HTTP ${res.status}`);
-  }
-
-  const data = await res.json();
-  const results = Array.isArray(data.results) ? data.results : [];
-  const targetInitial = normalizeAliasKey(letter).charAt(0);
-  const seen = new Set();
-  const candidates = [];
-
-  for (const book of results) {
-    const title = String(book?.title || '').trim();
-    const key = normalizeAliasKey(title);
-    if (!title || !key || !key.startsWith(targetInitial) || seen.has(key)) continue;
-    seen.add(key);
-
-    const author = Array.isArray(book?.authors) && book.authors.length
-      ? String(book.authors[0]?.name || '').trim()
-      : '';
-    candidates.push({ title, author });
-  }
-
-  return candidates;
-}
 
 async function queryGeminiForBatch(batchItems, { apiKey, model }) {
   const requestList = batchItems.map((item) => ({
@@ -523,11 +496,10 @@ async function generateForBatch(args) {
       candidates = candidates.filter((item) => normalizeAliasKey(item.title).startsWith(targetInitial));
     }
   } else {
-    console.log(`Consultando candidatos en 3 fuentes para la letra "${args.letter}"...`);
+    console.log(`Consultando candidatos en 2 fuentes para la letra "${args.letter}"...`);
     const sources = [
       { name: 'Open Library', promise: fetchCandidatesFromOpenLibrary(args.letter, args.limit) },
       { name: 'Google Books', promise: fetchCandidatesFromGoogleBooks(args.letter) },
-      { name: 'Gutendex', promise: fetchCandidatesFromGutendex(args.letter) },
     ];
 
     const settled = await Promise.allSettled(sources.map((s) => s.promise));

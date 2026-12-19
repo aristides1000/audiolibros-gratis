@@ -1,7 +1,7 @@
 import { deduplicateBooks } from './booksApi';
 
 describe('deduplicateBooks', () => {
-  it('reduce el mismo libro repetido en las 3 fuentes con distintos años a 1 sola tarjeta y conserva la más completa', () => {
+  it('reduce el mismo libro repetido en múltiples entradas con distintos años a 1 sola tarjeta y conserva la más completa', () => {
     const books = [
       {
         id: 'ol-1',
@@ -28,13 +28,13 @@ describe('deduplicateBooks', () => {
         langLabel: 'Español',
       },
       {
-        id: 'gutenberg-2600',
+        id: 'alt-2600',
         title: 'war and peace',
         authors: 'Leo Tolstoy',
         year: '',
         pages: null,
         ratingNum: null,
-        coverUrl: 'https://gutenberg.org/cover.jpg',
+        coverUrl: 'https://example.com/cover.jpg',
         description: 'Novela épica ambientada en la Rusia napoleónica.',
         isEs: false,
         langLabel: 'EN',
