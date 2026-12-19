@@ -119,3 +119,160 @@ export async function fetchGoogleBooks(rawQuery, categoryFilter = '', startIndex
     })
     .filter(Boolean);
 }
+
+function normalizeTextForDedupe(text = '') {
+  return String(text || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function formatGutendexAuthorName(rawName = '') {
+  const clean = String(rawName || '').trim();
+  if (!clean) return '';
+  if (clean.includes(',')) {
+    const parts = clean.split(',').map((p) => p.trim()).filter(Boolean);
+    if (parts.length >= 2) return `${parts[1]} ${parts[0]}`.trim();
+  }
+  return clean;
+}
+
+function extractFirstAuthorSurname(authorsText = '') {
+  const firstAuthor = String(authorsText || '').split(',')[0].trim();
+  const normalized = normalizeTextForDedupe(firstAuthor);
+  if (
+    !normalized ||
+    normalized === 'autor no especificado' ||
+    normalized === 'desconocido' ||
+    normalized === 'unknown'
+  ) {
+    return '';
+  }
+  const tokens = normalized.split(/\s+/).filter(Boolean);
+  return tokens.length ? tokens[tokens.length - 1] : '';
+}
+
+function parseNumericYear(yearValue) {
+  const match = String(yearValue || '').match(/\b(1[4-9]\d{2}|20\d{2})\b/);
+  return match ? Number(match[1]) : null;
+}
+
+function computeBookQualityScore(book) {
+  let score = 0;
+  if (typeof book?.coverUrl === 'string' && book.coverUrl.trim().length > 0) score += 4;
+  if (book?.isEs) score += 3;
+  const desc = String(book?.description || '').trim();
+  if (desc && desc !== 'Sin descripción disponible.') score += 2;
+  if (parseNumericYear(book?.year) !== null) score += 1;
+  if (typeof book?.pages === 'number' && book.pages > 0) score += 1;
+  if (typeof book?.ratingNum === 'number' && !Number.isNaN(book.ratingNum)) score += 1;
+  return score;
+}
+
+export async function fetchGutendexBooks(rawQuery, page = 1) {
+  const term = String(rawQuery || '').trim() || pickRandomSpanishWord();
+  const url = `https://gutendex.com/books/?search=${encodeURIComponent(term)}&page=${page}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Gutendex HTTP ${res.status}`);
+
+  const data = await res.json();
+  const results = Array.isArray(data.results) ? data.results : [];
+
+  return results
+    .filter((book) => book?.title)
+    .map((book) => {
+      const title = String(book.title).trim();
+      const authors = Array.isArray(book.authors) && book.authors.length
+        ? book.authors
+            .slice(0, 2)
+            .map((a) => formatGutendexAuthorName(a?.name || ''))
+            .filter(Boolean)
+            .join(', ') || 'Autor no especificado'
+        : 'Autor no especificado';
+      const categories = Array.isArray(book.subjects)
+        ? book.subjects.map((s) => normalizeCategoryTag(s)).filter(Boolean).slice(0, 5)
+        : [];
+      const coverUrl = book.formats?.['image/jpeg'] || '';
+      const languages = Array.isArray(book.languages) ? book.languages : [];
+      const isEs = isSpanishEdition(languages);
+      const summary = Array.isArray(book.summaries) && book.summaries[0]
+        ? String(book.summaries[0]).trim()
+        : '';
+      const topicsText = categories.length
+        ? `Temas: ${categories.slice(0, 3).map(translateCategoryToSpanish).join(', ')}.`
+        : '';
+
+      return {
+        id: book.id !== undefined && book.id !== null ? `gutenberg-${book.id}` : '',
+        title,
+        authors,
+        year: '',
+        pages: null,
+        ratingNum: null,
+        categories,
+        coverUrl,
+        description: [summary, topicsText].filter(Boolean).join(' ') || 'Sin descripción disponible.',
+        isEs,
+        langLabel: formatLanguageLabel(languages),
+      };
+    });
+}
+
+export function deduplicateBooks(books) {
+  if (!Array.isArray(books) || !books.length) return [];
+
+  const winners = new Map();
+
+  for (const book of books) {
+    if (!book || !book.title) continue;
+    const normTitle = normalizeTextForDedupe(book.title).replace(/\s+/g, '');
+    if (!normTitle) continue;
+    const surname = extractFirstAuthorSurname(book.authors);
+    const key = surname ? `${normTitle}__${surname}` : normTitle;
+
+    if (!winners.has(key)) {
+      winners.set(key, book);
+      continue;
+    }
+
+    const currentBest = winners.get(key);
+    const bestScore = computeBookQualityScore(currentBest);
+    const nextScore = computeBookQualityScore(book);
+
+    if (nextScore > bestScore) {
+      winners.set(key, book);
+    } else if (nextScore === bestScore) {
+      const bestYear = parseNumericYear(currentBest.year);
+      const nextYear = parseNumericYear(book.year);
+      if (bestYear !== null && nextYear !== null && nextYear < bestYear) {
+        winners.set(key, book);
+      }
+    }
+  }
+
+  return Array.from(winners.values());
+}
+
+export async function fetchAllCatalogBooks(rawQuery, categoryFilter = '', page = 1) {
+  const startIndex = Math.max(0, (page - 1) * 12);
+  const sources = [
+    { name: 'Open Library', promise: fetchOpenLibraryBooks(rawQuery, categoryFilter, page) },
+    { name: 'Google Books', promise: fetchGoogleBooks(rawQuery, categoryFilter, startIndex) },
+    { name: 'Gutendex', promise: fetchGutendexBooks(rawQuery, page) },
+  ];
+
+  const settled = await Promise.allSettled(sources.map((s) => s.promise));
+  const combined = [];
+
+  settled.forEach((result, idx) => {
+    if (result.status === 'fulfilled' && Array.isArray(result.value)) {
+      combined.push(...result.value);
+    } else if (result.status === 'rejected') {
+      console.warn(`Fuente ${sources[idx].name} no disponible:`, result.reason);
+    }
+  });
+
+  return deduplicateBooks(combined);
+}

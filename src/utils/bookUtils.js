@@ -52,6 +52,43 @@ export function buildGoogleAiBookSearchUrl(title, authorsText) {
   return `https://www.google.com/search?udm=50&hl=es&q=${encodeURIComponent(promptText).replace(/%20/g, '+')}`;
 }
 
+export function normalizeAliasKey(text = '') {
+  return String(text || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+}
+
+export function findBookAliasEs(title, aliasesMap) {
+  if (!aliasesMap || typeof aliasesMap !== 'object') return null;
+  const key = normalizeAliasKey(title);
+  if (!key) return null;
+
+  if (Object.prototype.hasOwnProperty.call(aliasesMap, key)) {
+    return aliasesMap[key];
+  }
+
+  for (const entry of Object.values(aliasesMap)) {
+    if (!entry || typeof entry !== 'object') continue;
+    if (normalizeAliasKey(entry.en) === key || normalizeAliasKey(entry.es) === key) {
+      return entry;
+    }
+    if (Array.isArray(entry.aliases) && entry.aliases.some((alias) => normalizeAliasKey(alias) === key)) {
+      return entry;
+    }
+  }
+
+  return null;
+}
+
+export function buildGooglePdfSearchUrl(searchQuery) {
+  const cleanQuery = String(searchQuery || '').trim();
+  if (!cleanQuery) return 'https://www.google.com/';
+  return `https://www.google.com/search?q=${encodeURIComponent(cleanQuery)}`;
+}
+
 export function isSpanishEdition(langsInput) {
   const langs = Array.isArray(langsInput) ? langsInput.map((l) => String(l).toLowerCase()) : [];
   return langs.some((code) => code === 'spa' || code === 'es' || code.startsWith('es-'));

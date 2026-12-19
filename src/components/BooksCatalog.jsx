@@ -1,12 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PAGE_SIZE } from '../config/constants';
-import { fetchGoogleBooks, fetchOpenLibraryBooks } from '../services/booksApi';
+import bookAliasesEs from '../data/book_aliases_es.json';
+import {
+  deduplicateBooks,
+  fetchAllCatalogBooks,
+  fetchGoogleBooks,
+  fetchOpenLibraryBooks,
+} from '../services/booksApi';
 import { fetchAllTxtIndexes } from '../services/txtRepoService';
 import {
   buildBookFilename,
   buildGoogleAiBookSearchUrl,
+  buildGooglePdfSearchUrl,
+  findBookAliasEs,
   getSessionSpanishWord,
-  mergeBookLists,
   normalizeCategoryTag,
   pickRandomSpanishWord,
   saveSessionSpanishWord,
@@ -168,7 +175,6 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader, progress
   const [copiedKey, setCopiedKey] = useState('');
 
   const apiPageRef = useRef(1);
-  const googleStartRef = useRef(0);
   const catalogRef = useRef([]);
   const canFetchMoreRef = useRef(true);
   const isLoadingRef = useRef(false);
@@ -381,44 +387,24 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader, progress
     setIsLoading(true);
 
     const prevLen = catalogRef.current.length;
+    const sourceName = 'Open Library + Google Books + Gutendex';
     let batch = [];
-    let sourceName = 'Open Library';
 
     try {
-      batch = await fetchOpenLibraryBooks(q, cat, apiPageRef.current);
+      batch = await fetchAllCatalogBooks(q, cat, apiPageRef.current);
       apiPageRef.current += 1;
     } catch (err) {
-      console.warn('Open Library no disponible, usando Google Books:', err);
-    }
-
-    if (!batch.length) {
-      try {
-        batch = await fetchGoogleBooks(q, cat, googleStartRef.current);
-        googleStartRef.current += 12;
-        sourceName = 'Google Books';
-      } catch (err) {
-        console.error('Error al cargar libros:', err);
-      }
+      console.error('Error al cargar libros:', err);
     }
 
     if (!batch.length) {
       canFetchMoreRef.current = false;
       setCanFetchMore(false);
     } else {
-      let merged = mergeBookLists(catalogRef.current, batch);
+      const merged = deduplicateBooks([...catalogRef.current, ...batch]);
       if (merged.length === prevLen) {
-        try {
-          const extra = await fetchGoogleBooks(q, cat, googleStartRef.current);
-          googleStartRef.current += 12;
-          if (extra.length) merged = mergeBookLists(merged, extra);
-          else {
-            canFetchMoreRef.current = false;
-            setCanFetchMore(false);
-          }
-        } catch {
-          canFetchMoreRef.current = false;
-          setCanFetchMore(false);
-        }
+        canFetchMoreRef.current = false;
+        setCanFetchMore(false);
       }
       catalogRef.current = merged;
       setCatalog(merged);
@@ -436,7 +422,6 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader, progress
     setCatalog([]);
     setVisibleLimit(PAGE_SIZE);
     apiPageRef.current = 1;
-    googleStartRef.current = 0;
     canFetchMoreRef.current = true;
     setCanFetchMore(true);
     isLoadingRef.current = false;
@@ -488,7 +473,7 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader, progress
     }
 
     if (!isLoading && catalog.length > 0) {
-      updateStatusSummary('Open Library + Google Books', filteredBooks.length, visibleBooks, query, selectedCategory, minRating);
+      updateStatusSummary('Open Library + Google Books + Gutendex', filteredBooks.length, visibleBooks, query, selectedCategory, minRating);
     } else if (!isLoading && catalog.length === 0) {
       setStatusText('No se encontraron libros con esos filtros.');
     }
@@ -530,7 +515,7 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader, progress
     <section id="seccion-libros" className="scroll-mt-20 bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col gap-5">
       <div className="flex flex-col gap-1 border-b border-slate-800 pb-4">
         <span className="inline-block w-fit text-[11px] font-semibold uppercase tracking-wider text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 px-2.5 py-0.5 rounded-full mb-1">
-          Búsqueda Asistida con IA en Google • Open Library + Google Books • Repo TXT
+          Búsqueda Asistida con IA en Google • Open Library + Google Books • Gutendex
         </span>
         <h2 className="text-xl font-bold text-white">Catálogo de libros por búsqueda, categoría y rating</h2>
         <p className="text-xs sm:text-sm text-slate-400">
@@ -637,7 +622,13 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader, progress
         {visibleBooks.map((book, index) => {
           const cardKey = `${book.id || book.title}-${index}`;
           const txtEntry = findTxtEntry(book);
-          const googleAiUrl = buildGoogleAiBookSearchUrl(book.title, book.authors);
+          const aliasEntry = !txtEntry ? findBookAliasEs(book.title, bookAliasesEs) : null;
+          const pdfSearchUrl = aliasEntry
+            ? buildGooglePdfSearchUrl(aliasEntry.search_query || `${aliasEntry.es} filetype:pdf`)
+            : '';
+          const googleAiUrl = !txtEntry && !aliasEntry
+            ? buildGoogleAiBookSearchUrl(book.title, book.authors)
+            : '';
           const progressKey = getBookProgressKey(book);
           const rawProgress = savedProgressMap[progressKey] || (txtEntry?.id ? savedProgressMap[txtEntry.id] : null);
           const bookProgress = rawProgress ? computeProgressMetrics(rawProgress) : null;
@@ -647,6 +638,8 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader, progress
           const handleCardClick = () => {
             if (txtEntry) {
               onListenBookTxt?.(book, txtEntry.source);
+            } else if (aliasEntry) {
+              window.open(pdfSearchUrl, '_blank', 'noopener,noreferrer');
             } else {
               window.open(googleAiUrl, '_blank', 'noopener,noreferrer');
             }
@@ -762,9 +755,13 @@ export default function BooksCatalog({ onListenBookTxt, onBackToReader, progress
                     }`}>
                       ▶ Escuchar TXT
                     </span>
+                  ) : aliasEntry ? (
+                    <span className="text-sky-300 group-hover:text-sky-200 font-semibold shrink-0">
+                      Buscar PDF
+                    </span>
                   ) : (
                     <span className="text-indigo-300 group-hover:text-indigo-200 font-semibold shrink-0">
-                      IA + PDF ↗
+                      Buscar con IA
                     </span>
                   )}
                 </div>

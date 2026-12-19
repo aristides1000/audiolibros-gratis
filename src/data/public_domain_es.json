@@ -1,0 +1,786 @@
+[
+  {
+    "key": "7dejulio__galdos",
+    "title": "7 de julio",
+    "author": "Benito Pérez Galdós",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/18228"
+  },
+  {
+    "key": "asecretoagraviosecretavenganza__barca",
+    "title": "A secreto agravio, secreta venganza",
+    "author": "Pedro Calderón de la Barca",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/18821"
+  },
+  {
+    "key": "accidente__bazan",
+    "title": "Accidente",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/7104"
+  },
+  {
+    "key": "afectosdeodioyamor__barca",
+    "title": "Afectos de odio y amor",
+    "author": "Pedro Calderón de la Barca",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/21363"
+  },
+  {
+    "key": "agradecerynoamar__barca",
+    "title": "Agradecer y no amar",
+    "author": "Pedro Calderón de la Barca",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/55059"
+  },
+  {
+    "key": "amayaolosvascosenelsigloviii__villoslada",
+    "title": "Amaya o los vascos en el siglo VIII",
+    "author": "Francisco Navarro Villoslada",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/15494"
+  },
+  {
+    "key": "arrastrado__bazan",
+    "title": "Arrastrado",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/6554"
+  },
+  {
+    "key": "bailen__galdos",
+    "title": "Bailén",
+    "author": "Benito Pérez Galdós",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/18217"
+  },
+  {
+    "key": "balada__mistral",
+    "title": "Balada",
+    "author": "Gabriela Mistral",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/17685"
+  },
+  {
+    "key": "banquetedeboda__bazan",
+    "title": "Banquete de boda",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/11205"
+  },
+  {
+    "key": "cantaresgallegos__castro",
+    "title": "Cantares gallegos",
+    "author": "Rosalía de Castro",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/1685"
+  },
+  {
+    "key": "caperucitaroja__mistral",
+    "title": "Caperucita Roja",
+    "author": "Gabriela Mistral",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/17719"
+  },
+  {
+    "key": "catilinadramaencuatroactosyenverso__avellaneda",
+    "title": "Catilina: drama en cuatro actos y en verso",
+    "author": "Gertrudis Gómez de Avellaneda",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/16231"
+  },
+  {
+    "key": "cincosemanasenglobo__verne",
+    "title": "Cinco semanas en globo",
+    "author": "Julio Verne",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/23963"
+  },
+  {
+    "key": "comentariosrealesdelosincas__vega",
+    "title": "Comentarios Reales de los Incas",
+    "author": "Inca Garcilaso de la Vega",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/40633"
+  },
+  {
+    "key": "cuentosdeamor1898__bazan",
+    "title": "Cuentos de Amor (1898)",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/7122"
+  },
+  {
+    "key": "delatierraalaluna__verne",
+    "title": "De la Tierra a la Luna",
+    "author": "Julio Verne",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/27507"
+  },
+  {
+    "key": "dioses__bazan",
+    "title": "Dioses",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/6561"
+  },
+  {
+    "key": "donquijotedelamancha__cervantes",
+    "title": "Don Quijote de la Mancha",
+    "author": "Miguel de Cervantes",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/2904"
+  },
+  {
+    "key": "donaperfecta__galdos",
+    "title": "Doña Perfecta",
+    "author": "Benito Pérez Galdós",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/19472"
+  },
+  {
+    "key": "elcaciquedeturmequeleyendaamericana__avellaneda",
+    "title": "El Cacique de Turmequé: leyenda americana",
+    "author": "Gertrudis Gómez de Avellaneda",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/31739"
+  },
+  {
+    "key": "elcastigosinvenganza__vega",
+    "title": "El castigo sin venganza",
+    "author": "Lope de Vega",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/22906"
+  },
+  {
+    "key": "elcelosoextremeno__cervantes",
+    "title": "El celoso extremeño",
+    "author": "Miguel de Cervantes",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/1914"
+  },
+  {
+    "key": "elcoloquiodelosperros__cervantes",
+    "title": "El coloquio de los perros",
+    "author": "Miguel de Cervantes",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/18076"
+  },
+  {
+    "key": "elcondelucanor__manuel",
+    "title": "El conde Lucanor",
+    "author": "Don Juan Manuel",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/2775"
+  },
+  {
+    "key": "elcontratosocial__rousseau",
+    "title": "El contrato social",
+    "author": "Jean-Jacques Rousseau",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/23987"
+  },
+  {
+    "key": "elcuervo__poe",
+    "title": "El cuervo",
+    "author": "Edgar Allan Poe",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/111837"
+  },
+  {
+    "key": "elestudiantedesalamanca__espronceda",
+    "title": "El estudiante de Salamanca",
+    "author": "José de Espronceda",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/4732"
+  },
+  {
+    "key": "elgalandelamembrilla__vega",
+    "title": "El galán de la Membrilla",
+    "author": "Lope de Vega",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/54772"
+  },
+  {
+    "key": "ellicenciadovidriera__cervantes",
+    "title": "El licenciado vidriera",
+    "author": "Miguel de Cervantes",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/567"
+  },
+  {
+    "key": "elpajarraco__bazan",
+    "title": "El pajarraco",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/227332"
+  },
+  {
+    "key": "elsonardelrio__bazan",
+    "title": "El Sonar Del Río",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/6990"
+  },
+  {
+    "key": "electra__galdos",
+    "title": "Electra",
+    "author": "Benito Pérez Galdós",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/19238"
+  },
+  {
+    "key": "ensayos__montaigne",
+    "title": "Ensayos",
+    "author": "Michel de Montaigne",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/9093"
+  },
+  {
+    "key": "ensonacionesdelpaseantesolitario__rousseau",
+    "title": "Ensoñaciones del paseante solitario",
+    "author": "Jean-Jacques Rousseau",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/24057"
+  },
+  {
+    "key": "facundoocivilizacionybarbarieenlaspampasargentinas__sarmiento",
+    "title": "Facundo o civilización y barbarie en las pampas argentinas",
+    "author": "Domingo Faustino Sarmiento",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/29175"
+  },
+  {
+    "key": "fuenteovejuna__vega",
+    "title": "Fuenteovejuna",
+    "author": "Lope de Vega",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/20578"
+  },
+  {
+    "key": "historiasycuentosdegalicia__bazan",
+    "title": "Historias y cuentos de Galicia",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/18344"
+  },
+  {
+    "key": "instintivo__bazan",
+    "title": "Instintivo",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/11220"
+  },
+  {
+    "key": "inutil__bazan",
+    "title": "Inútil",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/23372"
+  },
+  {
+    "key": "kamasutra__vatsiaiana",
+    "title": "Kama sutra",
+    "author": "Vatsiaiana",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/27041"
+  },
+  {
+    "key": "laajorcadeoro__becquer",
+    "title": "La ajorca de oro",
+    "author": "Gustavo Adolfo Bécquer",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/10877"
+  },
+  {
+    "key": "laalmohada__bazan",
+    "title": "La almohada",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/6934"
+  },
+  {
+    "key": "labaronesadejouxleyendafundadaenunatradicionfrancesa__avellaneda",
+    "title": "La Baronesa de Joux: leyenda fundada en una tradición francesa",
+    "author": "Gertrudis Gómez de Avellaneda",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/31737"
+  },
+  {
+    "key": "lacabezaacomponer__bazan",
+    "title": "La cabeza a componer",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/23493"
+  },
+  {
+    "key": "lacelestina__rojas",
+    "title": "La Celestina",
+    "author": "Fernando de Rojas",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/22516"
+  },
+  {
+    "key": "ladebringas__galdos",
+    "title": "La de Bringas",
+    "author": "Benito Pérez Galdós",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/17286"
+  },
+  {
+    "key": "laespanolainglesa__cervantes",
+    "title": "La española inglesa",
+    "author": "Miguel de Cervantes",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/18580"
+  },
+  {
+    "key": "lafuerzadelasangre__cervantes",
+    "title": "La fuerza de la sangre",
+    "author": "Miguel de Cervantes",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/18063"
+  },
+  {
+    "key": "lagitanilla__cervantes",
+    "title": "La gitanilla",
+    "author": "Miguel de Cervantes",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/18058"
+  },
+  {
+    "key": "lagotadecera__bazan",
+    "title": "La Gota de Cera",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/7091"
+  },
+  {
+    "key": "lahoz__bazan",
+    "title": "La Hoz",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/6989"
+  },
+  {
+    "key": "lalocadelacasa__galdos",
+    "title": "La loca de la casa",
+    "author": "Benito Pérez Galdós",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/17417"
+  },
+  {
+    "key": "lamadrenaturaleza__bazan",
+    "title": "La madre naturaleza",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/17259"
+  },
+  {
+    "key": "lamujerarticulospublicadosenunperiodicoelanode1860ydedicadosporlaautoraalbellosexo__avellaneda",
+    "title": "La mujer: artículos publicados en un periódico el año de 1860, y dedicados por la autora al bello sexo",
+    "author": "Gertrudis Gómez de Avellaneda",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/31740"
+  },
+  {
+    "key": "laninadelaplata__vega",
+    "title": "La niña de la plata",
+    "author": "Lope de Vega",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/54752"
+  },
+  {
+    "key": "lasalvaciondedoncarmelo__bazan",
+    "title": "La salvación de don Carmelo",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/6977"
+  },
+  {
+    "key": "lasenoracornelia__cervantes",
+    "title": "La señora Cornelia",
+    "author": "Miguel de Cervantes",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/18073"
+  },
+  {
+    "key": "latribuna__bazan",
+    "title": "La Tribuna",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/239875"
+  },
+  {
+    "key": "laveladadelhelechooeldonativodeldiablonovela__avellaneda",
+    "title": "La velada del helecho o El donativo del diablo: novela",
+    "author": "Gertrudis Gómez de Avellaneda",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/17549"
+  },
+  {
+    "key": "laverguenza__bazan",
+    "title": "La vergüenza",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/23395"
+  },
+  {
+    "key": "lavidaderubendario__dario",
+    "title": "La vida de Rubén Darío",
+    "author": "Rubén Darío",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/16977"
+  },
+  {
+    "key": "lavidadelbuscon__quevedo",
+    "title": "La vida del Buscón",
+    "author": "Francisco de Quevedo",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/19388"
+  },
+  {
+    "key": "lavidaessueno__barca",
+    "title": "La vida es sueño",
+    "author": "Pedro Calderón de la Barca",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/17554"
+  },
+  {
+    "key": "lascutres__bazan",
+    "title": "Las cutres",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/11217"
+  },
+  {
+    "key": "lasdosdoncellas__cervantes",
+    "title": "Las dos doncellas",
+    "author": "Miguel de Cervantes",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/18072"
+  },
+  {
+    "key": "lasespinas__bazan",
+    "title": "Las espinas",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/23495"
+  },
+  {
+    "key": "lasfundaciones__jesus",
+    "title": "Las Fundaciones",
+    "author": "Teresa de Jesús",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/30400"
+  },
+  {
+    "key": "lassemanasdeljardin__cervantes",
+    "title": "Las semanas del jardín",
+    "author": "Miguel de Cervantes",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/829"
+  },
+  {
+    "key": "loscienmilhijosdesanluis__galdos",
+    "title": "Los cien mil hijos de San Luis",
+    "author": "Benito Pérez Galdós",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/18229"
+  },
+  {
+    "key": "losdemanana__bazan",
+    "title": "Los de mañana",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/11222"
+  },
+  {
+    "key": "losempenosdeunacasa__cruz",
+    "title": "Los empeños de una casa",
+    "author": "Juana Inés de la Cruz",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/20805"
+  },
+  {
+    "key": "losenemigosdelamujer__ibanez",
+    "title": "Los enemigos de la mujer",
+    "author": "Vicente Blasco Ibáñez",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/32063"
+  },
+  {
+    "key": "losnoviosdepastaflora__bazan",
+    "title": "Los novios de pastaflora",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/11224"
+  },
+  {
+    "key": "losojosverdes__becquer",
+    "title": "Los ojos verdes",
+    "author": "Gustavo Adolfo Bécquer",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/10879"
+  },
+  {
+    "key": "lostrabajosdejacob__vega",
+    "title": "Los trabajos de Jacob",
+    "author": "Lope de Vega",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/22244"
+  },
+  {
+    "key": "munioalfonsodramatragicooriginalencuatroactosyenverso__avellaneda",
+    "title": "Munio Alfonso: drama trágico original en cuatro actos y en verso",
+    "author": "Gertrudis Gómez de Avellaneda",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/16226"
+  },
+  {
+    "key": "narvaez__galdos",
+    "title": "Narváez",
+    "author": "Benito Pérez Galdós",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/18727"
+  },
+  {
+    "key": "naturalezaiii__mistral",
+    "title": "Naturaleza III",
+    "author": "Gabriela Mistral",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/17718"
+  },
+  {
+    "key": "navidaddelobos__bazan",
+    "title": "Navidad de lobos",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/23359"
+  },
+  {
+    "key": "novelasejemplares__cervantes",
+    "title": "Novelas ejemplares",
+    "author": "Miguel de Cervantes",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/18576"
+  },
+  {
+    "key": "numancia__cervantes",
+    "title": "Numancia",
+    "author": "Miguel de Cervantes",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/18079"
+  },
+  {
+    "key": "otroanito__bazan",
+    "title": "Otro añito",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/23392"
+  },
+  {
+    "key": "plateroyyo__jimenez",
+    "title": "Platero y yo",
+    "author": "Juan Ramón Jiménez",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/126744"
+  },
+  {
+    "key": "prosasprofanasyotrospoemas__dario",
+    "title": "Prosas profanas y otros poemas",
+    "author": "Rubén Darío",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/19952"
+  },
+  {
+    "key": "quevenganaqui__bazan",
+    "title": "Que vengan aquí...",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/23038"
+  },
+  {
+    "key": "quientodoloquiere__vega",
+    "title": "Quien todo lo quiere",
+    "author": "Lope de Vega",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/2389"
+  },
+  {
+    "key": "rimas__becquer",
+    "title": "Rimas",
+    "author": "Gustavo Adolfo Bécquer",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/2777"
+  },
+  {
+    "key": "rinconeteycortadillo__cervantes",
+    "title": "Rinconete y Cortadillo",
+    "author": "Miguel de Cervantes",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/66"
+  },
+  {
+    "key": "romaabrasada__vega",
+    "title": "Roma abrasada",
+    "author": "Lope de Vega",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/22366"
+  },
+  {
+    "key": "sab__avellaneda",
+    "title": "Sab",
+    "author": "Gertrudis Gómez de Avellaneda",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/17344"
+  },
+  {
+    "key": "sauldramabiblicoencuatroactosyenverso__avellaneda",
+    "title": "Saúl: drama bíblico en cuatro actos y en verso",
+    "author": "Gertrudis Gómez de Avellaneda",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/16229"
+  },
+  {
+    "key": "sinpasion__bazan",
+    "title": "Sin pasión",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/23434"
+  },
+  {
+    "key": "tierrabaja__guimera",
+    "title": "Tierra baja",
+    "author": "Ángel Guimerá",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/16603"
+  },
+  {
+    "key": "tormento__galdos",
+    "title": "Tormento",
+    "author": "Benito Pérez Galdós",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/17287"
+  },
+  {
+    "key": "unsistema__bazan",
+    "title": "Un sistema",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/23404"
+  },
+  {
+    "key": "unsonetomemandahacerviolante__vega",
+    "title": "Un soneto me manda hacer Violante",
+    "author": "Lope de Vega",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/23009"
+  },
+  {
+    "key": "unviajedenovios__bazan",
+    "title": "Un viaje de novios",
+    "author": "Emilia Pardo Bazán",
+    "source": "bvmc_wikidata",
+    "language": "es",
+    "url": "https://www.cervantesvirtual.com/obra/11201"
+  }
+]
