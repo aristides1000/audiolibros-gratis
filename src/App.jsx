@@ -266,7 +266,7 @@ export default function App() {
       requestAnimationFrame(() => {
         if (pauseBtnRef.current && !pauseBtnRef.current.disabled) {
           pendingFocusPauseRef.current = false;
-          pauseBtnRef.current.focus();
+          pauseBtnRef.current.focus({ preventScroll: true });
         }
       });
     }
@@ -333,7 +333,7 @@ export default function App() {
     if (engine.startSpeech(null, textRef.current, cursorOverride)) {
       requestPauseFocus();
     } else {
-      textareaRef.current?.focus();
+      textareaRef.current?.focus({ preventScroll: true });
     }
   }, [engine, requestPauseFocus]);
 
@@ -509,6 +509,8 @@ export default function App() {
       engine.hasValidCursorRef.current = false;
       engine.clearHighlight();
       saveState();
+      if (textareaRef.current) textareaRef.current.scrollTop = 0;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
       alert('No se pudo acceder al portapapeles. Usa Ctrl+V dentro del cuadro de texto.');
     }
@@ -525,7 +527,11 @@ export default function App() {
     engine.lastReadOffsetRef.current = 0;
     engine.hasValidCursorRef.current = false;
     saveState();
-    textareaRef.current?.focus();
+    if (textareaRef.current) {
+      textareaRef.current.scrollTop = 0;
+      textareaRef.current.focus({ preventScroll: true });
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [engine, resetLocalProgress, saveState]);
 
   const handleClearPasteRead = useCallback(async () => {
@@ -547,21 +553,23 @@ export default function App() {
       setText(cleaned);
       textRef.current = cleaned;
       saveState();
+      if (textareaRef.current) textareaRef.current.scrollTop = 0;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       if (cleaned.trim()) {
         if (engine.startSpeech(null, cleaned, 0)) requestPauseFocus();
       } else {
-        textareaRef.current?.focus();
+        textareaRef.current?.focus({ preventScroll: true });
       }
     } catch {
       alert('No se pudo acceder al portapapeles. Usa Ctrl+V dentro del cuadro de texto.');
-      textareaRef.current?.focus();
+      textareaRef.current?.focus({ preventScroll: true });
     }
   }, [engine, requestPauseFocus, resetLocalProgress, saveState]);
 
   const handleOpenMp3Modal = useCallback(() => {
     if (!isWindowsOS()) return;
     if (!textRef.current.trim()) {
-      textareaRef.current?.focus();
+      textareaRef.current?.focus({ preventScroll: true });
       return;
     }
     if (!navigator.mediaDevices?.getDisplayMedia) {
@@ -629,7 +637,7 @@ export default function App() {
       pendingFocusPauseRef.current = false;
       requestAnimationFrame(() => {
         if (pauseBtnRef.current && !pauseBtnRef.current.disabled) {
-          pauseBtnRef.current.focus();
+          pauseBtnRef.current.focus({ preventScroll: true });
         }
       });
     }
