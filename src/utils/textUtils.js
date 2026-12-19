@@ -127,3 +127,44 @@ export async function copyTextToClipboard(text) {
     return false;
   }
 }
+
+export function formatDictatedSpanish(rawText) {
+  let text = String(rawText || '').trim().replace(/\s+/g, ' ');
+  if (!text) return '';
+
+  // Coma después de saludos o muletillas al inicio si no la tienen
+  text = text.replace(
+    /^(hola|buenos días|buenas tardes|buenas noches|oye|mira|bueno|disculpa|perdón)\s+(?=[a-záéíóúüñ¿])/i,
+    (match) => `${match.trim()}, `
+  );
+
+  // Detectar preguntas comunes sin signos de interrogación
+  const questionPattern =
+    /(?:^|[.,!]\s+|\s+)(cómo estás|cómo te va|cómo funciona|qué tal|qué hora es|qué haces|qué es|qué opinas|dónde está|dónde queda|cuándo es|cuál es|quién es|por qué|para qué|cuánto cuesta|puedes|tienes|sabes|quieres)(?:\s+[^.?!]*)?$/i;
+
+  if (!text.includes('?')) {
+    text = text.replace(questionPattern, (match) => {
+      const lead = match.match(/^(?:[.,!]\s+|\s+)?/)?.[0] || '';
+      const body = match.slice(lead.length).trim();
+      const capitalized = body.charAt(0).toUpperCase() + body.slice(1);
+      if (lead.includes(',')) {
+        return `, ¿${body}?`;
+      }
+      return `${lead}${lead.includes('.') || lead.includes('!') ? '' : lead ? ' ' : ''}¿${capitalized}?`;
+    });
+  }
+
+  // Capitalizar primera letra al inicio y después de . ! ?
+  text = text.replace(/(^|[.!?]\s+|¿)([a-záéíóúüñ])/g, (_, prefix, char) => {
+    if (prefix === '¿') return `¿${char}`;
+    return `${prefix}${char.toUpperCase()}`;
+  });
+  text = text.replace(/^¿([a-záéíóúüñ])/, (_, c) => `¿${c.toUpperCase()}`);
+
+  // Punto final si no termina en signo de cierre
+  if (!/[.!?…]$/.test(text)) {
+    text += '.';
+  }
+
+  return text;
+}

@@ -28,7 +28,7 @@ import {
   loadAllBookProgress,
   saveBookProgressEntry,
 } from './utils/progressUtils';
-import { cleanTextForTTS, copyTextToClipboard, isWindowsOS, joinDictatedText } from './utils/textUtils';
+import { cleanTextForTTS, copyTextToClipboard, formatDictatedSpanish, isWindowsOS, joinDictatedText } from './utils/textUtils';
 
 function loadSavedState() {
   try {
@@ -85,6 +85,8 @@ export default function App() {
   );
 
   const textareaRef = useRef(null);
+  const speakBtnRef = useRef(null);
+  const recordBtnRef = useRef(null);
   const pauseBtnRef = useRef(null);
   const pendingFocusPauseRef = useRef(false);
   const textRef = useRef(text);
@@ -307,10 +309,10 @@ export default function App() {
     const shouldSuppressCopy = suppressCopyOnStopRef.current;
     suppressCopyOnStopRef.current = false;
 
-    const trimmed = String(combinedTranscript || '').trim();
-    if (!trimmed) return;
+    const formatted = formatDictatedSpanish(combinedTranscript);
+    if (!formatted) return;
 
-    const nextText = joinDictatedText(baseTextBeforeDictationRef.current, trimmed);
+    const nextText = joinDictatedText(baseTextBeforeDictationRef.current, formatted);
     setText(nextText);
     textRef.current = nextText;
     engineRef.current.pendingCursorPosRef.current = nextText.length;
@@ -366,7 +368,25 @@ export default function App() {
     setMode(nextMode);
     modeRef.current = nextMode;
     saveState();
+
+    requestAnimationFrame(() => {
+      if (nextMode === 'stt') {
+        if (recordBtnRef.current && !recordBtnRef.current.disabled) {
+          recordBtnRef.current.focus();
+        }
+      } else {
+        if (pauseBtnRef.current && !pauseBtnRef.current.disabled) {
+          pauseBtnRef.current.focus();
+        } else if (speakBtnRef.current && !speakBtnRef.current.disabled) {
+          speakBtnRef.current.focus();
+        }
+      }
+    });
   }, [saveState, stt]);
+
+  const handleToggleMode = useCallback(() => {
+    handleChangeMode(modeRef.current === 'tts' ? 'stt' : 'tts');
+  }, [handleChangeMode]);
 
   const requestPauseFocus = useCallback(() => {
     pendingFocusPauseRef.current = true;
@@ -815,44 +835,6 @@ export default function App() {
 
       <main id="top" className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
         <div className={activeView === 'reader' ? 'flex flex-col gap-4' : 'hidden'}>
-          <div className="flex items-center justify-between gap-3">
-            <div
-              role="tablist"
-              aria-label="Modo de voz"
-              className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-900 border border-slate-800 shadow-sm"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === 'tts'}
-                onClick={() => handleChangeMode('tts')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                  mode === 'tts'
-                    ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-900/50'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/80'
-                }`}
-              >
-                Texto a voz
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === 'stt'}
-                onClick={() => handleChangeMode('stt')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
-                  mode === 'stt'
-                    ? stt.isListening
-                      ? 'bg-rose-600 text-white shadow-sm shadow-rose-900/50'
-                      : 'bg-indigo-600 text-white shadow-sm shadow-indigo-900/50'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/80'
-                }`}
-              >
-                {stt.isListening && <span className="w-2 h-2 rounded-full bg-white animate-ping" />}
-                <span>Voz a texto</span>
-              </button>
-            </div>
-          </div>
-
           {mode === 'tts' && activeBook && (
             <div
               className={`rounded-2xl px-4 py-3.5 shadow-lg flex flex-wrap items-center justify-between gap-3 border transition ${
@@ -954,6 +936,7 @@ export default function App() {
 
           <EditorPanel
             mode={mode}
+            onToggleMode={handleToggleMode}
             text={text}
             onTextChange={handleTextChange}
             textareaRef={textareaRef}
@@ -988,10 +971,12 @@ export default function App() {
             interimTranscript={stt.interimTranscript}
             sttError={stt.error}
             copiedNotice={copiedNotice}
+            recordBtnRef={recordBtnRef}
             onToggleListening={handleToggleDictation}
             onCopyText={handleCopyCurrentText}
             controlsRow={
               <ControlsPanel
+                speakBtnRef={speakBtnRef}
                 pauseBtnRef={pauseBtnRef}
                 isPlaying={engine.isPlaying}
                 isPaused={engine.isPaused}

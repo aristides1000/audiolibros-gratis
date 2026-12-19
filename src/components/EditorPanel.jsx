@@ -6,6 +6,7 @@ import { cleanTextForTTS, escapeHTML } from '../utils/textUtils';
 
 export default function EditorPanel({
   mode = 'tts',
+  onToggleMode,
   text,
   onTextChange,
   textareaRef,
@@ -37,6 +38,7 @@ export default function EditorPanel({
   interimTranscript = '',
   sttError = '',
   copiedNotice = false,
+  recordBtnRef,
   onToggleListening,
   onCopyText,
 }) {
@@ -176,6 +178,45 @@ export default function EditorPanel({
       <div className="border-b border-slate-800 bg-slate-900/50">
         <div className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
+          <div
+            role="tablist"
+            aria-label="Modo de voz"
+            className="relative inline-grid grid-cols-2 items-center p-0.5 rounded-lg bg-slate-950/80 border border-slate-700/80 select-none shrink-0"
+          >
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-md transition-transform duration-200 ease-out shadow-sm ${
+                isSttMode
+                  ? isListening
+                    ? 'translate-x-full bg-rose-600'
+                    : 'translate-x-full bg-emerald-600'
+                  : 'translate-x-0 bg-indigo-600'
+              }`}
+            />
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!isSttMode}
+              onClick={() => isSttMode && onToggleMode()}
+              className={`relative z-10 px-2.5 py-1 text-xs font-medium rounded-md transition-colors flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap ${
+                !isSttMode ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <span>Texto a voz</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={isSttMode}
+              onClick={() => !isSttMode && onToggleMode()}
+              className={`relative z-10 px-2.5 py-1 text-xs font-medium rounded-md transition-colors flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap ${
+                isSttMode ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <span>Voz a texto</span>
+            </button>
+          </div>
+
           <div className="flex items-center gap-1 bg-slate-800 border border-slate-700 rounded-lg px-1.5 py-1 text-xs text-slate-300">
             <button type="button" title="Reducir tamaño de fuente" onClick={() => onChangeFontSize(fontSize - 2)} className="w-6 h-6 rounded hover:bg-slate-700 text-slate-200 font-semibold flex items-center justify-center transition cursor-pointer">
               A−
@@ -393,6 +434,7 @@ export default function EditorPanel({
           <div className="px-4 py-2.5 bg-slate-900/90 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex flex-wrap items-center gap-2">
               <button
+                ref={recordBtnRef}
                 type="button"
                 disabled={!isSttSupported}
                 onClick={onToggleListening}

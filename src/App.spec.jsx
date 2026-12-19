@@ -139,15 +139,15 @@ describe('App', () => {
     expect(textarea).toHaveValue('Hola desde voz');
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)).text).toBe('Hola desde voz');
 
-    // Segundo Enter: detener, volcar transcripción final+interim, guardar y copiar
+    // Segundo Enter: detener, volcar transcripción final+interim formateada, guardar y copiar
     await act(async () => {
       fireEvent.keyDown(textarea, { key: 'Enter' });
     });
 
     expect(rec.stop).toHaveBeenCalledTimes(1);
-    expect(textarea).toHaveValue('Hola desde voz en prueba');
-    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)).text).toBe('Hola desde voz en prueba');
-    expect(writeText).toHaveBeenCalledWith('Hola desde voz en prueba');
+    expect(textarea).toHaveValue('Hola, desde voz en prueba.');
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)).text).toBe('Hola, desde voz en prueba.');
+    expect(writeText).toHaveBeenCalledWith('Hola, desde voz en prueba.');
 
     await waitFor(() => {
       expect(screen.getByRole('status')).toHaveTextContent(/Texto copiado/i);
@@ -191,7 +191,7 @@ describe('App', () => {
       fireEvent.keyDown(textarea, { key: 'Enter' });
     });
 
-    expect(writeText).toHaveBeenCalledWith('Copia con fallback');
+    expect(writeText).toHaveBeenCalledWith('Copia con fallback.');
     expect(execCommand).toHaveBeenCalledWith('copy');
     await waitFor(() => {
       expect(screen.getByRole('status')).toHaveTextContent(/Texto copiado/i);

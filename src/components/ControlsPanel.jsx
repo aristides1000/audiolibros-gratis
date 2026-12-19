@@ -1,6 +1,7 @@
 import { isWindowsOS } from '../utils/textUtils';
 
 export default function ControlsPanel({
+  speakBtnRef,
   pauseBtnRef,
   isPlaying,
   isPaused,
@@ -25,6 +26,7 @@ export default function ControlsPanel({
       {/* Botones de reproducción */}
       <div className="flex items-center gap-1 shrink-0">
         <button
+          ref={speakBtnRef}
           type="button"
           onClick={onSpeak}
           title="Enviar / Leer"
