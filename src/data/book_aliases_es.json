@@ -211,6 +211,84 @@
     ],
     "search_query": "Como piensa el hombre filetype:pdf"
   },
+  "babbitt": {
+    "en": "Babbitt",
+    "es": "Babbitt",
+    "aliases": [
+      "Babbitt"
+    ],
+    "search_query": "Babbitt filetype:pdf"
+  },
+  "barchester_towers": {
+    "en": "Barchester Towers",
+    "es": "Las torres de Barchester",
+    "aliases": [
+      "Las torres de Barchester",
+      "Barchester Towers"
+    ],
+    "search_query": "Las torres de Barchester filetype:pdf"
+  },
+  "basil": {
+    "en": "Basil",
+    "es": "Basil",
+    "aliases": [
+      "Basil"
+    ],
+    "search_query": "Basil Wilkie Collins filetype:pdf"
+  },
+  "baum_s_american_fairy_tales": {
+    "en": "Baum's American Fairy Tales",
+    "es": "Cuentos de hadas americanos de Baum",
+    "aliases": [
+      "Cuentos de hadas americanos de Baum",
+      "Cuentos de hadas americanos"
+    ],
+    "search_query": "Cuentos de hadas americanos de Baum filetype:pdf"
+  },
+  "bill": {
+    "en": "Bill",
+    "es": "Proyecto de ley",
+    "aliases": [
+      "Proyecto de ley"
+    ],
+    "search_query": "Proyecto de ley filetype:pdf"
+  },
+  "black_beauty": {
+    "en": "Black Beauty",
+    "es": "Bellezas Negras",
+    "aliases": [
+      "Bellezas Negras",
+      "Black Beauty",
+      "El potro negro"
+    ],
+    "search_query": "Bellezas Negras filetype:pdf"
+  },
+  "bleak_house": {
+    "en": "Bleak House",
+    "es": "Casa desolada",
+    "aliases": [
+      "Casa desolada",
+      "Casa sombría"
+    ],
+    "search_query": "Casa desolada filetype:pdf"
+  },
+  "book_of_common_prayer": {
+    "en": "Book of Common Prayer",
+    "es": "Libro de oración común",
+    "aliases": [
+      "Libro de oración común"
+    ],
+    "search_query": "Libro de oración común filetype:pdf"
+  },
+  "bram_stoker_s_dracula_omnibus": {
+    "en": "Bram Stoker's Dracula Omnibus",
+    "es": "Drácula Omnibus",
+    "aliases": [
+      "Drácula Omnibus",
+      "Drácula de Bram Stoker Omnibus"
+    ],
+    "search_query": "Drácula Omnibus filetype:pdf"
+  },
   "brave_new_world": {
     "en": "Brave New World",
     "es": "Un mundo feliz",
@@ -218,6 +296,16 @@
       "Un mundo feliz"
     ],
     "search_query": "Un mundo feliz filetype:pdf"
+  },
+  "burning_daylight": {
+    "en": "Burning Daylight",
+    "es": "A fuego lento",
+    "aliases": [
+      "A fuego lento",
+      "Burning Daylight",
+      "El fulgor del día"
+    ],
+    "search_query": "A fuego lento Jack London filetype:pdf"
   },
   "crime_and_punishment": {
     "en": "Crime and Punishment",
