@@ -346,16 +346,16 @@ export default function EditorPanel({
         </div>
       </div>
 
-      {/* Panel visual de progreso por bloques */}
+      {/* Panel unificado de progreso, métricas y estado de lectura */}
       <div
-        className={`px-5 py-3.5 border-t flex flex-col gap-2.5 ${
+        className={`px-5 py-3 border-t flex flex-col gap-2.5 ${
           isBookCompleted
             ? 'bg-amber-950/35 border-amber-400/50'
             : 'bg-slate-950/80 border-slate-800'
         }`}
       >
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="flex items-baseline gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
             <span
               className={`text-2xl sm:text-3xl font-extrabold tabular-nums leading-none ${
                 isBookCompleted ? 'text-amber-300' : 'text-emerald-400'
@@ -363,21 +363,50 @@ export default function EditorPanel({
             >
               {pct}%
             </span>
-            <div className="flex flex-col">
-              <span className="text-xs font-bold text-white">
-                {isBookCompleted
-                  ? '★ Libro completado al 100%'
-                  : isCompletedNow
-                    ? 'Lectura finalizada'
-                    : hasActiveBook
-                      ? 'Progreso real de lectura'
-                      : 'Progreso del texto'}
-              </span>
-              <span className="text-[11px] text-slate-300">
-                {totalSegments > 0
-                  ? `Bloque actual: ${currentBlockIdx + 1}/${totalSegments} • Completados: ${completedBlocks} • Faltan: ${remainingBlocks}`
-                  : 'Carga un libro o pega un texto para seguir tu progreso.'}
-              </span>
+            <div className="flex flex-col gap-0.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-bold text-white">
+                  {isBookCompleted
+                    ? '★ Libro completado al 100%'
+                    : isCompletedNow
+                      ? 'Lectura finalizada'
+                      : hasActiveBook
+                        ? 'Progreso real de lectura'
+                        : 'Progreso del texto'}
+                </span>
+                <span
+                  className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${
+                    isBookCompleted
+                      ? 'bg-amber-400/15 border-amber-400/40 text-amber-200'
+                      : 'bg-indigo-500/10 border-indigo-500/30 text-indigo-300'
+                  }`}
+                >
+                  {chunkIndicator}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-300">
+                <span>
+                  {totalSegments > 0
+                    ? `Bloque ${currentBlockIdx + 1}/${totalSegments} • Completados: ${completedBlocks} • Faltan: ${remainingBlocks}`
+                    : 'Carga un libro o pega un texto para seguir tu progreso.'}
+                </span>
+                <span className="text-slate-600 hidden sm:inline">|</span>
+                <span className="text-slate-400">
+                  <strong className="text-slate-200 font-medium tabular-nums">{text.length.toLocaleString('es-ES')}</strong> car.
+                </span>
+                <span className="text-slate-600">•</span>
+                <span className="text-slate-400">
+                  <strong className="text-slate-200 font-medium tabular-nums">{wordCount.toLocaleString('es-ES')}</strong> palabras
+                </span>
+                {text.length > 0 && (
+                  <>
+                    <span className="text-slate-600">•</span>
+                    <span className="text-indigo-300/90 tabular-nums">
+                      {blocksPreview} bloque(s) desde cursor (máx. {chunkMaxChars} car.)
+                    </span>
+                  </>
+                )}
+              </div>
             </div>
           </div>
 
@@ -409,7 +438,7 @@ export default function EditorPanel({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-label={`Progreso de lectura: ${pct}%`}
-          className="w-full h-3.5 rounded-lg bg-slate-900 border border-slate-700/80 p-0.5 flex items-stretch gap-[1px] overflow-hidden"
+          className="w-full h-3 rounded-lg bg-slate-900 border border-slate-700/80 p-0.5 flex items-stretch gap-[1px] overflow-hidden"
         >
           {totalSegments > 0 ? (
             Array.from({ length: totalSegments }, (_, idx) => {
@@ -438,19 +467,6 @@ export default function EditorPanel({
           ) : (
             <div className="w-full h-full rounded bg-slate-800/80" />
           )}
-        </div>
-      </div>
-
-      <div className="px-5 py-2.5 bg-slate-950/60 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-        <div className="flex flex-wrap items-center gap-4">
-          <span><strong className="text-slate-200 font-medium">{text.length.toLocaleString('es-ES')}</strong> caracteres</span>
-          <span><strong className="text-slate-200 font-medium">{wordCount.toLocaleString('es-ES')}</strong> palabras</span>
-          {text.length > 0 && (
-            <span className="text-indigo-300/90">{blocksPreview} bloque(s) desde cursor (máx. {chunkMaxChars} car./bloque)</span>
-          )}
-        </div>
-        <div className={isBookCompleted ? 'text-amber-300 font-bold' : 'text-indigo-400 font-medium'}>
-          {chunkIndicator}
         </div>
       </div>
     </section>
