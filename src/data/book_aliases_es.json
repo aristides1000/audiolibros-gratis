@@ -2830,6 +2830,40 @@
     ],
     "search_query": "Libro de rompecabezas de Sudoku filetype:pdf"
   },
+  "the_adventures_of_sherlock_holmes_12_stories": {
+    "en": "The Adventures of Sherlock Holmes",
+    "es": "Las aventuras de Sherlock Holmes",
+    "aliases": [
+      "Las aventuras de Sherlock Holmes"
+    ],
+    "search_query": "Las aventuras de Sherlock Holmes filetype:pdf"
+  },
+  "the_adventures_of_tom_sawyer": {
+    "en": "The Adventures of Tom Sawyer",
+    "es": "Las aventuras de Tom Sawyer",
+    "aliases": [
+      "Las aventuras de Tom Sawyer"
+    ],
+    "search_query": "Las aventuras de Tom Sawyer filetype:pdf"
+  },
+  "the_art_of_war": {
+    "en": "The Art of War",
+    "es": "El arte de la guerra",
+    "aliases": [
+      "El arte de la guerra"
+    ],
+    "search_query": "El arte de la guerra filetype:pdf"
+  },
+  "the_call_of_the_wild": {
+    "en": "The Call of the Wild",
+    "es": "La llamada de lo salvaje",
+    "aliases": [
+      "La llamada de lo salvaje",
+      "El llamado de la selva",
+      "La llamada de la selva"
+    ],
+    "search_query": "La llamada de lo salvaje filetype:pdf"
+  },
   "the_catcher_in_the_rye": {
     "en": "The Catcher in the Rye",
     "es": "El guardián entre el centeno",
@@ -2847,6 +2881,15 @@
     ],
     "search_query": "El conde de Montecristo filetype:pdf"
   },
+  "the_devotional_bible_for_dads": {
+    "en": "The Devotional Bible for Dads",
+    "es": "La Biblia devocional para papás",
+    "aliases": [
+      "La Biblia devocional para papás",
+      "Biblia devocional para padres"
+    ],
+    "search_query": "La Biblia devocional para papás filetype:pdf"
+  },
   "the_great_gatsby": {
     "en": "The Great Gatsby",
     "es": "El gran Gatsby",
@@ -2854,6 +2897,24 @@
       "El gran Gatsby"
     ],
     "search_query": "El gran Gatsby filetype:pdf"
+  },
+  "the_hound_of_the_baskervilles": {
+    "en": "The Hound of the Baskervilles",
+    "es": "El sabueso de los Baskerville",
+    "aliases": [
+      "El sabueso de los Baskerville",
+      "El perro de los Baskerville"
+    ],
+    "search_query": "El sabueso de los Baskerville filetype:pdf"
+  },
+  "the_legend_of_sleepy_hollow": {
+    "en": "The Legend of Sleepy Hollow",
+    "es": "La leyenda de Sleepy Hollow",
+    "aliases": [
+      "La leyenda de Sleepy Hollow",
+      "La leyenda de Sleepy Hollow y otros cuentos"
+    ],
+    "search_query": "La leyenda de Sleepy Hollow filetype:pdf"
   },
   "the_little_prince": {
     "en": "The Little Prince",
@@ -2870,6 +2931,32 @@
       "El Señor de los Anillos"
     ],
     "search_query": "El Señor de los Anillos filetype:pdf"
+  },
+  "the_man_who_was_thursday": {
+    "en": "The Man Who Was Thursday",
+    "es": "El hombre que fue Jueves",
+    "aliases": [
+      "El hombre que fue Jueves",
+      "El hombre que fue jueves"
+    ],
+    "search_query": "El hombre que fue Jueves filetype:pdf"
+  },
+  "the_moonstone": {
+    "en": "The Moonstone",
+    "es": "La piedra lunar",
+    "aliases": [
+      "La piedra lunar"
+    ],
+    "search_query": "La piedra lunar filetype:pdf"
+  },
+  "the_mysterious_affair_at_styles": {
+    "en": "The Mysterious Affair at Styles",
+    "es": "El misterioso caso de Styles",
+    "aliases": [
+      "El misterioso caso de Styles",
+      "El misterioso asunto de Styles"
+    ],
+    "search_query": "El misterioso caso de Styles filetype:pdf"
   },
   "the_odyssey": {
     "en": "The Odyssey",
@@ -2888,6 +2975,111 @@
     ],
     "search_query": "El retrato de Dorian Gray filetype:pdf"
   },
+  "the_prince": {
+    "en": "The Prince",
+    "es": "El príncipe",
+    "aliases": [
+      "El príncipe"
+    ],
+    "search_query": "El príncipe filetype:pdf"
+  },
+  "the_railway_children": {
+    "en": "The Railway Children",
+    "es": "Los chicos del ferrocarril",
+    "aliases": [
+      "Los chicos del ferrocarril",
+      "Los niños del tren"
+    ],
+    "search_query": "Los chicos del ferrocarril filetype:pdf"
+  },
+  "the_scarlet_letter": {
+    "en": "The Scarlet Letter",
+    "es": "La letra escarlata",
+    "aliases": [
+      "La letra escarlata",
+      "La letra roja"
+    ],
+    "search_query": "La letra escarlata filetype:pdf"
+  },
+  "the_secret_garden": {
+    "en": "The Secret Garden",
+    "es": "El jardín secreto",
+    "aliases": [
+      "El jardín secreto"
+    ],
+    "search_query": "El jardín secreto filetype:pdf"
+  },
+  "the_sign_of_four": {
+    "en": "The Sign of the Four",
+    "es": "El signo de los cuatro",
+    "aliases": [
+      "El signo de los cuatro",
+      "El signo de los 4"
+    ],
+    "search_query": "El signo de los cuatro filetype:pdf"
+  },
+  "the_taming_of_the_shrew": {
+    "en": "The Taming of the Shrew",
+    "es": "La fierecilla domada",
+    "aliases": [
+      "La fierecilla domada",
+      "La doma de la bravía"
+    ],
+    "search_query": "La fierecilla domada filetype:pdf"
+  },
+  "the_thirty_nine_steps": {
+    "en": "The Thirty-Nine Steps",
+    "es": "Los treinta y nueve escalones",
+    "aliases": [
+      "Los treinta y nueve escalones",
+      "Los 39 escalones"
+    ],
+    "search_query": "Los treinta y nueve escalones filetype:pdf"
+  },
+  "the_time_machine": {
+    "en": "The Time Machine",
+    "es": "La máquina del tiempo",
+    "aliases": [
+      "La máquina del tiempo"
+    ],
+    "search_query": "La máquina del tiempo filetype:pdf"
+  },
+  "the_wind_in_the_willows": {
+    "en": "The Wind in the Willows",
+    "es": "El viento en los sauces",
+    "aliases": [
+      "El viento en los sauces"
+    ],
+    "search_query": "El viento en los sauces filetype:pdf"
+  },
+  "the_wonderful_wizard_of_oz": {
+    "en": "The Wonderful Wizard of Oz",
+    "es": "El maravilloso mago de Oz",
+    "aliases": [
+      "El maravilloso mago de Oz",
+      "El mago de Oz"
+    ],
+    "search_query": "El maravilloso mago de Oz filetype:pdf"
+  },
+  "three_men_in_a_boat_to_say_nothing_of_the_dog": {
+    "en": "Three Men in a Boat (To Say Nothing of the Dog)",
+    "es": "Tres hombres en un barco",
+    "aliases": [
+      "Tres hombres en un barco",
+      "Tres hombres en una barca (por no hablar del perro)"
+    ],
+    "search_query": "Tres hombres en un barco filetype:pdf"
+  },
+  "through_the_looking_glass": {
+    "en": "Through the Looking-Glass",
+    "es": "A través del espejo y lo que Alicia encontró allí",
+    "aliases": [
+      "A través del espejo y lo que Alicia encontró allí",
+      "A través del espejo",
+      "Alicia a través del espejo"
+    ],
+    "search_query": "A través del espejo y lo que Alicia encontró allí filetype:pdf"
+  },
   "to_kill_a_mockingbird": {
     "en": "To Kill a Mockingbird",
     "es": "Matar a un ruiseñor",
@@ -2896,6 +3088,32 @@
       "Matar un ruiseñor"
     ],
     "search_query": "Matar a un ruiseñor filetype:pdf"
+  },
+  "treasure_island": {
+    "en": "Treasure Island",
+    "es": "La isla del tesoro",
+    "aliases": [
+      "La isla del tesoro"
+    ],
+    "search_query": "La isla del tesoro filetype:pdf"
+  },
+  "troilus_and_cressida": {
+    "en": "Troilus and Cressida",
+    "es": "Troilo y Crésida",
+    "aliases": [
+      "Troilo y Crésida",
+      "Troilo y Cressida"
+    ],
+    "search_query": "Troilo y Crésida filetype:pdf"
+  },
+  "twelve_years_a_slave": {
+    "en": "Twelve Years a Slave",
+    "es": "12 años de esclavitud",
+    "aliases": [
+      "12 años de esclavitud",
+      "Doce años de esclavitud"
+    ],
+    "search_query": "12 años de esclavitud filetype:pdf"
   },
   "war_and_peace": {
     "en": "War and Peace",
