@@ -2216,6 +2216,53 @@
     ],
     "search_query": "NYC Quote filetype:pdf"
   },
+  "o_pioneers": {
+    "en": "O Pioneers!",
+    "es": "¡Oh, pioneros!",
+    "aliases": [
+      "¡Oh, pioneros!",
+      "Oh Pioneers!",
+      "O Pioneers!"
+    ],
+    "search_query": "Oh pioneros filetype:pdf"
+  },
+  "oliver_twist": {
+    "en": "Oliver Twist",
+    "es": "Oliver Twist",
+    "aliases": [
+      "Oliver Twist",
+      "Las aventuras de Oliver Twist"
+    ],
+    "search_query": "Oliver Twist filetype:pdf"
+  },
+  "orthodoxy": {
+    "en": "Orthodoxy",
+    "es": "Ortodoxia",
+    "aliases": [
+      "Ortodoxia",
+      "Orthodoxy"
+    ],
+    "search_query": "Ortodoxia filetype:pdf"
+  },
+  "othello": {
+    "en": "Othello",
+    "es": "Otelo",
+    "aliases": [
+      "Otelo",
+      "Othello",
+      "El moro de Venecia"
+    ],
+    "search_query": "Otelo filetype:pdf"
+  },
+  "ozma_of_oz": {
+    "en": "Ozma of Oz",
+    "es": "Ozma de Oz",
+    "aliases": [
+      "Ozma de Oz",
+      "Ozma of Oz"
+    ],
+    "search_query": "Ozma de Oz filetype:pdf"
+  },
   "pride_and_prejudice": {
     "en": "Pride and Prejudice",
     "es": "Orgullo y prejuicio",
