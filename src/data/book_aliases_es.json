@@ -753,6 +753,14 @@
     ],
     "search_query": "Emma filetype:pdf"
   },
+  "en_attendant_godot": {
+    "en": "Waiting for Godot",
+    "es": "Esperando a Godot",
+    "aliases": [
+      "Esperando a Godot"
+    ],
+    "search_query": "Esperando a Godot filetype:pdf"
+  },
   "erewhon": {
     "en": "Erewhon",
     "es": "Erewhon",
@@ -760,6 +768,15 @@
       "Erewhon"
     ],
     "search_query": "Erewhon filetype:pdf"
+  },
+  "eric_brighteyes": {
+    "en": "Eric Brighteyes",
+    "es": "Eric ojos brillantes",
+    "aliases": [
+      "Eric ojos brillantes",
+      "Eric Brighteyes"
+    ],
+    "search_query": "Eric ojos brillantes filetype:pdf"
   },
   "erling_the_bold": {
     "en": "Erling the Bold",
@@ -809,6 +826,15 @@
       "Eugenia Grandet"
     ],
     "search_query": "Eugenia Grandet filetype:pdf"
+  },
+  "evelina": {
+    "en": "Evelina",
+    "es": "Evelina",
+    "aliases": [
+      "Evelina",
+      "Evelina, o el ingreso de una joven en el mundo"
+    ],
+    "search_query": "Evelina filetype:pdf"
   },
   "fahrenheit_451": {
     "en": "Fahrenheit 451",
