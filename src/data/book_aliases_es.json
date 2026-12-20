@@ -1049,6 +1049,221 @@
     ],
     "search_query": "Los viajes de Gulliver filetype:pdf"
   },
+  "hamlet": {
+    "en": "Hamlet",
+    "es": "Hamlet",
+    "aliases": [
+      "Hamlet"
+    ],
+    "search_query": "Hamlet filetype:pdf"
+  },
+  "handwriting_practice_paper": {
+    "en": "Handwriting Practice Paper",
+    "es": "Papel de práctica de escritura a mano",
+    "aliases": [
+      "Papel de práctica de escritura a mano"
+    ],
+    "search_query": "Papel de práctica de escritura a mano filetype:pdf"
+  },
+  "hans_andersen_s_fairy_tales": {
+    "en": "Hans Andersen's Fairy Tales",
+    "es": "Cuentos de Hans Christian Andersen",
+    "aliases": [
+      "Cuentos de Hans Christian Andersen",
+      "Cuentos de Andersen",
+      "Fábulas y cuentos de Hans Christian Andersen"
+    ],
+    "search_query": "Cuentos de Hans Christian Andersen filetype:pdf"
+  },
+  "hard_times": {
+    "en": "Hard Times",
+    "es": "Tiempos difíciles",
+    "aliases": [
+      "Tiempos difíciles"
+    ],
+    "search_query": "Tiempos difíciles filetype:pdf"
+  },
+  "harry_potter_and_the_chamber_of_secrets": {
+    "en": "Harry Potter and the Chamber of Secrets",
+    "es": "Harry Potter y la cámara secreta",
+    "aliases": [
+      "Harry Potter y la cámara secreta"
+    ],
+    "search_query": "Harry Potter y la cámara secreta filetype:pdf"
+  },
+  "harry_potter_and_the_philosopher_s_stone": {
+    "en": "Harry Potter and the Philosopher's Stone",
+    "es": "Harry Potter y la piedra filosofal",
+    "aliases": [
+      "Harry Potter y la piedra filosofal"
+    ],
+    "search_query": "Harry Potter y la piedra filosofal filetype:pdf"
+  },
+  "hearing_on_code_of_fair_practices_and_competition": {
+    "en": "Hearing on code of fair practices and competition",
+    "es": "Audiencia sobre el código de prácticas leales y competencia",
+    "aliases": [
+      "Audiencia sobre el código de prácticas leales y competencia"
+    ],
+    "search_query": "Audiencia sobre el código de prácticas leales y competencia filetype:pdf"
+  },
+  "heart_of_darkness": {
+    "en": "Heart of Darkness",
+    "es": "El corazón de las tinieblas",
+    "aliases": [
+      "El corazón de las tinieblas",
+      "Corazón de tinieblas"
+    ],
+    "search_query": "El corazón de las tinieblas filetype:pdf"
+  },
+  "hedda_gabler": {
+    "en": "Hedda Gabler",
+    "es": "Hedda Gabler",
+    "aliases": [
+      "Hedda Gabler"
+    ],
+    "search_query": "Hedda Gabler filetype:pdf"
+  },
+  "heidi": {
+    "en": "Heidi",
+    "es": "Heidi",
+    "aliases": [
+      "Heidi",
+      "Heidi de los Alpes"
+    ],
+    "search_query": "Heidi filetype:pdf"
+  },
+  "henry_iv_part_1": {
+    "en": "Henry IV, Part 1",
+    "es": "Enrique IV, parte 1",
+    "aliases": [
+      "Enrique IV, parte 1",
+      "Enrique IV (Primera parte)"
+    ],
+    "search_query": "Enrique IV, parte 1 filetype:pdf"
+  },
+  "henry_iv_part_2": {
+    "en": "Henry IV, Part 2",
+    "es": "Enrique IV, parte 2",
+    "aliases": [
+      "Enrique IV, parte 2",
+      "Enrique IV (Segunda parte)"
+    ],
+    "search_query": "Enrique IV, parte 2 filetype:pdf"
+  },
+  "henry_v": {
+    "en": "Henry V",
+    "es": "Enrique V",
+    "aliases": [
+      "Enrique V"
+    ],
+    "search_query": "Enrique V filetype:pdf"
+  },
+  "henry_vi_part_1": {
+    "en": "Henry VI, Part 1",
+    "es": "Enrique VI, parte 1",
+    "aliases": [
+      "Enrique VI, parte 1",
+      "Enrique VI (Primera parte)"
+    ],
+    "search_query": "Enrique VI, parte 1 filetype:pdf"
+  },
+  "henry_vi_part_2": {
+    "en": "Henry VI, Part 2",
+    "es": "Enrique VI, parte 2",
+    "aliases": [
+      "Enrique VI, parte 2",
+      "Enrique VI (Segunda parte)"
+    ],
+    "search_query": "Enrique VI, parte 2 filetype:pdf"
+  },
+  "henry_vi_part_3": {
+    "en": "Henry VI, Part 3",
+    "es": "Enrique VI, parte 3",
+    "aliases": [
+      "Enrique VI, parte 3",
+      "Enrique VI (Tercera parte)"
+    ],
+    "search_query": "Enrique VI, parte 3 filetype:pdf"
+  },
+  "henry_viii": {
+    "en": "Henry VIII",
+    "es": "Enrique VIII",
+    "aliases": [
+      "Enrique VIII"
+    ],
+    "search_query": "Enrique VIII filetype:pdf"
+  },
+  "heretics": {
+    "en": "Heretics",
+    "es": "Herejes",
+    "aliases": [
+      "Herejes"
+    ],
+    "search_query": "Herejes filetype:pdf"
+  },
+  "herland": {
+    "en": "Herland",
+    "es": "En la tierra de ellas",
+    "aliases": [
+      "En la tierra de ellas",
+      "La tierra de ellas",
+      "Herland"
+    ],
+    "search_query": "En la tierra de ellas filetype:pdf"
+  },
+  "het_achterhuis": {
+    "en": "The Diary of a Young Girl",
+    "es": "El diario de Ana Frank",
+    "aliases": [
+      "El diario de Ana Frank",
+      "La casa de atrás"
+    ],
+    "search_query": "El diario de Ana Frank filetype:pdf"
+  },
+  "his_last_bow_8_stories": {
+    "en": "His Last Bow",
+    "es": "Su última reverencia",
+    "aliases": [
+      "Su última reverencia",
+      "Su último saludo"
+    ],
+    "search_query": "Su última reverencia filetype:pdf"
+  },
+  "houghton_mifflin_science_california": {
+    "en": "Houghton Mifflin Science California",
+    "es": "Houghton Mifflin Science California",
+    "aliases": [
+      "Houghton Mifflin Science California"
+    ],
+    "search_query": "Houghton Mifflin Science California filetype:pdf"
+  },
+  "hound_of_the_baskervilles": {
+    "en": "The Hound of the Baskervilles",
+    "es": "El sabueso de los Baskerville",
+    "aliases": [
+      "El sabueso de los Baskerville",
+      "El perro de los Baskerville"
+    ],
+    "search_query": "El sabueso de los Baskerville filetype:pdf"
+  },
+  "howards_end": {
+    "en": "Howards End",
+    "es": "Regreso a Howards End",
+    "aliases": [
+      "Regreso a Howards End",
+      "La mansión Howards End"
+    ],
+    "search_query": "Regreso a Howards End filetype:pdf"
+  },
+  "huntingtower": {
+    "en": "Huntingtower",
+    "es": "Huntingtower",
+    "aliases": [
+      "Huntingtower"
+    ],
+    "search_query": "Huntingtower filetype:pdf"
+  },
   "jane_eyre": {
     "en": "Jane Eyre",
     "es": "Jane Eyre",
