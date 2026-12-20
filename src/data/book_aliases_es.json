@@ -1705,6 +1705,215 @@
     ],
     "search_query": "Crítica de la razón pura filetype:pdf"
   },
+  "l_etranger": {
+    "en": "The Outsider",
+    "es": "El extranjero",
+    "aliases": [
+      "El extranjero"
+    ],
+    "search_query": "El extranjero filetype:pdf"
+  },
+  "la_chartreuse_de_parme": {
+    "en": "The Charterhouse of Parma",
+    "es": "La cartuja de Parma",
+    "aliases": [
+      "La cartuja de Parma"
+    ],
+    "search_query": "La cartuja de Parma filetype:pdf"
+  },
+  "la_dame_aux_camelias_novel": {
+    "en": "The Lady of the Camellias",
+    "es": "La Dama de las Camelias",
+    "aliases": [
+      "La Dama de las Camelias"
+    ],
+    "search_query": "La Dama de las Camelias filetype:pdf"
+  },
+  "la_divina_commedia": {
+    "en": "The Divine Comedy",
+    "es": "La Divina Comedia",
+    "aliases": [
+      "La Divina Comedia"
+    ],
+    "search_query": "La Divina Comedia filetype:pdf"
+  },
+  "la_pere_goriot": {
+    "en": "Father Goriot",
+    "es": "Papá Goriot",
+    "aliases": [
+      "Papá Goriot",
+      "Père Goriot"
+    ],
+    "search_query": "Papá Goriot filetype:pdf"
+  },
+  "la_poetica": {
+    "en": "Poetics",
+    "es": "Poética",
+    "aliases": [
+      "Poética",
+      "La poética"
+    ],
+    "search_query": "Poética filetype:pdf"
+  },
+  "lady_chatterley_s_lover": {
+    "en": "Lady Chatterley's Lover",
+    "es": "El amante de Lady Chatterley",
+    "aliases": [
+      "El amante de Lady Chatterley"
+    ],
+    "search_query": "El amante de Lady Chatterley filetype:pdf"
+  },
+  "lady_susan": {
+    "en": "Lady Susan",
+    "es": "Lady Susan",
+    "aliases": [
+      "Lady Susan"
+    ],
+    "search_query": "Lady Susan filetype:pdf"
+  },
+  "laws_etc": {
+    "en": "Laws, etc",
+    "es": "Leyes, etc.",
+    "aliases": [
+      "Leyes, etc."
+    ],
+    "search_query": "Leyes, etc. filetype:pdf"
+  },
+  "le_avventure_di_pinocchio": {
+    "en": "The Adventures of Pinocchio",
+    "es": "Las aventuras de Pinocho",
+    "aliases": [
+      "Las aventuras de Pinocho",
+      "Pinocho"
+    ],
+    "search_query": "Las aventuras de Pinocho filetype:pdf"
+  },
+  "le_comte_de_monte_cristo": {
+    "en": "The Count of Monte Cristo",
+    "es": "El conde de Montecristo",
+    "aliases": [
+      "El conde de Montecristo"
+    ],
+    "search_query": "El conde de Montecristo filetype:pdf"
+  },
+  "le_petit_prince": {
+    "en": "The Little Prince",
+    "es": "El principito",
+    "aliases": [
+      "El principito"
+    ],
+    "search_query": "El principito filetype:pdf"
+  },
+  "le_rouge_et_le_noir": {
+    "en": "The Red and the Black",
+    "es": "Rojo y negro",
+    "aliases": [
+      "Rojo y negro",
+      "El rojo y el negro"
+    ],
+    "search_query": "Rojo y negro filetype:pdf"
+  },
+  "le_tour_du_monde_en_quatre_vingts_jours": {
+    "en": "Around the World in Eighty Days",
+    "es": "La vuelta al mundo en ochenta días",
+    "aliases": [
+      "La vuelta al mundo en ochenta días"
+    ],
+    "search_query": "La vuelta al mundo en ochenta días filetype:pdf"
+  },
+  "leaves_of_grass": {
+    "en": "Leaves of Grass",
+    "es": "Hojas de hierba",
+    "aliases": [
+      "Hojas de hierba"
+    ],
+    "search_query": "Hojas de hierba filetype:pdf"
+  },
+  "ledger_book": {
+    "en": "Ledger Book",
+    "es": "Libro mayor",
+    "aliases": [
+      "Libro mayor",
+      "Ledger Book"
+    ],
+    "search_query": "Libro mayor filetype:pdf"
+  },
+  "les_miserables": {
+    "en": "Les Misérables",
+    "es": "Los miserables",
+    "aliases": [
+      "Los miserables"
+    ],
+    "search_query": "Los miserables filetype:pdf"
+  },
+  "les_trois_mousquetaires": {
+    "en": "The Three Musketeers",
+    "es": "Los tres mosqueteros",
+    "aliases": [
+      "Los tres mosqueteros"
+    ],
+    "search_query": "Los tres mosqueteros filetype:pdf"
+  },
+  "lilith": {
+    "en": "Lilith",
+    "es": "Lilith",
+    "aliases": [
+      "Lilith"
+    ],
+    "search_query": "Lilith filetype:pdf"
+  },
+  "little_lord_fauntleroy": {
+    "en": "Little Lord Fauntleroy",
+    "es": "El pequeño lord",
+    "aliases": [
+      "El pequeño lord",
+      "Lord Fauntleroy"
+    ],
+    "search_query": "El pequeño lord filetype:pdf"
+  },
+  "little_men": {
+    "en": "Little Men",
+    "es": "Hombreoncitos",
+    "aliases": [
+      "Hombreoncitos",
+      "Peques",
+      "Aquellos hombrecitos"
+    ],
+    "search_query": "Hombreoncitos filetype:pdf"
+  },
+  "little_women": {
+    "en": "Little Women",
+    "es": "Mujercitas",
+    "aliases": [
+      "Mujercitas"
+    ],
+    "search_query": "Mujercitas filetype:pdf"
+  },
+  "lord_jim": {
+    "en": "Lord Jim",
+    "es": "Lord Jim",
+    "aliases": [
+      "Lord Jim"
+    ],
+    "search_query": "Lord Jim filetype:pdf"
+  },
+  "lorna_doone": {
+    "en": "Lorna Doone",
+    "es": "Lorna Doone",
+    "aliases": [
+      "Lorna Doone"
+    ],
+    "search_query": "Lorna Doone filetype:pdf"
+  },
+  "love_s_labour_s_lost": {
+    "en": "Love's Labour's Lost",
+    "es": "Trabajos de amor perdidos",
+    "aliases": [
+      "Trabajos de amor perdidos",
+      "Penas de amor perdidas"
+    ],
+    "search_query": "Trabajos de amor perdidos filetype:pdf"
+  },
   "moby_dick": {
     "en": "Moby-Dick",
     "es": "Moby Dick",
