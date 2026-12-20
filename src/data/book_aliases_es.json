@@ -2558,6 +2558,190 @@
     ],
     "search_query": "Corán filetype:pdf"
   },
+  "rainbow_valley": {
+    "en": "Rainbow Valley",
+    "es": "El valle del arco iris",
+    "aliases": [
+      "El valle del arco iris",
+      "Valle Arco Iris"
+    ],
+    "search_query": "El valle del arco iris filetype:pdf"
+  },
+  "raspberry_jam": {
+    "en": "Raspberry Jam",
+    "es": "Mermelada de frambuesa",
+    "aliases": [
+      "Mermelada de frambuesa",
+      "Raspberry Jam"
+    ],
+    "search_query": "Mermelada de frambuesa filetype:pdf"
+  },
+  "report_on_the_census_of_production": {
+    "en": "Report on the Census of Production",
+    "es": "Informe sobre el censo de producción",
+    "aliases": [
+      "Informe sobre el censo de producción"
+    ],
+    "search_query": "Informe sobre el censo de producción filetype:pdf"
+  },
+  "riceyman_steps": {
+    "en": "Riceyman Steps",
+    "es": "Los escalones de Riceyman",
+    "aliases": [
+      "Los escalones de Riceyman",
+      "Riceyman Steps"
+    ],
+    "search_query": "Los escalones de Riceyman filetype:pdf"
+  },
+  "richard_ii": {
+    "en": "Richard II",
+    "es": "Ricardo II",
+    "aliases": [
+      "Ricardo II"
+    ],
+    "search_query": "Ricardo II filetype:pdf"
+  },
+  "richard_iii": {
+    "en": "Richard III",
+    "es": "Ricardo III",
+    "aliases": [
+      "Ricardo III"
+    ],
+    "search_query": "Ricardo III filetype:pdf"
+  },
+  "riders_of_the_purple_sage": {
+    "en": "Riders of the Purple Sage",
+    "es": "Jinetes de la pradera púrpura",
+    "aliases": [
+      "Jinetes de la pradera púrpura",
+      "Los jinetes de la pradera purpúrea"
+    ],
+    "search_query": "Jinetes de la pradera púrpura filetype:pdf"
+  },
+  "riders_of_the_silence": {
+    "en": "Riders Of The Silence",
+    "es": "Los jinetes del silencio",
+    "aliases": [
+      "Los jinetes del silencio",
+      "Riders Of The Silence"
+    ],
+    "search_query": "Los jinetes del silencio filetype:pdf"
+  },
+  "rights_of_man": {
+    "en": "Rights of Man",
+    "es": "Los derechos del hombre",
+    "aliases": [
+      "Los derechos del hombre",
+      "Rights of Man"
+    ],
+    "search_query": "Los derechos del hombre filetype:pdf"
+  },
+  "rilla_of_ingleside": {
+    "en": "Rilla of Ingleside",
+    "es": "Rilla de Ingleside",
+    "aliases": [
+      "Rilla de Ingleside",
+      "Rilla, la de Ingleside"
+    ],
+    "search_query": "Rilla de Ingleside filetype:pdf"
+  },
+  "rime": {
+    "en": "Canzoniere",
+    "es": "Cancionero",
+    "aliases": [
+      "Cancionero",
+      "Rimas",
+      "Cancionero de Petrarca"
+    ],
+    "search_query": "Cancionero Petrarca filetype:pdf"
+  },
+  "rinkitink_in_oz": {
+    "en": "Rinkitink in Oz",
+    "es": "Rinkitink en Oz",
+    "aliases": [
+      "Rinkitink en Oz"
+    ],
+    "search_query": "Rinkitink en Oz filetype:pdf"
+  },
+  "rob_roy": {
+    "en": "Rob Roy",
+    "es": "Rob Roy",
+    "aliases": [
+      "Rob Roy"
+    ],
+    "search_query": "Rob Roy filetype:pdf"
+  },
+  "robin_hood": {
+    "en": "Robin Hood",
+    "es": "Robin Hood",
+    "aliases": [
+      "Robin Hood",
+      "Las alegres aventuras de Robin Hood"
+    ],
+    "search_query": "Robin Hood filetype:pdf"
+  },
+  "robinson_crusoe": {
+    "en": "Robinson Crusoe",
+    "es": "Robinson Crusoe",
+    "aliases": [
+      "Robinson Crusoe",
+      "Las aventuras de Robinson Crusoe"
+    ],
+    "search_query": "Robinson Crusoe filetype:pdf"
+  },
+  "rodney_stone": {
+    "en": "Rodney Stone",
+    "es": "Rodney Stone",
+    "aliases": [
+      "Rodney Stone"
+    ],
+    "search_query": "Rodney Stone filetype:pdf"
+  },
+  "romeo_and_juliet": {
+    "en": "Romeo and Juliet",
+    "es": "Romeo y Julieta",
+    "aliases": [
+      "Romeo y Julieta"
+    ],
+    "search_query": "Romeo y Julieta filetype:pdf"
+  },
+  "romeo_juliet": {
+    "en": "Romeo & Juliet",
+    "es": "Romeo y Julieta",
+    "aliases": [
+      "Romeo y Julieta",
+      "Romeo & Juliet"
+    ],
+    "search_query": "Romeo y Julieta filetype:pdf"
+  },
+  "rose_in_bloom": {
+    "en": "Rose in Bloom",
+    "es": "Rosa en flor",
+    "aliases": [
+      "Rosa en flor",
+      "Rose in Bloom"
+    ],
+    "search_query": "Rosa en flor filetype:pdf"
+  },
+  "roughing_it": {
+    "en": "Roughing It",
+    "es": "Pasando penalidades",
+    "aliases": [
+      "Pasando penalidades",
+      "Otra vez peregrino",
+      "Roughing It"
+    ],
+    "search_query": "Pasando penalidades filetype:pdf"
+  },
+  "running_log_book": {
+    "en": "Running Log Book",
+    "es": "Libro de registro de carreras",
+    "aliases": [
+      "Libro de registro de carreras",
+      "Running Log Book"
+    ],
+    "search_query": "Libro de registro de carreras filetype:pdf"
+  },
   "sense_and_sensibility": {
     "en": "Sense and Sensibility",
     "es": "Sentido y sensibilidad",
