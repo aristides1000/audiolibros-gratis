@@ -2399,6 +2399,165 @@
     ],
     "search_query": "Project Box filetype:pdf"
   },
+  "q_horatii_flacci_opera": {
+    "en": "The Works of Horace",
+    "es": "Obras de Horacio",
+    "aliases": [
+      "Obras de Horacio",
+      "Q. Horatii Flacci opera"
+    ],
+    "search_query": "Obras de Horacio filetype:pdf"
+  },
+  "qed_state_school_guide_2006_2007": {
+    "en": "QED State School Guide 2006-2007",
+    "es": "QED State School Guide 2006-2007",
+    "aliases": [
+      "QED State School Guide 2006-2007"
+    ],
+    "search_query": "QED State School Guide 2006-2007 filetype:pdf"
+  },
+  "qod_4": {
+    "en": "QoD 4",
+    "es": "QoD 4",
+    "aliases": [
+      "QoD 4"
+    ],
+    "search_query": "QoD 4 filetype:pdf"
+  },
+  "qu_est_ce_que_la_propriete": {
+    "en": "What Is Property?",
+    "es": "¿Qué es la propiedad?",
+    "aliases": [
+      "¿Qué es la propiedad?",
+      "Qu'est-ce que la propriété?"
+    ],
+    "search_query": "¿Qué es la propiedad? filetype:pdf"
+  },
+  "quality_street_a_comedy": {
+    "en": "Quality Street",
+    "es": "Quality Street",
+    "aliases": [
+      "Quality Street"
+    ],
+    "search_query": "Quality Street filetype:pdf"
+  },
+  "quatrevingt_treize": {
+    "en": "Ninety-Three",
+    "es": "Noventa y tres",
+    "aliases": [
+      "Noventa y tres"
+    ],
+    "search_query": "Noventa y tres filetype:pdf"
+  },
+  "quavermusic": {
+    "en": "QuaverMusic",
+    "es": "QuaverMusic",
+    "aliases": [
+      "QuaverMusic"
+    ],
+    "search_query": "QuaverMusic filetype:pdf"
+  },
+  "queechy": {
+    "en": "Queechy",
+    "es": "Queechy",
+    "aliases": [
+      "Queechy"
+    ],
+    "search_query": "Queechy filetype:pdf"
+  },
+  "queen_lucia": {
+    "en": "Queen Lucia",
+    "es": "Queen Lucia",
+    "aliases": [
+      "Queen Lucia",
+      "Reina Lucia"
+    ],
+    "search_query": "Queen Lucia filetype:pdf"
+  },
+  "queen_of_the_black_coast": {
+    "en": "Queen of the Black Coast",
+    "es": "La reina de la Costa Negra",
+    "aliases": [
+      "La reina de la Costa Negra"
+    ],
+    "search_query": "La reina de la Costa Negra filetype:pdf"
+  },
+  "queen_of_the_dawn": {
+    "en": "Queen of the Dawn",
+    "es": "La reina del alba",
+    "aliases": [
+      "La reina del alba",
+      "La reina del amanecer"
+    ],
+    "search_query": "La reina del alba filetype:pdf"
+  },
+  "queen_sheba_s_ring": {
+    "en": "Queen Sheba's Ring",
+    "es": "El anillo de la reina de Saba",
+    "aliases": [
+      "El anillo de la reina de Saba"
+    ],
+    "search_query": "El anillo de la reina de Saba filetype:pdf"
+  },
+  "queen_victoria": {
+    "en": "Queen Victoria",
+    "es": "Reina Victoria",
+    "aliases": [
+      "Reina Victoria",
+      "Queen Victoria"
+    ],
+    "search_query": "Reina Victoria filetype:pdf"
+  },
+  "queer_little_folks": {
+    "en": "Queer Little Folks",
+    "es": "Queer Little Folks",
+    "aliases": [
+      "Queer Little Folks"
+    ],
+    "search_query": "Queer Little Folks filetype:pdf"
+  },
+  "queer_places": {
+    "en": "Queer Places",
+    "es": "Queer Places",
+    "aliases": [
+      "Queer Places"
+    ],
+    "search_query": "Queer Places filetype:pdf"
+  },
+  "quentin_durward_or_the_fortunate_scotsman": {
+    "en": "Quentin Durward",
+    "es": "Quentin Durward",
+    "aliases": [
+      "Quentin Durward"
+    ],
+    "search_query": "Quentin Durward filetype:pdf"
+  },
+  "quick_notes": {
+    "en": "Quick Notes",
+    "es": "Quick Notes",
+    "aliases": [
+      "Quick Notes"
+    ],
+    "search_query": "Quick Notes filetype:pdf"
+  },
+  "quo_vadis_powiesc_z_czasow_nerona": {
+    "en": "Quo Vadis",
+    "es": "Quo Vadis?",
+    "aliases": [
+      "Quo Vadis?",
+      "Quo Vadis"
+    ],
+    "search_query": "Quo Vadis? filetype:pdf"
+  },
+  "quran": {
+    "en": "Quran",
+    "es": "Corán",
+    "aliases": [
+      "Corán",
+      "El Corán"
+    ],
+    "search_query": "Corán filetype:pdf"
+  },
   "sense_and_sensibility": {
     "en": "Sense and Sensibility",
     "es": "Sentido y sensibilidad",
