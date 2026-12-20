@@ -1099,6 +1099,14 @@
     ],
     "search_query": "Harry Potter y la piedra filosofal filetype:pdf"
   },
+  "harry_potter_and_the_prisoner_of_azkaban": {
+    "en": "Harry Potter and the Prisoner of Azkaban",
+    "es": "Harry Potter y el prisionero de Azkaban",
+    "aliases": [
+      "Harry Potter y el prisionero de Azkaban"
+    ],
+    "search_query": "Harry Potter y el prisionero de Azkaban filetype:pdf"
+  },
   "hearing_on_code_of_fair_practices_and_competition": {
     "en": "Hearing on code of fair practices and competition",
     "es": "Audiencia sobre el código de prácticas leales y competencia",
@@ -1133,6 +1141,14 @@
     ],
     "search_query": "Heidi filetype:pdf"
   },
+  "helen_of_troy": {
+    "en": "Helen of Troy",
+    "es": "Helena de Troya",
+    "aliases": [
+      "Helena de Troya"
+    ],
+    "search_query": "Helena de Troya filetype:pdf"
+  },
   "henry_iv_part_1": {
     "en": "Henry IV, Part 1",
     "es": "Enrique IV, parte 1",
@@ -1152,6 +1168,14 @@
     "search_query": "Enrique IV, parte 2 filetype:pdf"
   },
   "henry_v": {
+    "en": "Henry V",
+    "es": "Enrique V",
+    "aliases": [
+      "Enrique V"
+    ],
+    "search_query": "Enrique V filetype:pdf"
+  },
+  "henry_v_adaptation": {
     "en": "Henry V",
     "es": "Enrique V",
     "aliases": [
@@ -1255,6 +1279,14 @@
       "La mansión Howards End"
     ],
     "search_query": "Regreso a Howards End filetype:pdf"
+  },
+  "hudibras": {
+    "en": "Hudibras",
+    "es": "Hudibras",
+    "aliases": [
+      "Hudibras"
+    ],
+    "search_query": "Hudibras filetype:pdf"
   },
   "huntingtower": {
     "en": "Huntingtower",
