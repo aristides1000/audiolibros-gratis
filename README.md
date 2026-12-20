@@ -47,7 +47,7 @@
 ## 🏗️ Estructura del Proyecto
 
 ```text
-texto-a-voz-online-gratis/
+audiolibros-gratis/
 ├── .github/workflows/deploy.yml   # Despliegue automático en GitHub Pages
 ├── index.html
 ├── src/
@@ -78,7 +78,7 @@ texto-a-voz-online-gratis/
 
 ## 🚀 Demo en Vivo
 
-- **Aplicación:** https://aristides1000.github.io/texto-a-voz-online-gratis/
+- **Aplicación:** https://aristides1000.github.io/audiolibros-gratis/
 - **Repositorio de libros TXT:** https://github.com/aristides1000/libros-txt-vol1
 
 ## 🛠️ Desarrollo Local
@@ -90,8 +90,8 @@ texto-a-voz-online-gratis/
 ### Instalación y comandos
 
 ```bash
-git clone https://github.com/aristides1000/texto-a-voz-online-gratis.git
-cd texto-a-voz-online-gratis
+git clone https://github.com/aristides1000/audiolibros-gratis.git
+cd audiolibros-gratis
 npm install
 ```
 
