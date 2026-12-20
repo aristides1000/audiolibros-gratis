@@ -22,9 +22,9 @@ export default function ControlsPanel({
   const showMp3Button = isWindowsOS();
 
   return (
-    <div className="flex items-center gap-1.5 min-w-0 flex-1">
+    <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 lg:gap-1.5 min-w-0 flex-1 w-full">
       {/* Botones de reproducción */}
-      <div className="flex items-center gap-1 shrink-0">
+      <div className="flex flex-wrap items-center gap-1.5 sm:gap-1 shrink-0">
         <button
           ref={speakBtnRef}
           type="button"
@@ -84,7 +84,7 @@ export default function ControlsPanel({
         )}
       </div>
 
-      <span className="h-5 w-px bg-slate-700/80 shrink-0" />
+      <span className="hidden lg:inline-block h-5 w-px bg-slate-700/80 shrink-0" />
 
       {/* Velocidad */}
       <div className="flex items-center gap-1 bg-slate-950/70 border border-slate-800 rounded-lg px-1.5 py-1 shrink-0">
@@ -133,7 +133,7 @@ export default function ControlsPanel({
         onFocus={onRefreshVoices}
         onTouchStart={onRefreshVoices}
         onChange={(e) => onChangeVoice(e.target.value)}
-        className="flex-1 min-w-[120px] max-w-[240px] bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg px-2 py-1.5 focus:outline-none focus:border-indigo-500 truncate cursor-pointer"
+        className="w-full sm:flex-1 sm:min-w-[140px] lg:min-w-[120px] lg:max-w-[240px] bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg px-2 py-1.5 focus:outline-none focus:border-indigo-500 truncate cursor-pointer"
       >
         {!voices.length ? (
           <option value="">Cargando voces...</option>

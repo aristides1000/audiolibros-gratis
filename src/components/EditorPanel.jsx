@@ -489,12 +489,12 @@ export default function EditorPanel({
       ) : (
         <>
           {/* Barra unificada: controles de lectura + voz + PDF + máx. caracteres por bloque */}
-          <div className="px-3 py-2 bg-slate-900/90 border-t border-slate-800/90 flex items-center justify-between gap-2 overflow-x-auto text-xs">
+          <div className="px-3 py-2 bg-slate-900/90 border-t border-slate-800/90 flex flex-col lg:flex-row lg:flex-nowrap lg:items-center lg:justify-between gap-2 text-xs">
             {controlsRow}
 
-            <span className="h-5 w-px bg-slate-700/80 shrink-0" />
+            <span className="hidden lg:inline-block h-5 w-px bg-slate-700/80 shrink-0" />
 
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <label htmlFor="maxCharsSlider" className="font-medium text-slate-400 whitespace-nowrap">
                 Bloque:
               </label>
@@ -512,7 +512,7 @@ export default function EditorPanel({
                 onChange={(e) => onChangeChunkMaxChars(parseInt(e.target.value, 10))}
                 onMouseUp={(e) => onCommitChunkMaxChars(parseInt(e.target.value, 10))}
                 onTouchEnd={(e) => onCommitChunkMaxChars(parseInt(e.target.value, 10))}
-                className="w-16 xl:w-20 h-1.5 bg-slate-700 rounded-lg cursor-pointer accent-indigo-500"
+                className="flex-1 min-w-[110px] sm:w-32 lg:w-16 xl:w-20 h-1.5 bg-slate-700 rounded-lg cursor-pointer accent-indigo-500"
               />
               <button
                 type="button"
