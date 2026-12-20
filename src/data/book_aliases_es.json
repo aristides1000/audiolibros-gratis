@@ -1379,6 +1379,32 @@
     ],
     "search_query": "Ivanhoe filetype:pdf"
   },
+  "jack_and_jill": {
+    "en": "Jack and Jill",
+    "es": "Jack y Jill",
+    "aliases": [
+      "Jack y Jill"
+    ],
+    "search_query": "Jack y Jill Louisa May Alcott filetype:pdf"
+  },
+  "jacob_s_room": {
+    "en": "Jacob's Room",
+    "es": "El cuarto de Jacob",
+    "aliases": [
+      "El cuarto de Jacob",
+      "La habitación de Jacob"
+    ],
+    "search_query": "El cuarto de Jacob filetype:pdf"
+  },
+  "james_and_the_giant_peach": {
+    "en": "James and the Giant Peach",
+    "es": "James y el melocotón gigante",
+    "aliases": [
+      "James y el melocotón gigante",
+      "Jim y el durazno gigante"
+    ],
+    "search_query": "James y el melocotón gigante filetype:pdf"
+  },
   "jane_eyre": {
     "en": "Jane Eyre",
     "es": "Jane Eyre",
@@ -1386,6 +1412,178 @@
       "Jane Eyre"
     ],
     "search_query": "Jane Eyre filetype:pdf"
+  },
+  "jane_s_fighting_ships": {
+    "en": "Jane's Fighting Ships",
+    "es": "Jane's Fighting Ships",
+    "aliases": [
+      "Jane's Fighting Ships",
+      "Buques de combate de Jane"
+    ],
+    "search_query": "Janes Fighting Ships filetype:pdf"
+  },
+  "japanese_fairy_tales": {
+    "en": "Japanese Fairy Tales",
+    "es": "Cuentos de hadas japoneses",
+    "aliases": [
+      "Cuentos de hadas japoneses",
+      "Cuentos populares japoneses"
+    ],
+    "search_query": "Cuentos de hadas japoneses filetype:pdf"
+  },
+  "jennie_gerhardt": {
+    "en": "Jennie Gerhardt",
+    "es": "Jennie Gerhardt",
+    "aliases": [
+      "Jennie Gerhardt"
+    ],
+    "search_query": "Jennie Gerhardt filetype:pdf"
+  },
+  "jenseits_von_gut_und_bose": {
+    "en": "Beyond Good and Evil",
+    "es": "Más allá del bien y del mal",
+    "aliases": [
+      "Más allá del bien y del mal"
+    ],
+    "search_query": "Más allá del bien y del mal filetype:pdf"
+  },
+  "jewels_of_gwahlur": {
+    "en": "Jewels of Gwahlur",
+    "es": "Las joyas de Gwahlur",
+    "aliases": [
+      "Las joyas de Gwahlur",
+      "El colmillo del dios oscuro"
+    ],
+    "search_query": "Las joyas de Gwahlur filetype:pdf"
+  },
+  "jo_s_boys": {
+    "en": "Jo's Boys",
+    "es": "Los muchachos de Jo",
+    "aliases": [
+      "Los muchachos de Jo",
+      "Los muchachos de Jo: Continuación de Hombre pequeño"
+    ],
+    "search_query": "Los muchachos de Jo filetype:pdf"
+  },
+  "john_barleycorn": {
+    "en": "John Barleycorn",
+    "es": "John Barleycorn",
+    "aliases": [
+      "John Barleycorn",
+      "Memorias de un alcohólico"
+    ],
+    "search_query": "John Barleycorn filetype:pdf"
+  },
+  "john_burnet_of_barnes": {
+    "en": "John Burnet of Barnes",
+    "es": "John Burnet de Barnes",
+    "aliases": [
+      "John Burnet de Barnes",
+      "John Burnet of Barnes"
+    ],
+    "search_query": "John Burnet de Barnes filetype:pdf"
+  },
+  "john_thorndyke_s_cases": {
+    "en": "John Thorndyke's Cases",
+    "es": "Los casos de John Thorndyke",
+    "aliases": [
+      "Los casos de John Thorndyke"
+    ],
+    "search_query": "Los casos de John Thorndyke filetype:pdf"
+  },
+  "journal": {
+    "en": "Journal",
+    "es": "Diario",
+    "aliases": [
+      "Diario"
+    ],
+    "search_query": "Diario M. Clemons filetype:pdf"
+  },
+  "journal_your_travels": {
+    "en": "Journal Your Travels",
+    "es": "Registra tus viajes",
+    "aliases": [
+      "Registra tus viajes",
+      "Journal Your Travels"
+    ],
+    "search_query": "Registra tus viajes filetype:pdf"
+  },
+  "journals_of_the_legislative_assembly_of_the_province_of_ontario": {
+    "en": "Journals of the Legislative Assembly of the Province of Ontario",
+    "es": "Diarios de la Asamblea Legislativa de la Provincia de Ontario",
+    "aliases": [
+      "Diarios de la Asamblea Legislativa de la Provincia de Ontario"
+    ],
+    "search_query": "Diarios de la Asamblea Legislativa de la Provincia de Ontario filetype:pdf"
+  },
+  "joy_of_cooking": {
+    "en": "Joy of Cooking",
+    "es": "El placer de la cocina",
+    "aliases": [
+      "El placer de la cocina",
+      "Joy of Cooking"
+    ],
+    "search_query": "El placer de la cocina filetype:pdf"
+  },
+  "jude_the_obscure": {
+    "en": "Jude the Obscure",
+    "es": "Jude el oscuro",
+    "aliases": [
+      "Jude el oscuro"
+    ],
+    "search_query": "Jude el oscuro filetype:pdf"
+  },
+  "julius_caesar": {
+    "en": "Julius Caesar",
+    "es": "Julio César",
+    "aliases": [
+      "Julio César"
+    ],
+    "search_query": "Julio César filetype:pdf"
+  },
+  "jurgen": {
+    "en": "Jurgen",
+    "es": "Jurgen",
+    "aliases": [
+      "Jurgen"
+    ],
+    "search_query": "Jurgen James Branch Cabell filetype:pdf"
+  },
+  "just_so_stories": {
+    "en": "Just So Stories",
+    "es": "Cuentos así",
+    "aliases": [
+      "Cuentos así",
+      "Así fue"
+    ],
+    "search_query": "Cuentos así filetype:pdf"
+  },
+  "justine": {
+    "en": "Justine",
+    "es": "Justine o los infortunios de la virtud",
+    "aliases": [
+      "Justine o los infortunios de la virtud",
+      "Justine"
+    ],
+    "search_query": "Justine o los infortunios de la virtud filetype:pdf"
+  },
+  "juvenilia_volume_i_illustrated": {
+    "en": "Juvenilia - Volume I Illustrated",
+    "es": "Juvenilia: Volumen I",
+    "aliases": [
+      "Juvenilia: Volumen I",
+      "Obras juveniles Volumen I"
+    ],
+    "search_query": "Juvenilia Volumen I filetype:pdf"
+  },
+  "juvenilia_volume_iii": {
+    "en": "Juvenilia - Volume III",
+    "es": "Juvenilia: Volumen III",
+    "aliases": [
+      "Juvenilia: Volumen III",
+      "Obras juveniles Volumen III"
+    ],
+    "search_query": "Juvenilia Volumen III filetype:pdf"
   },
   "moby_dick": {
     "en": "Moby-Dick",
