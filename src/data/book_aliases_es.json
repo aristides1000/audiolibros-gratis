@@ -470,6 +470,25 @@
     ],
     "search_query": "Cimbelino filetype:pdf"
   },
+  "daddy_long_legs": {
+    "en": "Daddy-Long-Legs",
+    "es": "Papaíto Piernas Largas",
+    "aliases": [
+      "Papaíto Piernas Largas",
+      "Papáíto Piernas Largas",
+      "Papá Piernas Largas"
+    ],
+    "search_query": "Papaíto Piernas Largas filetype:pdf"
+  },
+  "david_balfour": {
+    "en": "David Balfour",
+    "es": "David Balfour",
+    "aliases": [
+      "David Balfour",
+      "Secuestrado II: David Balfour"
+    ],
+    "search_query": "David Balfour filetype:pdf"
+  },
   "david_copperfield": {
     "en": "David Copperfield",
     "es": "David Copperfield",
@@ -495,6 +514,14 @@
       "Sobre la naturaleza de las cosas"
     ],
     "search_query": "De la naturaleza de las cosas filetype:pdf"
+  },
+  "dead_men_s_money": {
+    "en": "Dead Men's Money",
+    "es": "El dinero de los muertos",
+    "aliases": [
+      "El dinero de los muertos"
+    ],
+    "search_query": "El dinero de los muertos filetype:pdf"
   },
   "death_comes_for_the_archbishop": {
     "en": "Death Comes for the Archbishop",
@@ -580,6 +607,15 @@
     ],
     "search_query": "Hazlo por mi por favor filetype:pdf"
   },
+  "dombey_and_son": {
+    "en": "Dombey and Son",
+    "es": "Dombey e hijo",
+    "aliases": [
+      "Dombey e hijo",
+      "Dombey y su hijo"
+    ],
+    "search_query": "Dombey e hijo filetype:pdf"
+  },
   "don_quijote_de_la_mancha": {
     "en": "Don Quixote",
     "es": "Don Quijote de la Mancha",
@@ -621,6 +657,23 @@
       "El invitado de Dracula y otros cuentos extraños"
     ],
     "search_query": "El invitado de Drácula filetype:pdf"
+  },
+  "dracula_sign_of_four": {
+    "en": "Dracula / Sign of Four",
+    "es": "Drácula / El signo de los cuatro",
+    "aliases": [
+      "Drácula / El signo de los cuatro"
+    ],
+    "search_query": "Drácula El signo de los cuatro filetype:pdf"
+  },
+  "dream_days": {
+    "en": "Dream Days",
+    "es": "Días de sueños",
+    "aliases": [
+      "Días de sueños",
+      "Dias de sueño"
+    ],
+    "search_query": "Días de sueños filetype:pdf"
   },
   "du_cote_de_chez_swann": {
     "en": "Swann's Way",
