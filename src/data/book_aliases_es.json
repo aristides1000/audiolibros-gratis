@@ -3617,5 +3617,49 @@
       "XPD"
     ],
     "search_query": "XPD Len Deighton filetype:pdf"
+  },
+  "you_only_live_twice": {
+    "en": "You Only Live Twice",
+    "es": "Sólo se vive dos veces",
+    "aliases": [
+      "Sólo se vive dos veces",
+      "Solo se vive dos veces"
+    ],
+    "search_query": "Solo se vive dos veces Ian Fleming filetype:pdf"
+  },
+  "young_goodman_brown": {
+    "en": "Young Goodman Brown",
+    "es": "El joven Goodman Brown",
+    "aliases": [
+      "El joven Goodman Brown"
+    ],
+    "search_query": "El joven Goodman Brown filetype:pdf"
+  },
+  "youth": {
+    "en": "Youth",
+    "es": "La juventud",
+    "aliases": [
+      "La juventud",
+      "Juventud",
+      "Youth"
+    ],
+    "search_query": "La juventud Leon Tolstoi filetype:pdf"
+  },
+  "youth_and_the_bright_medusa": {
+    "en": "Youth and the Bright Medusa",
+    "es": "La juventud y la medusa brillante",
+    "aliases": [
+      "La juventud y la medusa brillante",
+      "Youth and the bright Medusa"
+    ],
+    "search_query": "La juventud y la medusa brillante filetype:pdf"
+  },
+  "yummy": {
+    "en": "Yummy",
+    "es": "Yummy",
+    "aliases": [
+      "Yummy"
+    ],
+    "search_query": "Yummy Andy Rivera filetype:pdf"
   }
 }
