@@ -292,6 +292,14 @@
     ],
     "search_query": "Las torres de Barchester filetype:pdf"
   },
+  "barnaby_rudge": {
+    "en": "Barnaby Rudge",
+    "es": "Barnaby Rudge",
+    "aliases": [
+      "Barnaby Rudge"
+    ],
+    "search_query": "Barnaby Rudge filetype:pdf"
+  },
   "basil": {
     "en": "Basil",
     "es": "Basil",
@@ -319,6 +327,14 @@
     ],
     "search_query": "Bellezas Negras filetype:pdf"
   },
+  "black_jack": {
+    "en": "Black Jack",
+    "es": "Black Jack",
+    "aliases": [
+      "Black Jack"
+    ],
+    "search_query": "Black Jack filetype:pdf"
+  },
   "bleak_house": {
     "en": "Bleak House",
     "es": "Casa desolada",
@@ -345,6 +361,14 @@
       "El fulgor del día"
     ],
     "search_query": "A fuego lento Jack London filetype:pdf"
+  },
+  "burya": {
+    "en": "The Tempest",
+    "es": "La tempestad",
+    "aliases": [
+      "La tempestad"
+    ],
+    "search_query": "La tempestad filetype:pdf"
   },
   "candide": {
     "en": "Candide",
