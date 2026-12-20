@@ -395,6 +395,41 @@
     ],
     "search_query": "Carmilla filetype:pdf"
   },
+  "chronicles_of_avonlea": {
+    "en": "Chronicles of Avonlea",
+    "es": "Crónicas de Avonlea",
+    "aliases": [
+      "Crónicas de Avonlea"
+    ],
+    "search_query": "Crónicas de Avonlea filetype:pdf"
+  },
+  "cleopatra": {
+    "en": "Cleopatra",
+    "es": "Cleopatra",
+    "aliases": [
+      "Cleopatra"
+    ],
+    "search_query": "Cleopatra Rider Haggard filetype:pdf"
+  },
+  "coloring_books_for_adults_christmas_mandalas": {
+    "en": "Coloring Books for Adults - Christmas Mandalas",
+    "es": "Libros para colorear para adultos - Mandalas de Navidad",
+    "aliases": [
+      "Libros para colorear para adultos - Mandalas de Navidad",
+      "Mandalas de Navidad"
+    ],
+    "search_query": "Mandalas de Navidad para colorear adultos filetype:pdf"
+  },
+  "commentarii_de_bello_gallico_et_de_bello_civili": {
+    "en": "Commentaries on the Gallic War and the Civil War",
+    "es": "Comentarios sobre la guerra de las Galias y la guerra civil",
+    "aliases": [
+      "Comentarios sobre la guerra de las Galias y la guerra civil",
+      "La guerra de las Galias",
+      "Comentarios de la guerra de las Galias"
+    ],
+    "search_query": "Comentarios sobre la guerra de las Galias filetype:pdf"
+  },
   "confessions": {
     "en": "Confessions",
     "es": "Confesiones",
