@@ -3661,5 +3661,154 @@
       "Yummy"
     ],
     "search_query": "Yummy Andy Rivera filetype:pdf"
+  },
+  "zadig": {
+    "en": "Zadig",
+    "es": "Zadig o El destino",
+    "aliases": [
+      "Zadig o El destino",
+      "Zadig"
+    ],
+    "search_query": "Zadig o El destino filetype:pdf"
+  },
+  "zahradnikuv_rok": {
+    "en": "The Gardener's Year",
+    "es": "El año del hortelano",
+    "aliases": [
+      "El año del hortelano",
+      "El año del jardinero"
+    ],
+    "search_query": "El año del hortelano filetype:pdf"
+  },
+  "zanoni": {
+    "en": "Zanoni",
+    "es": "Zanoni",
+    "aliases": [
+      "Zanoni"
+    ],
+    "search_query": "Zanoni filetype:pdf"
+  },
+  "zanzibar": {
+    "en": "Zanzibar",
+    "es": "Zanzíbar",
+    "aliases": [
+      "Zanzíbar",
+      "Zanzibar: City, Island, and Coast"
+    ],
+    "search_query": "Zanzíbar filetype:pdf"
+  },
+  "zapiski_okhotnika": {
+    "en": "A Sportsman's Sketches",
+    "es": "Memorias de un cazador",
+    "aliases": [
+      "Memorias de un cazador",
+      "Relatos de un cazador"
+    ],
+    "search_query": "Memorias de un cazador filetype:pdf"
+  },
+  "zazie_dans_le_metro": {
+    "en": "Zazie in the Metro",
+    "es": "Zazie en el metro",
+    "aliases": [
+      "Zazie en el metro"
+    ],
+    "search_query": "Zazie en el metro filetype:pdf"
+  },
+  "zen_and_the_art_of_motorcycle_maintenance": {
+    "en": "Zen and the Art of Motorcycle Maintenance",
+    "es": "Zen y el arte del mantenimiento de la motocicleta",
+    "aliases": [
+      "Zen y el arte del mantenimiento de la motocicleta"
+    ],
+    "search_query": "Zen y el arte del mantenimiento de la motocicleta filetype:pdf"
+  },
+  "zert": {
+    "en": "The Joke",
+    "es": "La broma",
+    "aliases": [
+      "La broma"
+    ],
+    "search_query": "La broma filetype:pdf"
+  },
+  "ziska_the_problem_of_a_wicked_soul": {
+    "en": "Ziska: The Problem of a Wicked Soul",
+    "es": "Ziska",
+    "aliases": [
+      "Ziska"
+    ],
+    "search_query": "Ziska filetype:pdf"
+  },
+  "zivilgesetzbuch": {
+    "en": "Swiss Civil Code",
+    "es": "Código Civil suizo",
+    "aliases": [
+      "Código Civil suizo"
+    ],
+    "search_query": "Código Civil suizo filetype:pdf"
+  },
+  "zivot_je_jinde": {
+    "en": "Life Is Elsewhere",
+    "es": "La vida está en otra parte",
+    "aliases": [
+      "La vida está en otra parte"
+    ],
+    "search_query": "La vida está en otra parte filetype:pdf"
+  },
+  "zniewolony_umys": {
+    "en": "The Captive Mind",
+    "es": "El pensamiento cautivo",
+    "aliases": [
+      "El pensamiento cautivo"
+    ],
+    "search_query": "El pensamiento cautivo filetype:pdf"
+  },
+  "zoya": {
+    "en": "Zoya",
+    "es": "Zoya",
+    "aliases": [
+      "Zoya"
+    ],
+    "search_query": "Zoya filetype:pdf"
+  },
+  "zukunft_einer_illusion": {
+    "en": "The Future of an Illusion",
+    "es": "El porvenir de una ilusión",
+    "aliases": [
+      "El porvenir de una ilusión"
+    ],
+    "search_query": "El porvenir de una ilusión filetype:pdf"
+  },
+  "zuleika_dobson_or_an_oxford_love_story": {
+    "en": "Zuleika Dobson",
+    "es": "Zuleika Dobson",
+    "aliases": [
+      "Zuleika Dobson"
+    ],
+    "search_query": "Zuleika Dobson filetype:pdf"
+  },
+  "zum_ewigen_frieden": {
+    "en": "Perpetual Peace",
+    "es": "La paz perpetua",
+    "aliases": [
+      "La paz perpetua",
+      "Sobre la paz perpetua"
+    ],
+    "search_query": "La paz perpetua filetype:pdf"
+  },
+  "zur_farbenlehre": {
+    "en": "Theory of Colours",
+    "es": "Teoría de los colores",
+    "aliases": [
+      "Teoría de los colores"
+    ],
+    "search_query": "Teoría de los colores filetype:pdf"
+  },
+  "zur_psychopathologie_des_alltagslebens_the_psychopathology_of_everyday_life": {
+    "en": "The Psychopathology of Everyday Life",
+    "es": "Psicopatología de la vida cotidiana",
+    "aliases": [
+      "Psicopatología de la vida cotidiana"
+    ],
+    "search_query": "Psicopatología de la vida cotidiana filetype:pdf"
   }
 }
