@@ -2942,6 +2942,24 @@
     ],
     "search_query": "Libro de rompecabezas de Sudoku filetype:pdf"
   },
+  "tao_te_ching": {
+    "en": "Tao te Ching",
+    "es": "Tao Te Ching",
+    "aliases": [
+      "Tao Te Ching",
+      "Dao De Jing"
+    ],
+    "search_query": "Tao Te Ching filetype:pdf"
+  },
+  "tess_of_the_d_urbervilles": {
+    "en": "Tess of the d'Urbervilles",
+    "es": "Tess de los d'Urberville",
+    "aliases": [
+      "Tess de los d'Urberville",
+      "Tess, la de los d'Urberville"
+    ],
+    "search_query": "Tess de los d'Urberville filetype:pdf"
+  },
   "the_adventures_of_sherlock_holmes_12_stories": {
     "en": "The Adventures of Sherlock Holmes",
     "es": "Las aventuras de Sherlock Holmes",
@@ -2966,6 +2984,22 @@
     ],
     "search_query": "El arte de la guerra filetype:pdf"
   },
+  "the_blue_fairy_book": {
+    "en": "The Blue Fairy Book",
+    "es": "El libro azul de las hadas",
+    "aliases": [
+      "El libro azul de las hadas"
+    ],
+    "search_query": "El libro azul de las hadas filetype:pdf"
+  },
+  "the_book_of_dragons": {
+    "en": "The Book of Dragons",
+    "es": "El libro de los dragones",
+    "aliases": [
+      "El libro de los dragones"
+    ],
+    "search_query": "El libro de los dragones filetype:pdf"
+  },
   "the_call_of_the_wild": {
     "en": "The Call of the Wild",
     "es": "La llamada de lo salvaje",
@@ -2976,6 +3010,14 @@
     ],
     "search_query": "La llamada de lo salvaje filetype:pdf"
   },
+  "the_canterbury_tales": {
+    "en": "The Canterbury Tales",
+    "es": "Los cuentos de Canterbury",
+    "aliases": [
+      "Los cuentos de Canterbury"
+    ],
+    "search_query": "Los cuentos de Canterbury filetype:pdf"
+  },
   "the_catcher_in_the_rye": {
     "en": "The Catcher in the Rye",
     "es": "El guardián entre el centeno",
@@ -2985,6 +3027,16 @@
     ],
     "search_query": "El guardián entre el centeno filetype:pdf"
   },
+  "the_comedy_of_errors": {
+    "en": "The Comedy of Errors",
+    "es": "La comedia de las equivocaciones",
+    "aliases": [
+      "La comedia de las equivocaciones",
+      "Los malentendidos",
+      "La comedia de los errores"
+    ],
+    "search_query": "La comedia de las equivocaciones filetype:pdf"
+  },
   "the_count_of_monte_cristo": {
     "en": "The Count of Monte Cristo",
     "es": "El conde de Montecristo",
@@ -2992,6 +3044,14 @@
       "El conde de Montecristo"
     ],
     "search_query": "El conde de Montecristo filetype:pdf"
+  },
+  "the_cricket_on_the_hearth": {
+    "en": "The Cricket on the Hearth",
+    "es": "El grillo del hogar",
+    "aliases": [
+      "El grillo del hogar"
+    ],
+    "search_query": "El grillo del hogar filetype:pdf"
   },
   "the_devotional_bible_for_dads": {
     "en": "The Devotional Bible for Dads",
@@ -3010,6 +3070,16 @@
     ],
     "search_query": "El gran Gatsby filetype:pdf"
   },
+  "the_history_of_the_decline_and_fall_of_the_roman_empire": {
+    "en": "The History of the Decline and Fall of the Roman Empire",
+    "es": "Historia de la decadencia y caída del Imperio romano",
+    "aliases": [
+      "Historia de la decadencia y caída del Imperio romano",
+      "Historia de la decadencia y caída del Imperio Romano",
+      "Decadencia y caída del Imperio romano"
+    ],
+    "search_query": "Historia de la decadencia y caída del Imperio romano filetype:pdf"
+  },
   "the_hound_of_the_baskervilles": {
     "en": "The Hound of the Baskervilles",
     "es": "El sabueso de los Baskerville",
@@ -3018,6 +3088,31 @@
       "El perro de los Baskerville"
     ],
     "search_query": "El sabueso de los Baskerville filetype:pdf"
+  },
+  "the_house_of_mirth": {
+    "en": "The House of Mirth",
+    "es": "La casa de la alegría",
+    "aliases": [
+      "La casa de la alegría"
+    ],
+    "search_query": "La casa de la alegría filetype:pdf"
+  },
+  "the_innocence_of_father_brown_father_brown_mystery": {
+    "en": "The Innocence of Father Brown",
+    "es": "La inocencia del padre Brown",
+    "aliases": [
+      "La inocencia del padre Brown"
+    ],
+    "search_query": "La inocencia del padre Brown filetype:pdf"
+  },
+  "the_last_of_the_mohicans": {
+    "en": "The Last of the Mohicans",
+    "es": "El último mohicano",
+    "aliases": [
+      "El último mohicano",
+      "El último de los mohicanos"
+    ],
+    "search_query": "El último mohicano filetype:pdf"
   },
   "the_legend_of_sleepy_hollow": {
     "en": "The Legend of Sleepy Hollow",
@@ -3044,6 +3139,14 @@
     ],
     "search_query": "El Señor de los Anillos filetype:pdf"
   },
+  "the_lost_world": {
+    "en": "The Lost World",
+    "es": "El mundo perdido",
+    "aliases": [
+      "El mundo perdido"
+    ],
+    "search_query": "El mundo perdido filetype:pdf"
+  },
   "the_man_who_was_thursday": {
     "en": "The Man Who Was Thursday",
     "es": "El hombre que fue Jueves",
@@ -3052,6 +3155,32 @@
       "El hombre que fue jueves"
     ],
     "search_query": "El hombre que fue Jueves filetype:pdf"
+  },
+  "the_marvelous_land_of_oz": {
+    "en": "The Marvelous Land of Oz",
+    "es": "Maravillosa tierra de Oz",
+    "aliases": [
+      "Maravillosa tierra de Oz",
+      "El marvilloso país de Oz"
+    ],
+    "search_query": "Maravillosa tierra de Oz filetype:pdf"
+  },
+  "the_merchant_of_venice": {
+    "en": "The Merchant of Venice",
+    "es": "El mercader de Venecia",
+    "aliases": [
+      "El mercader de Venecia"
+    ],
+    "search_query": "El mercader de Venecia filetype:pdf"
+  },
+  "the_mill_on_the_floss": {
+    "en": "The Mill on the Floss",
+    "es": "El molino de Floss",
+    "aliases": [
+      "El molino de Floss",
+      "El molino en el Floss"
+    ],
+    "search_query": "El molino de Floss filetype:pdf"
   },
   "the_moonstone": {
     "en": "The Moonstone",
@@ -3079,6 +3208,15 @@
     ],
     "search_query": "La Odisea filetype:pdf"
   },
+  "the_old_curiosity_shop": {
+    "en": "The Old Curiosity Shop",
+    "es": "Almacén de antigüedades",
+    "aliases": [
+      "Almacén de antigüedades",
+      "La tienda de antigüedades"
+    ],
+    "search_query": "Almacén de antigüedades filetype:pdf"
+  },
   "the_picture_of_dorian_gray": {
     "en": "The Picture of Dorian Gray",
     "es": "El retrato de Dorian Gray",
@@ -3094,6 +3232,24 @@
       "El príncipe"
     ],
     "search_query": "El príncipe filetype:pdf"
+  },
+  "the_prince_and_the_pauper": {
+    "en": "The Prince and the Pauper",
+    "es": "El príncipe y el mendigo",
+    "aliases": [
+      "El príncipe y el mendigo",
+      "El príncipe y el pordiosero"
+    ],
+    "search_query": "El príncipe y el mendigo filetype:pdf"
+  },
+  "the_princess_and_the_goblin": {
+    "en": "The Princess and the Goblin",
+    "es": "La princesa y los trasgos",
+    "aliases": [
+      "La princesa y los trasgos",
+      "La princesa y el gnomo"
+    ],
+    "search_query": "La princesa y los trasgos filetype:pdf"
   },
   "the_railway_children": {
     "en": "The Railway Children",
@@ -3112,6 +3268,15 @@
       "La letra roja"
     ],
     "search_query": "La letra escarlata filetype:pdf"
+  },
+  "the_secret_adversary": {
+    "en": "The Secret Adversary",
+    "es": "El misterioso adversario",
+    "aliases": [
+      "El misterioso adversario",
+      "El adversario secreto"
+    ],
+    "search_query": "El misterioso adversario filetype:pdf"
   },
   "the_secret_garden": {
     "en": "The Secret Garden",
@@ -3139,6 +3304,14 @@
     ],
     "search_query": "La fierecilla domada filetype:pdf"
   },
+  "the_tempest": {
+    "en": "The Tempest",
+    "es": "La tempestad",
+    "aliases": [
+      "La tempestad"
+    ],
+    "search_query": "La tempestad filetype:pdf"
+  },
   "the_thirty_nine_steps": {
     "en": "The Thirty-Nine Steps",
     "es": "Los treinta y nueve escalones",
@@ -3156,6 +3329,14 @@
     ],
     "search_query": "La máquina del tiempo filetype:pdf"
   },
+  "the_valley_of_fear": {
+    "en": "The Valley of Fear",
+    "es": "El valle del terror",
+    "aliases": [
+      "El valle del terror"
+    ],
+    "search_query": "El valle del terror filetype:pdf"
+  },
   "the_wind_in_the_willows": {
     "en": "The Wind in the Willows",
     "es": "El viento en los sauces",
@@ -3163,6 +3344,15 @@
       "El viento en los sauces"
     ],
     "search_query": "El viento en los sauces filetype:pdf"
+  },
+  "the_woman_in_white": {
+    "en": "The Woman in White",
+    "es": "La dama de blanco",
+    "aliases": [
+      "La dama de blanco",
+      "La mujer de blanco"
+    ],
+    "search_query": "La dama de blanco filetype:pdf"
   },
   "the_wonderful_wizard_of_oz": {
     "en": "The Wonderful Wizard of Oz",
@@ -3172,6 +3362,15 @@
       "El mago de Oz"
     ],
     "search_query": "El maravilloso mago de Oz filetype:pdf"
+  },
+  "the_yellow_wallpaper": {
+    "en": "The Yellow Wallpaper",
+    "es": "El papel pintado amarillo",
+    "aliases": [
+      "El papel pintado amarillo",
+      "El tapiz amarillo"
+    ],
+    "search_query": "El papel pintado amarillo filetype:pdf"
   },
   "three_men_in_a_boat_to_say_nothing_of_the_dog": {
     "en": "Three Men in a Boat (To Say Nothing of the Dog)",
@@ -3218,6 +3417,16 @@
     ],
     "search_query": "Troilo y Crésida filetype:pdf"
   },
+  "twelfth_night_or_what_you_will": {
+    "en": "Twelfth Night, or What You Will",
+    "es": "Noche de reyes",
+    "aliases": [
+      "Noche de reyes",
+      "Noche de Reyes",
+      "Lo que queráis"
+    ],
+    "search_query": "Noche de reyes filetype:pdf"
+  },
   "twelve_years_a_slave": {
     "en": "Twelve Years a Slave",
     "es": "12 años de esclavitud",
@@ -3226,6 +3435,15 @@
       "Doce años de esclavitud"
     ],
     "search_query": "12 años de esclavitud filetype:pdf"
+  },
+  "two_gentlemen_of_verona": {
+    "en": "The Two Gentlemen of Verona",
+    "es": "Los dos hidalgos de Verona",
+    "aliases": [
+      "Los dos hidalgos de Verona",
+      "Los dos caballeros de Verona"
+    ],
+    "search_query": "Los dos hidalgos de Verona filetype:pdf"
   },
   "u_s_censuses_of_population_and_housing_1960": {
     "en": "U.S. Censuses of Population and Housing, 1960",
