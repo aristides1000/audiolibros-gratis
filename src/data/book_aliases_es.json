@@ -3418,6 +3418,15 @@
     ],
     "search_query": "Fin de viaje filetype:pdf"
   },
+  "walden": {
+    "en": "Walden",
+    "es": "Walden",
+    "aliases": [
+      "Walden",
+      "Walden o la vida en los bosques"
+    ],
+    "search_query": "Walden filetype:pdf"
+  },
   "war_and_peace": {
     "en": "War and Peace",
     "es": "Guerra y paz",
@@ -3426,6 +3435,110 @@
       "La guerra y la paz"
     ],
     "search_query": "Guerra y paz filetype:pdf"
+  },
+  "waverley_or_tis_sixty_years_since": {
+    "en": "Waverley; or, 'Tis sixty years since",
+    "es": "Waverley",
+    "aliases": [
+      "Waverley",
+      "Waverley o hace sesenta años"
+    ],
+    "search_query": "Waverley filetype:pdf"
+  },
+  "what_katy_did": {
+    "en": "What Katy Did",
+    "es": "Katy",
+    "aliases": [
+      "Katy",
+      "Lo que hizo Katy",
+      "Las obras de Katy"
+    ],
+    "search_query": "Katy filetype:pdf"
+  },
+  "where_angels_fear_to_tread": {
+    "en": "Where Angels Fear to Tread",
+    "es": "Donde los ángeles no se aventuran",
+    "aliases": [
+      "Donde los ángeles no se aventuran",
+      "Donde los ángeles temen poner el pie"
+    ],
+    "search_query": "Donde los ángeles no se aventuran filetype:pdf"
+  },
+  "white_fang": {
+    "en": "White Fang",
+    "es": "Colmillo Blanco",
+    "aliases": [
+      "Colmillo Blanco"
+    ],
+    "search_query": "Colmillo Blanco filetype:pdf"
+  },
+  "whose_body": {
+    "en": "Whose Body?",
+    "es": "¿De quién es el cuerpo?",
+    "aliases": [
+      "¿De quién es el cuerpo?",
+      "El cadáver desconocido"
+    ],
+    "search_query": "¿De quién es el cuerpo? filetype:pdf"
+  },
+  "wild_animal_coloring_book": {
+    "en": "Wild Animal Coloring Book",
+    "es": "Libro para colorear de animales salvajes",
+    "aliases": [
+      "Libro para colorear de animales salvajes",
+      "Wild Animal Coloring Book"
+    ],
+    "search_query": "Libro para colorear de animales salvajes filetype:pdf"
+  },
+  "wildfire": {
+    "en": "Wildfire",
+    "es": "Fuego salvaje",
+    "aliases": [
+      "Fuego salvaje"
+    ],
+    "search_query": "Fuego salvaje filetype:pdf"
+  },
+  "winter_s_tale": {
+    "en": "The Winter's Tale",
+    "es": "Cuento de invierno",
+    "aliases": [
+      "Cuento de invierno",
+      "The Winter's Tale"
+    ],
+    "search_query": "Cuento de invierno filetype:pdf"
+  },
+  "with_her_in_ourland": {
+    "en": "With Her in Ourland",
+    "es": "Con ella en nuestra tierra",
+    "aliases": [
+      "Con ella en nuestra tierra"
+    ],
+    "search_query": "Con ella en nuestra tierra filetype:pdf"
+  },
+  "women_and_economics": {
+    "en": "Women and Economics",
+    "es": "La mujer y la economía",
+    "aliases": [
+      "La mujer y la economía",
+      "Mujeres y economía"
+    ],
+    "search_query": "La mujer y la economía filetype:pdf"
+  },
+  "women_in_love": {
+    "en": "Women in Love",
+    "es": "Mujeres enamoradas",
+    "aliases": [
+      "Mujeres enamoradas"
+    ],
+    "search_query": "Mujeres enamoradas filetype:pdf"
+  },
+  "wulf_the_saxon": {
+    "en": "Wulf the Saxon",
+    "es": "Wulf el sajón",
+    "aliases": [
+      "Wulf el sajón"
+    ],
+    "search_query": "Wulf el sajón filetype:pdf"
   },
   "wuthering_heights": {
     "en": "Wuthering Heights",
