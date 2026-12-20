@@ -3547,5 +3547,75 @@
       "Cumbres borrascosas"
     ],
     "search_query": "Cumbres borrascosas filetype:pdf"
+  },
+  "x_killer_jigsaw_sudoku": {
+    "en": "X-Killer Jigsaw Sudoku",
+    "es": "Sudoku X y Jigsaw",
+    "aliases": [
+      "Sudoku X y Jigsaw"
+    ],
+    "search_query": "Sudoku X filetype:pdf"
+  },
+  "x_men_coloring_book": {
+    "en": "X-Men Coloring Book",
+    "es": "Libro para colorear de X-Men",
+    "aliases": [
+      "Libro para colorear de X-Men",
+      "X-Men Colorear"
+    ],
+    "search_query": "X-Men libro para colorear filetype:pdf"
+  },
+  "x_y_z": {
+    "en": "X.Y.Z.",
+    "es": "X. Y. Z.",
+    "aliases": [
+      "X. Y. Z."
+    ],
+    "search_query": "X. Y. Z. filetype:pdf"
+  },
+  "xenocide": {
+    "en": "Xenocide",
+    "es": "Ender el xenocida",
+    "aliases": [
+      "Ender el xenocida",
+      "Xenocida"
+    ],
+    "search_query": "Ender el xenocida filetype:pdf"
+  },
+  "xerxes": {
+    "en": "Xerxes",
+    "es": "Jerjes",
+    "aliases": [
+      "Jerjes"
+    ],
+    "search_query": "Jerjes Jacob Abbott filetype:pdf"
+  },
+  "xi_xiang_ji": {
+    "en": "The Romance of the Western Chamber",
+    "es": "El romance del pabellón occidental",
+    "aliases": [
+      "El romance del pabellón occidental",
+      "Historia del pabellón occidental"
+    ],
+    "search_query": "El romance del pabellón occidental filetype:pdf"
+  },
+  "xi_you_ji": {
+    "en": "Journey to the West",
+    "es": "Viaje al Oeste",
+    "aliases": [
+      "Viaje al Oeste",
+      "Peregrinación al Oeste",
+      "Mono",
+      "El Rey Mono"
+    ],
+    "search_query": "Viaje al Oeste filetype:pdf"
+  },
+  "xpd": {
+    "en": "XPD",
+    "es": "XPD",
+    "aliases": [
+      "XPD"
+    ],
+    "search_query": "XPD Len Deighton filetype:pdf"
   }
 }
