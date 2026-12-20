@@ -26,6 +26,15 @@
     ],
     "search_query": "Un yanqui en la corte del rey Arturo filetype:pdf"
   },
+  "a_history_of_new_york": {
+    "en": "A History of New York",
+    "es": "Historia de Nueva York",
+    "aliases": [
+      "Historia de Nueva York",
+      "La historia de Nueva York por Diedrich Knickerbocker"
+    ],
+    "search_query": "Historia de Nueva York filetype:pdf"
+  },
   "a_little_princess": {
     "en": "A Little Princess",
     "es": "La princesita",
@@ -52,6 +61,15 @@
       "Retrato del artista como joven"
     ],
     "search_query": "Retrato del artista adolescente filetype:pdf"
+  },
+  "a_princess_of_mars": {
+    "en": "A Princess of Mars",
+    "es": "Una princesa de Marte",
+    "aliases": [
+      "Una princesa de Marte",
+      "La princesa de Marte"
+    ],
+    "search_query": "Una princesa de Marte filetype:pdf"
   },
   "a_room_with_a_view": {
     "en": "A Room with a View",
@@ -86,6 +104,14 @@
       "Ab urbe condita"
     ],
     "search_query": "Historia de Roma desde su fundación Livio filetype:pdf"
+  },
+  "adam_bede": {
+    "en": "Adam Bede",
+    "es": "Adam Bede",
+    "aliases": [
+      "Adam Bede"
+    ],
+    "search_query": "Adam Bede filetype:pdf"
   },
   "adventures_of_huckleberry_finn": {
     "en": "Adventures of Huckleberry Finn",
@@ -139,6 +165,15 @@
       "Todo está bien si acaba bien"
     ],
     "search_query": "A buen fin no hay mal tiempo filetype:pdf"
+  },
+  "allan_quatermain": {
+    "en": "Allan Quatermain",
+    "es": "Allan Quatermain",
+    "aliases": [
+      "Allan Quatermain",
+      "Las minas del rey Salomón 2"
+    ],
+    "search_query": "Allan Quatermain filetype:pdf"
   },
   "also_sprach_zarathustra": {
     "en": "Thus Spoke Zarathustra",
@@ -210,6 +245,35 @@
       "Como piensa el hombre"
     ],
     "search_query": "Como piensa el hombre filetype:pdf"
+  },
+  "as_you_like_it": {
+    "en": "As You Like It",
+    "es": "Como gustéis",
+    "aliases": [
+      "Como gustéis",
+      "Como quieran"
+    ],
+    "search_query": "Como gustéis filetype:pdf"
+  },
+  "at_the_back_of_the_north_wind": {
+    "en": "At the Back of the North Wind",
+    "es": "Al dorso del viento del norte",
+    "aliases": [
+      "Al dorso del viento del norte",
+      "Detrás del viento del norte",
+      "Tras el viento del norte"
+    ],
+    "search_query": "Detrás del viento del norte filetype:pdf"
+  },
+  "ayesha": {
+    "en": "Ayesha: The Return of She",
+    "es": "Ayesha",
+    "aliases": [
+      "Ayesha",
+      "El retorno de Ella",
+      "Ayesha, el retorno de Ayesha"
+    ],
+    "search_query": "Ayesha filetype:pdf"
   },
   "babbitt": {
     "en": "Babbitt",
