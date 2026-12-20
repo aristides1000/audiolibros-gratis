@@ -3269,6 +3269,155 @@
     ],
     "search_query": "Utopía filetype:pdf"
   },
+  "valley_of_wild_horses": {
+    "en": "Valley of Wild Horses",
+    "es": "El valle de los caballos salvajes",
+    "aliases": [
+      "El valle de los caballos salvajes"
+    ],
+    "search_query": "El valle de los caballos salvajes filetype:pdf"
+  },
+  "vanity_fair": {
+    "en": "Vanity Fair",
+    "es": "La feria de las vanidades",
+    "aliases": [
+      "La feria de las vanidades",
+      "Vanity Fair"
+    ],
+    "search_query": "La feria de las vanidades filetype:pdf"
+  },
+  "vehicle_maintenance_log_book": {
+    "en": "Vehicle Maintenance Log Book",
+    "es": "Libro de registro de mantenimiento de vehículos",
+    "aliases": [
+      "Libro de registro de mantenimiento de vehículos"
+    ],
+    "search_query": "Libro de registro de mantenimiento de vehículos filetype:pdf"
+  },
+  "veinte_poemas_de_amor_y_una_cancion_desesperada": {
+    "en": "Twenty Love Poems and a Song of Despair",
+    "es": "Veinte poemas de amor y una canción desesperada",
+    "aliases": [
+      "Veinte poemas de amor y una canción desesperada"
+    ],
+    "search_query": "Veinte poemas de amor y una canción desesperada filetype:pdf"
+  },
+  "victory": {
+    "en": "Victory",
+    "es": "Victoria",
+    "aliases": [
+      "Victoria"
+    ],
+    "search_query": "Victoria Joseph Conrad filetype:pdf"
+  },
+  "villains_disney_coloring_book": {
+    "en": "Villains Disney Coloring Book",
+    "es": "Libro para colorear de villanos de Disney",
+    "aliases": [
+      "Libro para colorear de villanos de Disney"
+    ],
+    "search_query": "Libro para colorear de villanos de Disney filetype:pdf"
+  },
+  "villette_a_novel": {
+    "en": "Villette",
+    "es": "Villette",
+    "aliases": [
+      "Villette"
+    ],
+    "search_query": "Villette filetype:pdf"
+  },
+  "vingt_ans_apres": {
+    "en": "Twenty Years After",
+    "es": "Veinte años después",
+    "aliases": [
+      "Veinte años después"
+    ],
+    "search_query": "Veinte años después filetype:pdf"
+  },
+  "vingt_mille_lieues_sous_les_mers": {
+    "en": "Twenty Thousand Leagues Under the Seas",
+    "es": "Veinte mil leguas de viaje submarino",
+    "aliases": [
+      "Veinte mil leguas de viaje submarino"
+    ],
+    "search_query": "Veinte mil leguas de viaje submarino filetype:pdf"
+  },
+  "virgils_eclogues_translated_into_english": {
+    "en": "Virgil's Eclogues",
+    "es": "Églogas",
+    "aliases": [
+      "Églogas",
+      "Las églogas de Virgilio"
+    ],
+    "search_query": "Églogas Virgilio filetype:pdf"
+  },
+  "vita_nuova": {
+    "en": "La Vita Nuova",
+    "es": "Vida nueva",
+    "aliases": [
+      "Vida nueva",
+      "La vida nueva"
+    ],
+    "search_query": "Vida nueva filetype:pdf"
+  },
+  "vokabelheft": {
+    "en": "Vocabulary Notebook",
+    "es": "Cuaderno de vocabulario",
+    "aliases": [
+      "Cuaderno de vocabulario"
+    ],
+    "search_query": "Cuaderno de vocabulario filetype:pdf"
+  },
+  "vol_de_nuit": {
+    "en": "Night Flight",
+    "es": "Vuelo nocturno",
+    "aliases": [
+      "Vuelo nocturno"
+    ],
+    "search_query": "Vuelo nocturno Saint-Exupery filetype:pdf"
+  },
+  "vom_kriege": {
+    "en": "On War",
+    "es": "De la guerra",
+    "aliases": [
+      "De la guerra",
+      "Vom Kriege"
+    ],
+    "search_query": "De la guerra Clausewitz filetype:pdf"
+  },
+  "voskresenie": {
+    "en": "Resurrection",
+    "es": "Resurrección",
+    "aliases": [
+      "Resurrección"
+    ],
+    "search_query": "Resurrección filetype:pdf"
+  },
+  "votes_and_proceedings_of_the_general_assembly_of_the_province_of_new_jersey": {
+    "en": "Votes and Proceedings of the General Assembly of the Province of New Jersey",
+    "es": "Votos y actas de la Asamblea General de la provincia de Nueva Jersey",
+    "aliases": [
+      "Votos y actas de la Asamblea General de la provincia de Nueva Jersey"
+    ],
+    "search_query": "Votos y actas de la Asamblea General de la provincia de Nueva Jersey filetype:pdf"
+  },
+  "voyage_au_centre_de_la_terre": {
+    "en": "Journey to the Center of the Earth",
+    "es": "Viaje al centro de la Tierra",
+    "aliases": [
+      "Viaje al centro de la Tierra"
+    ],
+    "search_query": "Viaje al centro de la Tierra filetype:pdf"
+  },
+  "voyage_out": {
+    "en": "The Voyage Out",
+    "es": "Fin de viaje",
+    "aliases": [
+      "Fin de viaje",
+      "La travesía"
+    ],
+    "search_query": "Fin de viaje filetype:pdf"
+  },
   "war_and_peace": {
     "en": "War and Peace",
     "es": "Guerra y paz",
