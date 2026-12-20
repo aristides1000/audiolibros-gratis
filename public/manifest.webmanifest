@@ -1,7 +1,7 @@
 {
-  "name": "Audiolibros Gratis",
-  "short_name": "Audiolibros Gratis",
-  "description": "Audiolibros gratis, Conversion de texto a voz y de voz a texto.",
+  "name": "Texto a Voz Gratis",
+  "short_name": "Texto a Voz Gratis",
+  "description": "Conversion de texto a voz y de voz a texto.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

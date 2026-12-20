@@ -22,13 +22,13 @@ export default function Navbar({ statusState, activeView = 'reader', onChangeVie
           <div className="w-12 h-12 flex items-center justify-center shrink-0">
             <img
               src="./icons/icon-512-without-bg.png"
-              alt="Audiolibros Gratis"
+              alt="Texto a Voz Gratis"
               className="w-full h-full object-contain"
             />
           </div>
           <div className="min-w-0">
             <h1 className="font-bold text-base sm:text-lg tracking-tight text-white truncate">
-              Audiolibros ✨ Gratis ✨ <span className="text-indigo-400">TTS STT</span>
+              Texto a Voz ✨ Gratis ✨ <span className="text-indigo-400">TTS STT</span>
             </h1>
             <p className="text-xs text-slate-400 hidden md:block">
               Lectura en vivo, PDFs, exportación a MP3 y catálogo de libros

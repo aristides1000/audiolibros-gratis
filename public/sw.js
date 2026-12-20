@@ -1,4 +1,4 @@
-const CACHE_NAME = "audiolibros-gratis-pwa-v1";
+const CACHE_NAME = "texto-a-voz-gratis-pwa-v1";
 const STATIC_ASSETS = [
   "./",
   "./index.html",

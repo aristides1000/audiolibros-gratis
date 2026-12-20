@@ -1,6 +1,6 @@
-export const STORAGE_KEY = 'voxstudio_tts_state_v1';
-export const BOOK_PROGRESS_KEY = 'voxstudio_book_progress_v1';
-export const SESSION_WORD_KEY = 'voxstudio_session_random_word_v1';
+export const STORAGE_KEY = 'texto_a_voz_tts_state_v1';
+export const BOOK_PROGRESS_KEY = 'texto_a_voz_book_progress_v1';
+export const SESSION_WORD_KEY = 'texto_a_voz_session_random_word_v1';
 export const PAGE_SIZE = 12;
 
 export const TXT_REPOS = [
