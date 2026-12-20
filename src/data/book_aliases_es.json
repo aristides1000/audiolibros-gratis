@@ -1585,6 +1585,126 @@
     ],
     "search_query": "Juvenilia Volumen III filetype:pdf"
   },
+  "k": {
+    "en": "K.",
+    "es": "K.",
+    "aliases": [
+      "K."
+    ],
+    "search_query": "K. Mary Roberts Rinehart filetype:pdf"
+  },
+  "kangaroo_illustrated": {
+    "en": "Kangaroo",
+    "es": "Canguro",
+    "aliases": [
+      "Canguro"
+    ],
+    "search_query": "Canguro filetype:pdf"
+  },
+  "kazaki": {
+    "en": "The Cossacks",
+    "es": "Los cosacos",
+    "aliases": [
+      "Los cosacos"
+    ],
+    "search_query": "Los cosacos filetype:pdf"
+  },
+  "kenilworth": {
+    "en": "Kenilworth",
+    "es": "Kenilworth",
+    "aliases": [
+      "Kenilworth"
+    ],
+    "search_query": "Kenilworth filetype:pdf"
+  },
+  "kidnapped": {
+    "en": "Kidnapped",
+    "es": "Secuestrado",
+    "aliases": [
+      "Secuestrado",
+      "Las aventuras de David Balfour",
+      "El rapto"
+    ],
+    "search_query": "Secuestrado filetype:pdf"
+  },
+  "kids_sketch_book": {
+    "en": "Kids Sketch Book",
+    "es": "Libro de bocetos para niños",
+    "aliases": [
+      "Libro de bocetos para niños"
+    ],
+    "search_query": "Libro de bocetos para niños filetype:pdf"
+  },
+  "kilmeny_of_the_orchard": {
+    "en": "Kilmeny of the Orchard",
+    "es": "Kilmeny del huerto",
+    "aliases": [
+      "Kilmeny del huerto"
+    ],
+    "search_query": "Kilmeny del huerto filetype:pdf"
+  },
+  "kim": {
+    "en": "Kim",
+    "es": "Kim",
+    "aliases": [
+      "Kim",
+      "Kim de la India"
+    ],
+    "search_query": "Kim filetype:pdf"
+  },
+  "kinder_und_hausmarchen": {
+    "en": "Children's and Household Tales",
+    "es": "Cuentos de la infancia y del hogar",
+    "aliases": [
+      "Cuentos de la infancia y del hogar",
+      "Cuentos de hadas de los Hermanos Grimm",
+      "Cuentos infantiles y hogareños"
+    ],
+    "search_query": "Cuentos de la infancia y del hogar filetype:pdf"
+  },
+  "king_john": {
+    "en": "King John",
+    "es": "El rey Juan",
+    "aliases": [
+      "El rey Juan",
+      "Rey Juan"
+    ],
+    "search_query": "El rey Juan filetype:pdf"
+  },
+  "king_lear": {
+    "en": "King Lear",
+    "es": "El rey Lear",
+    "aliases": [
+      "El rey Lear",
+      "Rey Lear"
+    ],
+    "search_query": "El rey Lear filetype:pdf"
+  },
+  "king_solomon_s_mines": {
+    "en": "King Solomon's Mines",
+    "es": "Las minas del rey Salomón",
+    "aliases": [
+      "Las minas del rey Salomón"
+    ],
+    "search_query": "Las minas del rey Salomón filetype:pdf"
+  },
+  "kodeks_pracy": {
+    "en": "Labour Code of Poland",
+    "es": "Código de Trabajo de Polonia",
+    "aliases": [
+      "Código de Trabajo de Polonia",
+      "Código Laboral de Polonia"
+    ],
+    "search_query": "Código de Trabajo de Polonia filetype:pdf"
+  },
+  "kritik_der_reinen_vernunft": {
+    "en": "Critique of Pure Reason",
+    "es": "Crítica de la razón pura",
+    "aliases": [
+      "Crítica de la razón pura"
+    ],
+    "search_query": "Crítica de la razón pura filetype:pdf"
+  },
   "moby_dick": {
     "en": "Moby-Dick",
     "es": "Moby Dick",
