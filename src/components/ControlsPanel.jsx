@@ -22,9 +22,9 @@ export default function ControlsPanel({
   const showMp3Button = isWindowsOS();
 
   return (
-    <div className="flex flex-wrap md:flex-nowrap items-center gap-2 md:gap-1.5 min-w-0 flex-1 w-full">
+    <div className="flex flex-wrap md:flex-nowrap items-center gap-2 md:gap-1.5 lg:gap-2.5 min-w-0 flex-1 w-full">
       {/* Botones de reproducción */}
-      <div className="flex flex-wrap md:flex-nowrap items-center gap-1.5 md:gap-1 shrink-0">
+      <div className="flex flex-wrap md:flex-nowrap items-center gap-1.5 md:gap-1 lg:gap-1.5 shrink-0">
         <button
           ref={speakBtnRef}
           type="button"
@@ -104,7 +104,7 @@ export default function ControlsPanel({
           value={rate}
           title="Velocidad de lectura"
           onChange={(e) => onChangeRate(parseFloat(e.target.value))}
-          className="w-20 sm:w-24 md:w-14 xl:w-20 h-1.5 bg-slate-700 rounded-lg cursor-pointer accent-indigo-500"
+          className="w-20 sm:w-24 md:w-14 lg:w-16 xl:w-20 h-1.5 bg-slate-700 rounded-lg cursor-pointer accent-indigo-500"
         />
         <button
           type="button"

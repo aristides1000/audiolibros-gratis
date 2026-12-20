@@ -6,6 +6,7 @@
 
 ![screenshot](./app_screenshot.png)
 ![screenshot](./app_screenshot_2.png)
+![screenshot](./app_screenshot_3.png)
 
 ## ✨ Características Principales
 
