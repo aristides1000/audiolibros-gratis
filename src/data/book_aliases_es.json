@@ -836,6 +836,15 @@
     ],
     "search_query": "Evelina filetype:pdf"
   },
+  "fables": {
+    "en": "Fables",
+    "es": "Fábulas de La Fontaine",
+    "aliases": [
+      "Fábulas de La Fontaine",
+      "Fábulas"
+    ],
+    "search_query": "Fábulas de La Fontaine filetype:pdf"
+  },
   "fahrenheit_451": {
     "en": "Fahrenheit 451",
     "es": "Fahrenheit 451",
@@ -843,6 +852,74 @@
       "Fahrenheit 451"
     ],
     "search_query": "Fahrenheit 451 filetype:pdf"
+  },
+  "falkner": {
+    "en": "Falkner",
+    "es": "Falkner",
+    "aliases": [
+      "Falkner"
+    ],
+    "search_query": "Falkner filetype:pdf"
+  },
+  "faust": {
+    "en": "Faust",
+    "es": "Fausto",
+    "aliases": [
+      "Fausto"
+    ],
+    "search_query": "Fausto filetype:pdf"
+  },
+  "financial_audit": {
+    "en": "Financial audit",
+    "es": "Auditoría financiera",
+    "aliases": [
+      "Auditoría financiera"
+    ],
+    "search_query": "Auditoría financiera filetype:pdf"
+  },
+  "five_children_and_it": {
+    "en": "Five Children and It",
+    "es": "Cinco niños y esto",
+    "aliases": [
+      "Cinco niños y esto",
+      "El cetro de la arena",
+      "Los cinco chicos y el aladino"
+    ],
+    "search_query": "Cinco niños y esto filetype:pdf"
+  },
+  "flatland": {
+    "en": "Flatland",
+    "es": "Planilandia",
+    "aliases": [
+      "Planilandia",
+      "Planilandia: Una novela de muchas dimensiones"
+    ],
+    "search_query": "Planilandia filetype:pdf"
+  },
+  "flood_insurance_study": {
+    "en": "Flood insurance study",
+    "es": "Estudio de seguro contra inundaciones",
+    "aliases": [
+      "Estudio de seguro contra inundaciones"
+    ],
+    "search_query": "Estudio de seguro contra inundaciones filetype:pdf"
+  },
+  "flower_fables": {
+    "en": "Flower Fables",
+    "es": "Fábulas de flores",
+    "aliases": [
+      "Fábulas de flores"
+    ],
+    "search_query": "Fábulas de flores filetype:pdf"
+  },
+  "framley_parsonage": {
+    "en": "Framley Parsonage",
+    "es": "La rectoría de Framley",
+    "aliases": [
+      "La rectoría de Framley",
+      "Framley Parsonage"
+    ],
+    "search_query": "La rectoría de Framley filetype:pdf"
   },
   "frankenstein": {
     "en": "Frankenstein",
@@ -852,6 +929,15 @@
       "Frankenstein o el moderno Prometeo"
     ],
     "search_query": "Frankenstein filetype:pdf"
+  },
+  "frankenstein_or_the_modern_prometheus": {
+    "en": "Frankenstein; or, The Modern Prometheus",
+    "es": "Frankenstein o el moderno Prometeo",
+    "aliases": [
+      "Frankenstein o el moderno Prometeo",
+      "Frankenstein"
+    ],
+    "search_query": "Frankenstein o el moderno Prometeo filetype:pdf"
   },
   "great_expectations": {
     "en": "Great Expectations",
