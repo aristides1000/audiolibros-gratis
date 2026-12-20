@@ -2984,6 +2984,22 @@
     ],
     "search_query": "El arte de la guerra filetype:pdf"
   },
+  "the_autobiography_of_benjamin_franklin": {
+    "en": "The Autobiography of Benjamin Franklin",
+    "es": "Autobiografía de Benjamin Franklin",
+    "aliases": [
+      "Autobiografía de Benjamin Franklin"
+    ],
+    "search_query": "Autobiografía de Benjamin Franklin filetype:pdf"
+  },
+  "the_battle_of_life": {
+    "en": "The Battle of Life",
+    "es": "La batalla de la vida",
+    "aliases": [
+      "La batalla de la vida"
+    ],
+    "search_query": "La batalla de la vida filetype:pdf"
+  },
   "the_blue_fairy_book": {
     "en": "The Blue Fairy Book",
     "es": "El libro azul de las hadas",
@@ -3105,6 +3121,23 @@
     ],
     "search_query": "La inocencia del padre Brown filetype:pdf"
   },
+  "the_jewel_of_seven_stars": {
+    "en": "The Jewel of Seven Stars",
+    "es": "La joya de las siete estrellas",
+    "aliases": [
+      "La joya de las siete estrellas"
+    ],
+    "search_query": "La joya de las siete estrellas filetype:pdf"
+  },
+  "the_jungle": {
+    "en": "The Jungle",
+    "es": "La jungla",
+    "aliases": [
+      "La jungla",
+      "La obra"
+    ],
+    "search_query": "La jungla filetype:pdf"
+  },
   "the_last_of_the_mohicans": {
     "en": "The Last of the Mohicans",
     "es": "El último mohicano",
@@ -3147,6 +3180,14 @@
     ],
     "search_query": "El mundo perdido filetype:pdf"
   },
+  "the_man_who_knew_too_much": {
+    "en": "The Man Who Knew Too Much",
+    "es": "El hombre que sabía demasiado",
+    "aliases": [
+      "El hombre que sabía demasiado"
+    ],
+    "search_query": "El hombre que sabía demasiado filetype:pdf"
+  },
   "the_man_who_was_thursday": {
     "en": "The Man Who Was Thursday",
     "es": "El hombre que fue Jueves",
@@ -3164,6 +3205,15 @@
       "El marvilloso país de Oz"
     ],
     "search_query": "Maravillosa tierra de Oz filetype:pdf"
+  },
+  "the_mayor_of_casterbridge": {
+    "en": "The Mayor of Casterbridge",
+    "es": "El alcalde de Casterbridge",
+    "aliases": [
+      "El alcalde de Casterbridge",
+      "El alcalde de Casterbridge: Vida y muerte de un hombre de carácter"
+    ],
+    "search_query": "El alcalde de Casterbridge filetype:pdf"
   },
   "the_merchant_of_venice": {
     "en": "The Merchant of Venice",
@@ -3224,6 +3274,15 @@
       "El retrato de Dorian Gray"
     ],
     "search_query": "El retrato de Dorian Gray filetype:pdf"
+  },
+  "the_pilgrim_s_progress": {
+    "en": "The Pilgrim's Progress",
+    "es": "El progreso del peregrino",
+    "aliases": [
+      "El progreso del peregrino",
+      "El viaje del peregrino"
+    ],
+    "search_query": "El progreso del peregrino filetype:pdf"
   },
   "the_prince": {
     "en": "The Prince",
@@ -3294,6 +3353,15 @@
       "El signo de los 4"
     ],
     "search_query": "El signo de los cuatro filetype:pdf"
+  },
+  "the_story_of_the_treasure_seekers": {
+    "en": "The Story of the Treasure Seekers",
+    "es": "Los buscadores de tesoros",
+    "aliases": [
+      "Los buscadores de tesoros",
+      "La historia de los buscadores de tesoros"
+    ],
+    "search_query": "Los buscadores de tesoros filetype:pdf"
   },
   "the_taming_of_the_shrew": {
     "en": "The Taming of the Shrew",
