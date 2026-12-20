@@ -2742,6 +2742,14 @@
     ],
     "search_query": "Libro de registro de carreras filetype:pdf"
   },
+  "saint_francis_of_assisi": {
+    "en": "Saint Francis of Assisi",
+    "es": "San Francisco de Asís",
+    "aliases": [
+      "San Francisco de Asís"
+    ],
+    "search_query": "San Francisco de Asís filetype:pdf"
+  },
   "sense_and_sensibility": {
     "en": "Sense and Sensibility",
     "es": "Sentido y sensibilidad",
@@ -2750,6 +2758,77 @@
       "Sensatez y sentimientos"
     ],
     "search_query": "Sentido y sensibilidad filetype:pdf"
+  },
+  "she": {
+    "en": "She",
+    "es": "Ella",
+    "aliases": [
+      "Ella",
+      "Ella: La historia de una aventura misteriosa"
+    ],
+    "search_query": "Ella filetype:pdf"
+  },
+  "shirley": {
+    "en": "Shirley",
+    "es": "Shirley",
+    "aliases": [
+      "Shirley"
+    ],
+    "search_query": "Shirley filetype:pdf"
+  },
+  "silas_marner": {
+    "en": "Silas Marner",
+    "es": "Silas Marner",
+    "aliases": [
+      "Silas Marner",
+      "Silas Marner: el tejedor de Raveloe"
+    ],
+    "search_query": "Silas Marner filetype:pdf"
+  },
+  "sister_carrie": {
+    "en": "Sister Carrie",
+    "es": "Jennie Gerhardt / Sister Carrie",
+    "aliases": [
+      "Jennie Gerhardt / Sister Carrie",
+      "Sister Carrie",
+      "Hermana Carrie"
+    ],
+    "search_query": "Hermana Carrie filetype:pdf"
+  },
+  "sky_island": {
+    "en": "Sky Island",
+    "es": "La isla del cielo",
+    "aliases": [
+      "La isla del cielo",
+      "Sky Island"
+    ],
+    "search_query": "La isla del cielo filetype:pdf"
+  },
+  "sonnets": {
+    "en": "Sonnets",
+    "es": "Sonetos",
+    "aliases": [
+      "Sonetos",
+      "Los sonetos de Shakespeare"
+    ],
+    "search_query": "Sonetos filetype:pdf"
+  },
+  "study_guide_the_other_wes_moore_by_wes_moore": {
+    "en": "Study Guide -- The Other Wes Moore by Wes Moore",
+    "es": "Guía de estudio The Other Wes Moore",
+    "aliases": [
+      "Guía de estudio The Other Wes Moore"
+    ],
+    "search_query": "Guía de estudio The Other Wes Moore filetype:pdf"
+  },
+  "sudoku_puzzle_book": {
+    "en": "Sudoku Puzzle Book",
+    "es": "Libro de rompecabezas de Sudoku",
+    "aliases": [
+      "Libro de rompecabezas de Sudoku",
+      "Sudoku Libro de Pasatiempos"
+    ],
+    "search_query": "Libro de rompecabezas de Sudoku filetype:pdf"
   },
   "the_catcher_in_the_rye": {
     "en": "The Catcher in the Rye",
