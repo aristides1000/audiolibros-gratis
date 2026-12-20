@@ -21,7 +21,7 @@ export default function Navbar({ statusState, activeView = 'reader', onChangeVie
         >
           <div className="w-12 h-12 flex items-center justify-center shrink-0">
             <img
-              src="./icons/icon-512-without-bg.png"
+              src="./icons/icon-site-3-without-bg.png"
               alt="Texto a Voz Gratis"
               className="w-full h-full object-contain"
             />
