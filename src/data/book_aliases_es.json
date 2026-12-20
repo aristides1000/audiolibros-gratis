@@ -2263,6 +2263,117 @@
     ],
     "search_query": "Ozma de Oz filetype:pdf"
   },
+  "paradise_lost": {
+    "en": "Paradise Lost",
+    "es": "El paraíso perdido",
+    "aliases": [
+      "El paraíso perdido"
+    ],
+    "search_query": "El paraíso perdido filetype:pdf"
+  },
+  "patrologiae_cursus_completus": {
+    "en": "Patrologiae Cursus Completus",
+    "es": "Patrologiae Cursus Completus",
+    "aliases": [
+      "Patrologiae Cursus Completus"
+    ],
+    "search_query": "Patrologiae Cursus Completus filetype:pdf"
+  },
+  "pensees": {
+    "en": "Pensées",
+    "es": "Pensamientos",
+    "aliases": [
+      "Pensamientos"
+    ],
+    "search_query": "Pensamientos Pascal filetype:pdf"
+  },
+  "pericles": {
+    "en": "Pericles",
+    "es": "Pericles",
+    "aliases": [
+      "Pericles",
+      "Pericles, príncipe de Tiro"
+    ],
+    "search_query": "Pericles filetype:pdf"
+  },
+  "persuasion": {
+    "en": "Persuasion",
+    "es": "Persuasión",
+    "aliases": [
+      "Persuasión"
+    ],
+    "search_query": "Persuasión filetype:pdf"
+  },
+  "peter_pan": {
+    "en": "Peter Pan",
+    "es": "Peter Pan",
+    "aliases": [
+      "Peter Pan",
+      "Peter y Wendy"
+    ],
+    "search_query": "Peter Pan filetype:pdf"
+  },
+  "phantastes": {
+    "en": "Phantastes",
+    "es": "Phantastes",
+    "aliases": [
+      "Phantastes"
+    ],
+    "search_query": "Phantastes filetype:pdf"
+  },
+  "pocket_sudoku": {
+    "en": "Pocket Sudoku",
+    "es": "Sudoku de bolsillo",
+    "aliases": [
+      "Sudoku de bolsillo",
+      "Pocket Sudoku"
+    ],
+    "search_query": "Sudoku de bolsillo filetype:pdf"
+  },
+  "pocket_sudoku_easy": {
+    "en": "Pocket Sudoku Easy",
+    "es": "Sudoku de bolsillo fácil",
+    "aliases": [
+      "Sudoku de bolsillo fácil",
+      "Pocket Sudoku Easy"
+    ],
+    "search_query": "Sudoku de bolsillo fácil filetype:pdf"
+  },
+  "pocket_sudoku_hard": {
+    "en": "Pocket Sudoku Hard",
+    "es": "Sudoku de bolsillo difícil",
+    "aliases": [
+      "Sudoku de bolsillo difícil",
+      "Pocket Sudoku Hard"
+    ],
+    "search_query": "Sudoku de bolsillo difícil filetype:pdf"
+  },
+  "pocket_word_search": {
+    "en": "Pocket Word Search",
+    "es": "Sopas de letras de bolsillo",
+    "aliases": [
+      "Sopas de letras de bolsillo",
+      "Pocket Word Search"
+    ],
+    "search_query": "Sopas de letras de bolsillo filetype:pdf"
+  },
+  "poems": {
+    "en": "Poems",
+    "es": "Poemas",
+    "aliases": [
+      "Poemas",
+      "Poemas de William Wordsworth"
+    ],
+    "search_query": "Poemas William Wordsworth filetype:pdf"
+  },
+  "pollyanna": {
+    "en": "Pollyanna",
+    "es": "Pollyanna",
+    "aliases": [
+      "Pollyanna"
+    ],
+    "search_query": "Pollyanna filetype:pdf"
+  },
   "pride_and_prejudice": {
     "en": "Pride and Prejudice",
     "es": "Orgullo y prejuicio",
@@ -2270,6 +2381,23 @@
       "Orgullo y prejuicio"
     ],
     "search_query": "Orgullo y prejuicio filetype:pdf"
+  },
+  "princesse_de_cleves": {
+    "en": "The Princess of Cleves",
+    "es": "La princesa de Clèves",
+    "aliases": [
+      "La princesa de Clèves",
+      "La princesa de Cleves"
+    ],
+    "search_query": "La princesa de Clèves filetype:pdf"
+  },
+  "project_box": {
+    "en": "Project Box",
+    "es": "Project Box",
+    "aliases": [
+      "Project Box"
+    ],
+    "search_query": "Project Box filetype:pdf"
   },
   "sense_and_sensibility": {
     "en": "Sense and Sensibility",
