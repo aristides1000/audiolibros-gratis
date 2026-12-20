@@ -1,4 +1,6 @@
-export default function Navbar({ statusState, activeView = 'reader', onChangeView }) {
+import GoogleSyncButton from './GoogleSyncButton';
+
+export default function Navbar({ statusState, activeView = 'reader', onChangeView, onSynced }) {
   const statusMap = {
     dictating: { dot: 'bg-rose-500 animate-ping', text: 'Grabando voz...' },
     recording: { dot: 'bg-rose-500 animate-ping', text: 'Grabando MP3...' },
@@ -65,6 +67,8 @@ export default function Navbar({ statusState, activeView = 'reader', onChangeVie
             <span className={`w-2.5 h-2.5 rounded-full transition-colors ${current.dot}`} />
             <span className="text-xs font-medium text-slate-300">{current.text}</span>
           </div>
+
+          <GoogleSyncButton onSynced={onSynced} />
         </div>
       </div>
     </header>

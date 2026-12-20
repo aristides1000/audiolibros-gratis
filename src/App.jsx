@@ -16,6 +16,7 @@ import {
 import { useMp3Capture } from './hooks/useMp3Capture';
 import { useSpeechEngine } from './hooks/useSpeechEngine';
 import { useSpeechToText } from './hooks/useSpeechToText';
+import { applySnapshotToLocalStorage } from './services/progressSyncService';
 import { extractTextFromPdfFile } from './services/pdfService';
 import { fetchBookTextByUrl } from './services/txtRepoService';
 import {
@@ -166,6 +167,7 @@ export default function App() {
           completedSegments: completedSegmentsRef.current,
           completedCount: completedCountRef.current,
           hasValidCursor: Boolean(eng?.hasValidCursorRef.current) || cursorPos > 0,
+          updatedAt: Date.now(),
         })
       );
     } catch {}
@@ -834,12 +836,71 @@ export default function App() {
 
   const isGoldBanner = progressMetrics.isEverCompleted;
 
+  const handleSyncedSnapshot = useCallback((syncedSnap) => {
+    if (!syncedSnap) return;
+    const saved = applySnapshotToLocalStorage(syncedSnap);
+
+    if (typeof saved.preferences?.fontSize === 'number') {
+      setFontSize(Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, Math.round(saved.preferences.fontSize))));
+    }
+    if (typeof saved.preferences?.rate === 'number') {
+      setRate(Math.min(2.5, Math.max(0.5, parseFloat(saved.preferences.rate.toFixed(1)))));
+    }
+    if (typeof saved.preferences?.chunkMaxChars === 'number') {
+      setChunkMaxChars(
+        Math.min(MAX_CHUNK_CHARS, Math.max(MIN_CHUNK_CHARS, Math.round(saved.preferences.chunkMaxChars / 10) * 10))
+      );
+    }
+    if (typeof saved.preferences?.voiceName === 'string') {
+      setVoiceName(saved.preferences.voiceName);
+    }
+
+    if (typeof saved.text === 'string' && saved.text.length > textRef.current.length) {
+      setText(saved.text);
+      textRef.current = saved.text;
+    }
+
+    const nextBook = saved.activeBook && saved.activeBook.title ? saved.activeBook : activeBookRef.current;
+    if (nextBook) {
+      setActiveBook(nextBook);
+      activeBookRef.current = nextBook;
+      const bookEntry = saved.books?.[nextBook.key];
+      if (bookEntry) {
+        const nextSegs = Array.isArray(bookEntry.completedSegments) ? bookEntry.completedSegments : [];
+        const nextCnt = Math.max(0, Number(bookEntry.completedCount || 0));
+        const nextPos = Math.max(0, Number(bookEntry.cursorPos ?? bookEntry.lastReadOffset ?? 0));
+        const nextOffset = Math.max(0, Number(bookEntry.lastReadOffset ?? nextPos));
+        completedSegmentsRef.current = nextSegs;
+        setCompletedSegments(nextSegs);
+        completedCountRef.current = nextCnt;
+        setCompletedCount(nextCnt);
+        setActiveCursorPos(nextPos);
+        if (engineRef.current) {
+          engineRef.current.pendingCursorPosRef.current = nextPos;
+          engineRef.current.lastReadOffsetRef.current = nextOffset;
+          engineRef.current.hasValidCursorRef.current = nextPos > 0;
+        }
+      }
+    } else if (typeof saved.cursorPos === 'number' && saved.cursorPos > activeCursorPos) {
+      const nextPos = Math.max(0, Math.min(textRef.current.length, saved.cursorPos));
+      setActiveCursorPos(nextPos);
+      if (engineRef.current) {
+        engineRef.current.pendingCursorPosRef.current = nextPos;
+        engineRef.current.lastReadOffsetRef.current = Math.max(nextPos, Number(saved.lastReadOffset || 0));
+        engineRef.current.hasValidCursorRef.current = nextPos > 0;
+      }
+    }
+
+    setProgressVersion((v) => v + 1);
+  }, [activeCursorPos]);
+
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar
         statusState={statusState}
         activeView={activeView}
         onChangeView={handleChangeView}
+        onSynced={handleSyncedSnapshot}
       />
 
       <main id="top" className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
@@ -875,7 +936,7 @@ export default function App() {
                       }`}
                     >
                       {progressMetrics.isCompletedNow
-                        ? `★ ¡Libro completado! • 100%`
+                        ? '★ ¡Libro completado! • 100%'
                         : `Libro actual • ${progressMetrics.percent}% completado`}
                     </span>
 
