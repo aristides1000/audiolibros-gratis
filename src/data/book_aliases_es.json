@@ -1264,6 +1264,121 @@
     ],
     "search_query": "Huntingtower filetype:pdf"
   },
+  "i_malavoglia_di_giovanni_verga": {
+    "en": "The House by the Medlar Tree",
+    "es": "Los Malavoglia",
+    "aliases": [
+      "Los Malavoglia",
+      "La casa de la malva"
+    ],
+    "search_query": "Los Malavoglia filetype:pdf"
+  },
+  "i_promessi_sposi": {
+    "en": "The Betrothed",
+    "es": "Los novios",
+    "aliases": [
+      "Los novios",
+      "I promessi sposi"
+    ],
+    "search_query": "Los novios Alessandro Manzoni filetype:pdf"
+  },
+  "i_will_repay": {
+    "en": "I Will Repay",
+    "es": "Yo pagaré",
+    "aliases": [
+      "Yo pagaré"
+    ],
+    "search_query": "Yo pagare Emma Orczy filetype:pdf"
+  },
+  "idle_thoughts_of_an_idle_fellow": {
+    "en": "Idle Thoughts of an Idle Fellow",
+    "es": "Pensamientos ociosos de un vago",
+    "aliases": [
+      "Pensamientos ociosos de un vago",
+      "Pensamientos ociosos de un ocioso"
+    ],
+    "search_query": "Pensamientos ociosos de un vago filetype:pdf"
+  },
+  "il_paradiso": {
+    "en": "Paradiso",
+    "es": "Paraíso (La Divina Comedia)",
+    "aliases": [
+      "Paraíso (La Divina Comedia)",
+      "Paraíso",
+      "El paraíso",
+      "La Divina Comedia: Paraíso"
+    ],
+    "search_query": "Paraiso Dante filetype:pdf"
+  },
+  "il_purgatorio": {
+    "en": "Purgatorio",
+    "es": "Purgatorio",
+    "aliases": [
+      "Purgatorio"
+    ],
+    "search_query": "Purgatorio filetype:pdf"
+  },
+  "im_westen_nichts_neues": {
+    "en": "All Quiet on the Western Front",
+    "es": "Sin novedad en el frente",
+    "aliases": [
+      "Sin novedad en el frente"
+    ],
+    "search_query": "Sin novedad en el frente filetype:pdf"
+  },
+  "imitation_of_christ": {
+    "en": "The Imitation of Christ",
+    "es": "Imitación de Cristo",
+    "aliases": [
+      "Imitación de Cristo",
+      "La imitación de Cristo"
+    ],
+    "search_query": "Imitacion de Cristo filetype:pdf"
+  },
+  "in_search_of_the_unknown": {
+    "en": "In Search of the Unknown",
+    "es": "En busca de lo desconocido",
+    "aliases": [
+      "En busca de lo desconocido"
+    ],
+    "search_query": "En busca de lo desconocido Robert W Chambers filetype:pdf"
+  },
+  "in_the_days_of_the_comet": {
+    "en": "In the Days of the Comet",
+    "es": "En los días del cometa",
+    "aliases": [
+      "En los días del cometa"
+    ],
+    "search_query": "En los días del cometa filetype:pdf"
+  },
+  "incidents_in_the_life_of_a_slave_girl": {
+    "en": "Incidents in the Life of a Slave Girl",
+    "es": "Incidentes en la vida de una esclava",
+    "aliases": [
+      "Incidentes en la vida de una esclava"
+    ],
+    "search_query": "Incidentes en la vida de una esclava filetype:pdf"
+  },
+  "inferno": {
+    "en": "Inferno",
+    "es": "Inferno (La Divina Comedia)",
+    "aliases": [
+      "Inferno (La Divina Comedia)",
+      "Inferno",
+      "Infierno",
+      "La Divina Comedia: Infierno"
+    ],
+    "search_query": "Infierno Dante filetype:pdf"
+  },
+  "ivanhoe": {
+    "en": "Ivanhoe",
+    "es": "Ivanhoe",
+    "aliases": [
+      "Ivanhoe",
+      "Ivanhoe, el heroe el salvador"
+    ],
+    "search_query": "Ivanhoe filetype:pdf"
+  },
   "jane_eyre": {
     "en": "Jane Eyre",
     "es": "Jane Eyre",
