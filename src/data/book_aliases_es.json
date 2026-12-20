@@ -1914,6 +1914,102 @@
     ],
     "search_query": "Trabajos de amor perdidos filetype:pdf"
   },
+  "macbeth": {
+    "en": "Macbeth",
+    "es": "Macbeth",
+    "aliases": [
+      "Macbeth",
+      "La tragedia de Macbeth"
+    ],
+    "search_query": "Macbeth filetype:pdf"
+  },
+  "madame_bovary": {
+    "en": "Madame Bovary",
+    "es": "Madame Bovary",
+    "aliases": [
+      "Madame Bovary"
+    ],
+    "search_query": "Madame Bovary filetype:pdf"
+  },
+  "manifest_der_kommunistischen_partei": {
+    "en": "The Communist Manifesto",
+    "es": "Manifiesto del Partido Comunista",
+    "aliases": [
+      "Manifiesto del Partido Comunista",
+      "El manifiesto comunista"
+    ],
+    "search_query": "Manifiesto del Partido Comunista filetype:pdf"
+  },
+  "mansfield_park": {
+    "en": "Mansfield Park",
+    "es": "Mansfield Park",
+    "aliases": [
+      "Mansfield Park",
+      "El parque Mansfield"
+    ],
+    "search_query": "Mansfield Park filetype:pdf"
+  },
+  "maze_puzzle_book": {
+    "en": "Maze Puzzle Book",
+    "es": "Libro de pasatiempos de laberintos",
+    "aliases": [
+      "Libro de pasatiempos de laberintos",
+      "Maze Puzzle Book"
+    ],
+    "search_query": "Libro de pasatiempos de laberintos filetype:pdf"
+  },
+  "mazes_for_kids": {
+    "en": "Mazes for Kids",
+    "es": "Laberintos para niños",
+    "aliases": [
+      "Laberintos para niños",
+      "Mazes for Kids"
+    ],
+    "search_query": "Laberintos para niños filetype:pdf"
+  },
+  "measure_for_measure": {
+    "en": "Measure for Measure",
+    "es": "Medida por medida",
+    "aliases": [
+      "Medida por medida"
+    ],
+    "search_query": "Medida por medida filetype:pdf"
+  },
+  "meditations": {
+    "en": "Meditations",
+    "es": "Meditaciones",
+    "aliases": [
+      "Meditaciones",
+      "Meditaciones de Marco Aurelio"
+    ],
+    "search_query": "Meditaciones filetype:pdf"
+  },
+  "memoirs_of_sherlock_holmes_11_stories": {
+    "en": "Memoirs of Sherlock Holmes",
+    "es": "Memorias de Sherlock Holmes",
+    "aliases": [
+      "Memorias de Sherlock Holmes"
+    ],
+    "search_query": "Memorias de Sherlock Holmes filetype:pdf"
+  },
+  "metamorfosi": {
+    "en": "Metamorphoses",
+    "es": "Las metamorfosis",
+    "aliases": [
+      "Las metamorfosis",
+      "Metamorfosis"
+    ],
+    "search_query": "Las metamorfosis filetype:pdf"
+  },
+  "metamorphoses": {
+    "en": "Metamorphoses",
+    "es": "Las metamorfosis",
+    "aliases": [
+      "Las metamorfosis",
+      "Metamorfosis"
+    ],
+    "search_query": "Las metamorfosis filetype:pdf"
+  },
   "moby_dick": {
     "en": "Moby-Dick",
     "es": "Moby Dick",
@@ -1922,6 +2018,73 @@
       "Moby-Dick"
     ],
     "search_query": "Moby Dick filetype:pdf"
+  },
+  "moll_flanders": {
+    "en": "Moll Flanders",
+    "es": "Moll Flanders",
+    "aliases": [
+      "Moll Flanders",
+      "Las fortuna y adversidades de la famosa Moll Flanders"
+    ],
+    "search_query": "Moll Flanders filetype:pdf"
+  },
+  "moonfleet": {
+    "en": "Moonfleet",
+    "es": "Moonfleet",
+    "aliases": [
+      "Moonfleet"
+    ],
+    "search_query": "Moonfleet filetype:pdf"
+  },
+  "mosses_from_an_old_manse": {
+    "en": "Mosses from an Old Manse",
+    "es": "Musgos de una vieja vicaría",
+    "aliases": [
+      "Musgos de una vieja vicaría"
+    ],
+    "search_query": "Musgos de una vieja vicaría filetype:pdf"
+  },
+  "mr_standfast": {
+    "en": "Mr. Standfast",
+    "es": "Mr. Standfast",
+    "aliases": [
+      "Mr. Standfast"
+    ],
+    "search_query": "Mr. Standfast filetype:pdf"
+  },
+  "mrs_dalloway": {
+    "en": "Mrs. Dalloway",
+    "es": "La señora Dalloway",
+    "aliases": [
+      "La señora Dalloway",
+      "Mrs. Dalloway"
+    ],
+    "search_query": "La señora Dalloway filetype:pdf"
+  },
+  "much_ado_about_nothing": {
+    "en": "Much Ado About Nothing",
+    "es": "Mucho ruido y pocas nueces",
+    "aliases": [
+      "Mucho ruido y pocas nueces"
+    ],
+    "search_query": "Mucho ruido y pocas nueces filetype:pdf"
+  },
+  "my_antonia": {
+    "en": "My Ántonia",
+    "es": "Mi Ántonia",
+    "aliases": [
+      "Mi Ántonia",
+      "My Ántonia"
+    ],
+    "search_query": "Mi Ántonia filetype:pdf"
+  },
+  "my_bondage_and_my_freedom": {
+    "en": "My Bondage and My Freedom",
+    "es": "Mi esclavitud y mi libertad",
+    "aliases": [
+      "Mi esclavitud y mi libertad"
+    ],
+    "search_query": "Mi esclavitud y mi libertad filetype:pdf"
   },
   "pride_and_prejudice": {
     "en": "Pride and Prejudice",
