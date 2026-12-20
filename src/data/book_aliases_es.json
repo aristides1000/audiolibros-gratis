@@ -2086,6 +2086,136 @@
     ],
     "search_query": "Mi esclavitud y mi libertad filetype:pdf"
   },
+  "nada_the_lily": {
+    "en": "Nada the Lily",
+    "es": "Nada la azucena",
+    "aliases": [
+      "Nada la azucena",
+      "Nada the Lily"
+    ],
+    "search_query": "Nada la azucena filetype:pdf"
+  },
+  "narrative_of_the_life_of_frederick_douglass": {
+    "en": "Narrative of the Life of Frederick Douglass, an American Slave",
+    "es": "Narración de la vida de Frederick Douglass",
+    "aliases": [
+      "Narración de la vida de Frederick Douglass",
+      "Vida de Frederick Douglass"
+    ],
+    "search_query": "Narración de la vida de Frederick Douglass filetype:pdf"
+  },
+  "news_from_nowhere_or_an_epoch_of_rest_being_some_chapters_from_a_utopian_romance": {
+    "en": "News from Nowhere",
+    "es": "Noticias de ninguna parte",
+    "aliases": [
+      "Noticias de ninguna parte",
+      "Noticias de ninguna parte o una era de reposo"
+    ],
+    "search_query": "Noticias de ninguna parte filetype:pdf"
+  },
+  "nicomachean_ethics": {
+    "en": "Nicomachean Ethics",
+    "es": "Ética nicomáquea",
+    "aliases": [
+      "Ética nicomáquea",
+      "Ética a Nicómaco"
+    ],
+    "search_query": "Ética nicomáquea filetype:pdf"
+  },
+  "niebla": {
+    "en": "Niebla",
+    "es": "Niebla",
+    "aliases": [
+      "Niebla"
+    ],
+    "search_query": "Niebla filetype:pdf"
+  },
+  "night_and_day": {
+    "en": "Night and Day",
+    "es": "Noche y día",
+    "aliases": [
+      "Noche y día"
+    ],
+    "search_query": "Noche y día filetype:pdf"
+  },
+  "no_name": {
+    "en": "No Name",
+    "es": "Sin nombre",
+    "aliases": [
+      "Sin nombre",
+      "No Name"
+    ],
+    "search_query": "Sin nombre filetype:pdf"
+  },
+  "no_thoroughfare": {
+    "en": "No Thoroughfare",
+    "es": "Sin salida",
+    "aliases": [
+      "Sin salida",
+      "Ningún paso"
+    ],
+    "search_query": "Sin salida filetype:pdf"
+  },
+  "nomination": {
+    "en": "Nomination",
+    "es": "Nominación",
+    "aliases": [
+      "Nominación"
+    ],
+    "search_query": "Nominación filetype:pdf"
+  },
+  "northanger_abbey": {
+    "en": "Northanger Abbey",
+    "es": "La abadía de Northanger",
+    "aliases": [
+      "La abadía de Northanger",
+      "Northanger Abbey"
+    ],
+    "search_query": "La abadía de Northanger filetype:pdf"
+  },
+  "nostromo": {
+    "en": "Nostromo",
+    "es": "Nostromo",
+    "aliases": [
+      "Nostromo",
+      "Nostromo: Un relato de la costa"
+    ],
+    "search_query": "Nostromo filetype:pdf"
+  },
+  "notebook": {
+    "en": "Notebook",
+    "es": "Cuaderno",
+    "aliases": [
+      "Cuaderno",
+      "Libreta"
+    ],
+    "search_query": "Cuaderno filetype:pdf"
+  },
+  "notre_dame_de_paris": {
+    "en": "Notre-Dame de Paris",
+    "es": "Nuestra Señora de París",
+    "aliases": [
+      "Nuestra Señora de París",
+      "El jorobado de Notre Dame"
+    ],
+    "search_query": "Nuestra Señora de París filetype:pdf"
+  },
+  "novelas_ejemplares": {
+    "en": "Exemplary Novels",
+    "es": "Novelas ejemplares",
+    "aliases": [
+      "Novelas ejemplares"
+    ],
+    "search_query": "Novelas ejemplares filetype:pdf"
+  },
+  "nyc_quote": {
+    "en": "NYC Quote",
+    "es": "NYC Quote",
+    "aliases": [
+      "NYC Quote"
+    ],
+    "search_query": "NYC Quote filetype:pdf"
+  },
   "pride_and_prejudice": {
     "en": "Pride and Prejudice",
     "es": "Orgullo y prejuicio",
