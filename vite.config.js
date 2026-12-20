@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
-  base: '/texto-a-voz-online-gratis/',
+  base: '/audiolibros-gratis/',
   test: {
     environment: 'jsdom',
     globals: true,
