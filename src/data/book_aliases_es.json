@@ -1787,6 +1787,15 @@
     ],
     "search_query": "Poética filetype:pdf"
   },
+  "la_tulipe_noire": {
+    "en": "The Black Tulip",
+    "es": "El tulipán negro",
+    "aliases": [
+      "El tulipán negro",
+      "La tualipa negra"
+    ],
+    "search_query": "El tulipán negro filetype:pdf"
+  },
   "lady_chatterley_s_lover": {
     "en": "Lady Chatterley's Lover",
     "es": "El amante de Lady Chatterley",
@@ -1828,6 +1837,24 @@
     ],
     "search_query": "El conde de Montecristo filetype:pdf"
   },
+  "le_cote_de_guermantes": {
+    "en": "The Guermantes Way",
+    "es": "El lado de Guermantes",
+    "aliases": [
+      "El lado de Guermantes",
+      "Por el camino de Guermantes"
+    ],
+    "search_query": "Por el camino de Guermantes filetype:pdf"
+  },
+  "le_morte_d_arthur": {
+    "en": "Le Morte d'Arthur",
+    "es": "La muerte de Arturo",
+    "aliases": [
+      "La muerte de Arturo",
+      "Le Morte d'Arthur"
+    ],
+    "search_query": "La muerte de Arturo filetype:pdf"
+  },
   "le_petit_prince": {
     "en": "The Little Prince",
     "es": "El principito",
@@ -1853,6 +1880,15 @@
     ],
     "search_query": "La vuelta al mundo en ochenta días filetype:pdf"
   },
+  "le_vicomte_de_bragelonne_ou_dix_ans_plus_tard": {
+    "en": "The Vicomte de Bragelonne",
+    "es": "El vizconde de Bragelonne",
+    "aliases": [
+      "El vizconde de Bragelonne",
+      "Diez años después"
+    ],
+    "search_query": "El vizconde de Bragelonne filetype:pdf"
+  },
   "leaves_of_grass": {
     "en": "Leaves of Grass",
     "es": "Hojas de hierba",
@@ -1869,6 +1905,15 @@
       "Ledger Book"
     ],
     "search_query": "Libro mayor filetype:pdf"
+  },
+  "les_fleurs_du_mal": {
+    "en": "The Flowers of Evil",
+    "es": "Las flores del mal",
+    "aliases": [
+      "Las flores del mal",
+      "Les Fleurs du mal"
+    ],
+    "search_query": "Las flores del mal filetype:pdf"
   },
   "les_miserables": {
     "en": "Les Misérables",
@@ -1893,6 +1938,15 @@
       "Lilith"
     ],
     "search_query": "Lilith filetype:pdf"
+  },
+  "little_dorrit": {
+    "en": "Little Dorrit",
+    "es": "La pequeña Dorrit",
+    "aliases": [
+      "La pequeña Dorrit",
+      "Pequeña Dorrit"
+    ],
+    "search_query": "La pequeña Dorrit filetype:pdf"
   },
   "little_lord_fauntleroy": {
     "en": "Little Lord Fauntleroy",
@@ -1921,6 +1975,15 @@
     ],
     "search_query": "Mujercitas filetype:pdf"
   },
+  "lives": {
+    "en": "Parallel Lives",
+    "es": "Vidas paralelas",
+    "aliases": [
+      "Vidas paralelas",
+      "Vidas"
+    ],
+    "search_query": "Vidas paralelas filetype:pdf"
+  },
   "lord_jim": {
     "en": "Lord Jim",
     "es": "Lord Jim",
@@ -1936,6 +1999,23 @@
       "Lorna Doone"
     ],
     "search_query": "Lorna Doone filetype:pdf"
+  },
+  "love_eternal": {
+    "en": "Love Eternal",
+    "es": "Amor eterno",
+    "aliases": [
+      "Amor eterno"
+    ],
+    "search_query": "Amor eterno filetype:pdf"
+  },
+  "love_insurance": {
+    "en": "Love Insurance",
+    "es": "Seguro de amor",
+    "aliases": [
+      "Seguro de amor",
+      "Love Insurance"
+    ],
+    "search_query": "Seguro de amor filetype:pdf"
   },
   "love_s_labour_s_lost": {
     "en": "Love's Labour's Lost",
