@@ -939,6 +939,82 @@
     ],
     "search_query": "Frankenstein o el moderno Prometeo filetype:pdf"
   },
+  "gigolo": {
+    "en": "Gigolo",
+    "es": "Gigoló",
+    "aliases": [
+      "Gigoló",
+      "Gigolo"
+    ],
+    "search_query": "Gigoló Edna Ferber filetype:pdf"
+  },
+  "gitanjali_song_offerings": {
+    "en": "Gitanjali",
+    "es": "Gitanjali",
+    "aliases": [
+      "Gitanjali",
+      "Ofrenda lírica"
+    ],
+    "search_query": "Gitanjali Rabindranath Tagore filetype:pdf"
+  },
+  "glinda_of_oz": {
+    "en": "Glinda of Oz",
+    "es": "Glinda de Oz",
+    "aliases": [
+      "Glinda de Oz"
+    ],
+    "search_query": "Glinda de Oz filetype:pdf"
+  },
+  "godfrey_of_bulloigne": {
+    "en": "Godfrey of Bulloigne",
+    "es": "Jerusalén libertada",
+    "aliases": [
+      "Jerusalén libertada",
+      "Godfrey of Bulloigne"
+    ],
+    "search_query": "Jerusalén libertada filetype:pdf"
+  },
+  "goldsmith_s_the_vicar_of_wakefield": {
+    "en": "The Vicar of Wakefield",
+    "es": "El vicario de Wakefield",
+    "aliases": [
+      "El vicario de Wakefield"
+    ],
+    "search_query": "El vicario de Wakefield filetype:pdf"
+  },
+  "gone_with_the_wind": {
+    "en": "Gone with the Wind",
+    "es": "Lo que el viento se llevó",
+    "aliases": [
+      "Lo que el viento se llevó"
+    ],
+    "search_query": "Lo que el viento se llevó filetype:pdf"
+  },
+  "gorin_no_sho": {
+    "en": "The Book of Five Rings",
+    "es": "El libro de los cinco anillos",
+    "aliases": [
+      "El libro de los cinco anillos",
+      "Gorin no sho"
+    ],
+    "search_query": "El libro de los cinco anillos filetype:pdf"
+  },
+  "great_astronomers": {
+    "en": "Great Astronomers",
+    "es": "Grandes astrónomos",
+    "aliases": [
+      "Grandes astrónomos"
+    ],
+    "search_query": "Grandes astrónomos filetype:pdf"
+  },
+  "great_britain": {
+    "en": "Great Britain",
+    "es": "Gran Bretaña",
+    "aliases": [
+      "Gran Bretaña"
+    ],
+    "search_query": "Gran Bretaña filetype:pdf"
+  },
   "great_expectations": {
     "en": "Great Expectations",
     "es": "Grandes esperanzas",
@@ -946,6 +1022,32 @@
       "Grandes esperanzas"
     ],
     "search_query": "Grandes esperanzas filetype:pdf"
+  },
+  "greenmantle": {
+    "en": "Greenmantle",
+    "es": "Greenmantle",
+    "aliases": [
+      "Greenmantle"
+    ],
+    "search_query": "Greenmantle filetype:pdf"
+  },
+  "gullivar_of_mars": {
+    "en": "Gullivar of Mars",
+    "es": "Gullivar de Marte",
+    "aliases": [
+      "Gullivar de Marte",
+      "Teniente Gullivar de Marte"
+    ],
+    "search_query": "Gullivar de Marte filetype:pdf"
+  },
+  "gulliver_s_travels": {
+    "en": "Gulliver's Travels",
+    "es": "Los viajes de Gulliver",
+    "aliases": [
+      "Los viajes de Gulliver",
+      "Viajes de Gulliver"
+    ],
+    "search_query": "Los viajes de Gulliver filetype:pdf"
   },
   "jane_eyre": {
     "en": "Jane Eyre",
