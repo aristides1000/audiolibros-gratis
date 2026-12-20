@@ -38,13 +38,13 @@ export default function Navbar({ statusState, activeView = 'reader', onChangeVie
           </div>
         </button>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => onChangeView?.(isBooksView ? 'reader' : 'books')}
             className={isBooksView
-              ? 'px-3.5 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-400/50 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer'
-              : 'px-3.5 py-1.5 rounded-full bg-indigo-600/20 hover:bg-indigo-600/35 text-indigo-200 border border-indigo-500/40 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer'}
+              ? 'px-3.5 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-400/50 text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer'
+              : 'px-3.5 py-1.5 rounded-full bg-indigo-600/20 hover:bg-indigo-600/35 text-indigo-200 border border-indigo-500/40 text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer'}
           >
             {isBooksView ? (
               <>
@@ -63,7 +63,7 @@ export default function Navbar({ statusState, activeView = 'reader', onChangeVie
             )}
           </button>
 
-          <div className="flex items-center gap-2 bg-slate-800/80 border border-slate-700/80 px-3 py-1.5 rounded-full">
+          <div className="hidden sm:flex items-center gap-2 bg-slate-800/80 border border-slate-700/80 px-3 py-1.5 rounded-full whitespace-nowrap">
             <span className={`w-2.5 h-2.5 rounded-full transition-colors ${current.dot}`} />
             <span className="text-xs font-medium text-slate-300">{current.text}</span>
           </div>

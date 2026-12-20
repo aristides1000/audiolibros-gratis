@@ -3,7 +3,12 @@ import { computeProgressMetrics, normalizeSegmentsArray } from '../utils/progres
 
 const GOOGLE_SESSION_KEY = 'texto_a_voz_google_session_v1';
 const DRIVE_FILE_NAME = 'texto-a-voz-progress.json';
-const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+const GOOGLE_SCOPES = [
+  'https://www.googleapis.com/auth/drive.file',
+  'openid',
+  'https://www.googleapis.com/auth/userinfo.email',
+  'https://www.googleapis.com/auth/userinfo.profile',
+].join(' ');
 
 function nowIso() {
   return new Date().toISOString();
@@ -118,7 +123,6 @@ export function mergeProgressSnapshot(remoteData, localData = exportProgressSnap
   const localTime = toMs(local.updatedAt);
   const remoteTime = toMs(remoteData.updatedAt);
 
-  // 1. Preferencias: gana la marca de tiempo más reciente
   const localPrefTime = toMs(local.preferences?.updatedAt) || localTime;
   const remotePrefTime = toMs(remoteData.preferences?.updatedAt) || remoteTime;
   const preferences =
@@ -126,7 +130,6 @@ export function mergeProgressSnapshot(remoteData, localData = exportProgressSnap
       ? { ...(local.preferences || {}), ...(remoteData.preferences || {}), updatedAt: Math.max(remotePrefTime, localPrefTime) }
       : { ...(remoteData.preferences || {}), ...(local.preferences || {}), updatedAt: Math.max(remotePrefTime, localPrefTime) };
 
-  // 2. Progreso por libro: nunca pierde completados, mayor bloque/porcentaje o marca más reciente
   const remoteBooksRaw = remoteData.books && typeof remoteData.books === 'object' ? remoteData.books : {};
   const localBooksRaw = local.books && typeof local.books === 'object' ? local.books : {};
   const allBookKeys = new Set([...Object.keys(localBooksRaw), ...Object.keys(remoteBooksRaw)]);
@@ -165,13 +168,8 @@ export function mergeProgressSnapshot(remoteData, localData = exportProgressSnap
       chosenCursor = r.cursorPos;
       chosenOffset = r.lastReadOffset;
     } else if (rMetrics.percent === lMetrics.percent) {
-      if (r.updatedAt >= l.updatedAt) {
-        chosenCursor = Math.max(l.cursorPos, r.cursorPos);
-        chosenOffset = Math.max(l.lastReadOffset, r.lastReadOffset);
-      } else {
-        chosenCursor = Math.max(l.cursorPos, r.cursorPos);
-        chosenOffset = Math.max(l.lastReadOffset, r.lastReadOffset);
-      }
+      chosenCursor = Math.max(l.cursorPos, r.cursorPos);
+      chosenOffset = Math.max(l.lastReadOffset, r.lastReadOffset);
     }
 
     const totalSegs = Math.max(l.totalSegments, r.totalSegments, lMetrics.totalSegments, rMetrics.totalSegments);
@@ -187,7 +185,6 @@ export function mergeProgressSnapshot(remoteData, localData = exportProgressSnap
     });
   }
 
-  // 3. Libro activo, texto y posición actual (texto libre, PDF o libro)
   const localActiveKey = local.activeBook?.key || '';
   const remoteActiveKey = remoteData.activeBook?.key || '';
   const sameBook = Boolean(localActiveKey && remoteActiveKey && localActiveKey === remoteActiveKey);
@@ -280,6 +277,24 @@ export function applySnapshotToLocalStorage(snapshot) {
   };
 }
 
+export async function fetchGoogleUserProfile(accessToken) {
+  if (!accessToken) return null;
+  try {
+    const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return {
+      name: data.name || '',
+      email: data.email || '',
+      picture: data.picture || '',
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function requestGoogleDriveToken(clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID) {
   return new Promise((resolve, reject) => {
     if (!clientId) {
@@ -294,14 +309,17 @@ export function requestGoogleDriveToken(clientId = import.meta.env.VITE_GOOGLE_C
 
     const tokenClient = gis.initTokenClient({
       client_id: clientId,
-      scope: DRIVE_SCOPE,
-      callback: (tokenResponse) => {
+      scope: GOOGLE_SCOPES,
+      callback: async (tokenResponse) => {
         if (tokenResponse?.error) {
           reject(new Error(tokenResponse.error_description || tokenResponse.error));
           return;
         }
+        const accessToken = tokenResponse.access_token;
+        const user = await fetchGoogleUserProfile(accessToken);
         const session = {
-          accessToken: tokenResponse.access_token,
+          accessToken,
+          user,
           expiresAt: Date.now() + (Number(tokenResponse.expires_in) || 3600) * 1000,
         };
         localStorage.setItem(GOOGLE_SESSION_KEY, JSON.stringify(session));
@@ -321,12 +339,18 @@ export function getStoredGoogleSession() {
 }
 
 export function clearGoogleSession() {
+  const existing = safeParse(localStorage.getItem(GOOGLE_SESSION_KEY), null);
   localStorage.removeItem(GOOGLE_SESSION_KEY);
+  if (existing?.accessToken && window.google?.accounts?.oauth2?.revoke) {
+    try {
+      window.google.accounts.oauth2.revoke(existing.accessToken, () => {});
+    } catch {}
+  }
 }
 
 async function findDriveProgressFile(accessToken) {
   const query = encodeURIComponent(`name = '${DRIVE_FILE_NAME}' and trashed = false`);
-  const url = `https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${query}&fields=files(id,name,modifiedTime)`;
+  const url = `https://www.googleapis.com/drive/v3/files?q=${query}&fields=files(id,name,modifiedTime)`;
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
@@ -350,9 +374,7 @@ async function downloadDriveProgressJson(accessToken, fileId) {
 
 async function uploadDriveProgressJson(accessToken, payload, existingFileId = null) {
   const boundary = '-------tav_drive_sync_boundary';
-  const metadata = existingFileId
-    ? { name: DRIVE_FILE_NAME, mimeType: 'application/json' }
-    : { name: DRIVE_FILE_NAME, mimeType: 'application/json', parents: ['appDataFolder'] };
+  const metadata = { name: DRIVE_FILE_NAME, mimeType: 'application/json' };
 
   const body =
     `--${boundary}\r\n` +
