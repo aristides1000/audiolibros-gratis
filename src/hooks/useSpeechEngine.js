@@ -199,8 +199,8 @@ export function useSpeechEngine({
           onHighlightChange?.({ start: chunkObj.start, end: chunkObj.end }, { start: activeSpan.start, end: activeSpan.end });
         }
 
-        const remainingEffective = Math.max(25, spanEndEffectiveMs - syncEffectiveUnitsRef.current);
-        const remainingReal = Math.max(25, Math.min(260, Math.round(remainingEffective / currentRate)));
+        const remainingEffective = Math.max(20, spanEndEffectiveMs - syncEffectiveUnitsRef.current);
+        const remainingReal = Math.max(25, Math.min(180, Math.round(remainingEffective / Math.max(0.5, currentRate))));
 
         if (index < syncSpansRef.current.length - 1 || syncEffectiveUnitsRef.current < syncTotalWeightRef.current) {
           activeWordTimerRef.current = setTimeout(tick, remainingReal);
@@ -279,14 +279,17 @@ export function useSpeechEngine({
           hasValidCursorRef.current = true;
           onSaveState?.();
 
-          onHighlightChange?.({ start: chunkObj.start, end: chunkObj.end }, null);
-
           const spans = extractWordSpansForChunk(textRef.current, chunkObj);
           let startSpanIdx = 0;
           if (spans.length && lastReadOffsetRef.current > chunkObj.start) {
             const foundIdx = spans.findIndex((s) => lastReadOffsetRef.current >= s.start && lastReadOffsetRef.current <= s.end);
             if (foundIdx >= 0) startSpanIdx = foundIdx;
           }
+          const initialSpan = spans[startSpanIdx] || null;
+          onHighlightChange?.(
+            { start: chunkObj.start, end: chunkObj.end },
+            initialSpan ? { start: initialSpan.start, end: initialSpan.end } : null
+          );
           startWordSyncLoop(chunkObj, sessionId, startSpanIdx);
 
           setProgress(Math.round(((idx + 1) / chunks.length) * 100));
