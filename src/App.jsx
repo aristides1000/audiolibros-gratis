@@ -855,7 +855,7 @@ export default function App() {
       setVoiceName(saved.preferences.voiceName);
     }
 
-    if (typeof saved.text === 'string' && saved.text.length > textRef.current.length) {
+    if (typeof saved.text === 'string' && saved.text.length > 0) {
       setText(saved.text);
       textRef.current = saved.text;
     }
@@ -875,13 +875,15 @@ export default function App() {
         completedCountRef.current = nextCnt;
         setCompletedCount(nextCnt);
         setActiveCursorPos(nextPos);
+        const totalSeg = getTotalSegmentsForLength((saved.text || textRef.current || '').length);
+        passAwardedRef.current = totalSeg > 0 && nextSegs.length >= totalSeg;
         if (engineRef.current) {
           engineRef.current.pendingCursorPosRef.current = nextPos;
           engineRef.current.lastReadOffsetRef.current = nextOffset;
           engineRef.current.hasValidCursorRef.current = nextPos > 0;
         }
       }
-    } else if (typeof saved.cursorPos === 'number' && saved.cursorPos > activeCursorPos) {
+    } else if (typeof saved.cursorPos === 'number') {
       const nextPos = Math.max(0, Math.min(textRef.current.length, saved.cursorPos));
       setActiveCursorPos(nextPos);
       if (engineRef.current) {
@@ -892,7 +894,7 @@ export default function App() {
     }
 
     setProgressVersion((v) => v + 1);
-  }, [activeCursorPos]);
+  }, []);
 
   return (
     <div className="min-h-screen flex flex-col">
