@@ -302,6 +302,44 @@ export default function EditorPanel({
             </button>
           )}
 
+            <button
+              type="button"
+              onClick={() => setShowShortcuts((prev) => !prev)}
+              aria-expanded={showShortcuts}
+              aria-controls="keyboard-shortcuts-panel"
+              title={showShortcuts ? 'Ocultar atajos de teclado' : 'Mostrar atajos de teclado'}
+              className={`text-xs px-3 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer select-none ms-auto ${
+                showShortcuts
+                  ? 'bg-indigo-600/25 text-indigo-100 border-indigo-500/50 shadow-sm shadow-indigo-950/50'
+                  : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
+              }`}
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5 text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2" ry="2" />
+                <line x1="6" y1="8" x2="6.01" y2="8" />
+                <line x1="10" y1="8" x2="10.01" y2="8" />
+                <line x1="14" y1="8" x2="14.01" y2="8" />
+                <line x1="18" y1="8" x2="18.01" y2="8" />
+                <line x1="8" y1="12" x2="8.01" y2="12" />
+                <line x1="12" y1="12" x2="12.01" y2="12" />
+                <line x1="16" y1="12" x2="16.01" y2="12" />
+                <line x1="7" y1="16" x2="17" y2="16" />
+              </svg>
+              <span>Atajos</span>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${showShortcuts ? 'rotate-180 text-indigo-300' : ''}`}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+
             <div className="flex flex-wrap items-center gap-1.5 bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1 text-xs">
               <span className={`w-2 h-2 rounded-full shrink-0 ${syncBadge.dot}`} />
               <span className="text-slate-200 font-medium">{syncBadge.text}</span>
@@ -315,44 +353,6 @@ export default function EditorPanel({
               </button>
             </div>
           </div>
-
-          <button
-            type="button"
-            onClick={() => setShowShortcuts((prev) => !prev)}
-            aria-expanded={showShortcuts}
-            aria-controls="keyboard-shortcuts-panel"
-            title={showShortcuts ? 'Ocultar atajos de teclado' : 'Mostrar atajos de teclado'}
-            className={`text-xs px-3 py-1.5 rounded-lg border transition flex items-center gap-1.5 cursor-pointer select-none ${
-              showShortcuts
-                ? 'bg-indigo-600/25 text-indigo-100 border-indigo-500/50 shadow-sm shadow-indigo-950/50'
-                : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
-            }`}
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5 text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="2" y="4" width="20" height="16" rx="2" ry="2" />
-              <line x1="6" y1="8" x2="6.01" y2="8" />
-              <line x1="10" y1="8" x2="10.01" y2="8" />
-              <line x1="14" y1="8" x2="14.01" y2="8" />
-              <line x1="18" y1="8" x2="18.01" y2="8" />
-              <line x1="8" y1="12" x2="8.01" y2="12" />
-              <line x1="12" y1="12" x2="12.01" y2="12" />
-              <line x1="16" y1="12" x2="16.01" y2="12" />
-              <line x1="7" y1="16" x2="17" y2="16" />
-            </svg>
-            <span>Atajos</span>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${showShortcuts ? 'rotate-180 text-indigo-300' : ''}`}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
-          </button>
         </div>
 
         {showShortcuts && (
