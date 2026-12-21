@@ -30,36 +30,63 @@ function GoogleLogoIcon() {
   );
 }
 
-export function GoogleSyncButton({ onSynced }) {
+export function GoogleSyncButton({
+  onSynced,
+  onSessionChange,
+  onSyncStatusChange,
+  manualSyncSignal = 0,
+  hasUnsyncedChanges = false,
+}) {
   const [session, setSession] = useState(() => getStoredGoogleSession());
   const [syncing, setSyncing] = useState(false);
-  const [statusMessage, setStatusMessage] = useState('');
   const [avatarError, setAvatarError] = useState(false);
-  const autoSyncedTokenRef = useRef('');
 
-  const runDriveSync = useCallback(
+  const autoSyncedTokenRef = useRef('');
+  const syncingRef = useRef(false);
+  const manualSignalRef = useRef(manualSyncSignal);
+  const hasUnsyncedRef = useRef(hasUnsyncedChanges);
+
+  hasUnsyncedRef.current = hasUnsyncedChanges;
+
+  const updateSyncStatus = useCallback(
+    (status, message = '') => {
+      onSyncStatusChange?.({ status, message });
+    },
+    [onSyncStatusChange]
+  );
+
+  useEffect(() => {
+    onSessionChange?.(session);
+    if (!session?.accessToken) {
+      updateSyncStatus('signed_out', '');
+    }
+  }, [session, onSessionChange, updateSyncStatus]);
+
+  const executeDriveSync = useCallback(
     async (activeSession) => {
-      if (!activeSession?.accessToken) return;
+      if (!activeSession?.accessToken || syncingRef.current) return;
+      syncingRef.current = true;
       setSyncing(true);
-      setStatusMessage('Descargando de la nube...');
+      updateSyncStatus('syncing', 'Guardando en la nube...');
       try {
         const result = await syncWithGoogleDrive(activeSession.accessToken);
         onSynced?.(result.snapshot);
-        setStatusMessage('Datos descargados de la nube');
+        updateSyncStatus('synced', 'Sincronizado');
       } catch (err) {
         if (err?.message?.includes('401')) {
           clearGoogleSession();
           setSession(null);
           autoSyncedTokenRef.current = '';
-          setStatusMessage('Sesión expirada. Conecta de nuevo.');
+          updateSyncStatus('signed_out', 'Sesión expirada');
           return;
         }
-        setStatusMessage(err?.message || 'No se pudo descargar de la nube');
+        updateSyncStatus('error', err?.message || 'Error al sincronizar');
       } finally {
+        syncingRef.current = false;
         setSyncing(false);
       }
     },
-    [onSynced]
+    [onSynced, updateSyncStatus]
   );
 
   useEffect(() => {
@@ -85,31 +112,56 @@ export function GoogleSyncButton({ onSynced }) {
 
     if (autoSyncedTokenRef.current !== token) {
       autoSyncedTokenRef.current = token;
-      runDriveSync(session);
+      executeDriveSync(session);
     }
-  }, [session, runDriveSync]);
+  }, [session, executeDriveSync]);
 
-  async function handleConnectAndSync() {
+  // Autoguardado cada 5 segundos solo cuando hay cambios pendientes
+  useEffect(() => {
+    if (!session?.accessToken) return;
+
+    const timer = setInterval(() => {
+      if (hasUnsyncedRef.current && !syncingRef.current) {
+        executeDriveSync(session);
+      }
+    }, 5000);
+
+    return () => clearInterval(timer);
+  }, [session, executeDriveSync]);
+
+  // Disparador manual desde el botón "Guardar progreso"
+  useEffect(() => {
+    if (manualSyncSignal === manualSignalRef.current) return;
+    manualSignalRef.current = manualSyncSignal;
+
+    if (!session?.accessToken) {
+      updateSyncStatus('signed_out', 'Inicia sesión para guardar');
+      return;
+    }
+    executeDriveSync(session);
+  }, [manualSyncSignal, session, executeDriveSync, updateSyncStatus]);
+
+  async function handleConnect() {
     if (session?.accessToken) {
-      await runDriveSync(session);
+      await executeDriveSync(session);
       return;
     }
 
     setSyncing(true);
-    setStatusMessage('Esperando autorización...');
+    updateSyncStatus('syncing', 'Conectando...');
     try {
       const activeSession = await requestGoogleDriveToken();
       autoSyncedTokenRef.current = activeSession.accessToken;
       setSession(activeSession);
       setAvatarError(false);
-      await runDriveSync(activeSession);
+      await executeDriveSync(activeSession);
     } catch (err) {
       if (err?.message?.includes('401')) {
         clearGoogleSession();
         setSession(null);
         autoSyncedTokenRef.current = '';
       }
-      setStatusMessage(err?.message || 'No se pudo conectar con Google');
+      updateSyncStatus('error', err?.message || 'No se pudo conectar');
     } finally {
       setSyncing(false);
     }
@@ -120,7 +172,7 @@ export function GoogleSyncButton({ onSynced }) {
     autoSyncedTokenRef.current = '';
     setSession(null);
     setAvatarError(false);
-    setStatusMessage('');
+    updateSyncStatus('signed_out', '');
   }
 
   if (!session) {
@@ -128,19 +180,13 @@ export function GoogleSyncButton({ onSynced }) {
       <div className="flex items-center gap-2 shrink-0">
         <button
           type="button"
-          onClick={handleConnectAndSync}
+          onClick={handleConnect}
           disabled={syncing}
-          className="px-3.5 py-1.5 rounded-full bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-xs font-semibold transition disabled:opacity-60 flex items-center gap-2 whitespace-nowrap shadow-sm cursor-pointer"
+          className="px-3 py-1.5 rounded-full bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-xs font-semibold transition disabled:opacity-60 flex items-center gap-1.5 whitespace-nowrap shadow-sm cursor-pointer"
         >
           <GoogleLogoIcon />
-          <span>{syncing ? 'Descargando de la nube...' : 'Descargar de la nube'}</span>
+          <span>{syncing ? 'Conectando...' : 'Iniciar sesión'}</span>
         </button>
-
-        {statusMessage && (
-          <span className="text-xs text-slate-400 max-w-[190px] truncate" title={statusMessage}>
-            {statusMessage}
-          </span>
-        )}
       </div>
     );
   }
@@ -148,18 +194,12 @@ export function GoogleSyncButton({ onSynced }) {
   const displayName = session.user?.name || session.user?.email || 'Cuenta Google';
   const avatarUrl = !avatarError ? session.user?.picture : '';
   const initialLetter = (displayName.trim()[0] || 'G').toUpperCase();
-  const labelText = syncing
-    ? 'Descargando de la nube...'
-    : statusMessage || 'Descargar de la nube';
 
   return (
-    <div className="flex items-center gap-2 shrink-0">
-      <button
-        type="button"
-        onClick={handleConnectAndSync}
-        disabled={syncing}
-        title={`${displayName} — Haz clic para volver a descargar/sincronizar desde la nube`}
-        className="pl-1.5 pr-3 py-1 rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 transition disabled:opacity-60 flex items-center gap-2 whitespace-nowrap cursor-pointer"
+    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div
+        title={displayName}
+        className="flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-xs text-slate-200 whitespace-nowrap"
       >
         {avatarUrl ? (
           <img
@@ -174,12 +214,10 @@ export function GoogleSyncButton({ onSynced }) {
             {initialLetter}
           </span>
         )}
-
-        <span className="flex items-center gap-1.5 font-medium">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
-          <span>{labelText}</span>
+        <span className="hidden md:inline max-w-[120px] truncate font-medium">
+          {session.user?.name || session.user?.email}
         </span>
-      </button>
+      </div>
 
       <button
         type="button"

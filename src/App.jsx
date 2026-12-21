@@ -71,6 +71,12 @@ export default function App() {
   const [justCompletedNotice, setJustCompletedNotice] = useState(false);
   const [progressVersion, setProgressVersion] = useState(0);
 
+  const [googleSession, setGoogleSession] = useState(null);
+  const [syncStatus, setSyncStatus] = useState('signed_out');
+  const [syncMessage, setSyncMessage] = useState('');
+  const [hasUnsyncedChanges, setHasUnsyncedChanges] = useState(false);
+  const [manualSyncSignal, setManualSyncSignal] = useState(0);
+
   const [completedSegments, setCompletedSegments] = useState(() =>
     Array.isArray(initialProgressEntry?.completedSegments)
       ? initialProgressEntry.completedSegments
@@ -100,6 +106,7 @@ export default function App() {
   const completedCountRef = useRef(completedCount);
   const passAwardedRef = useRef(false);
   const stateRef = useRef({ fontSize, rate, chunkMaxChars, voiceName });
+  const hasGoogleSessionRef = useRef(false);
 
   useEffect(() => { textRef.current = text; }, [text]);
   useEffect(() => { modeRef.current = mode; }, [mode]);
@@ -107,6 +114,7 @@ export default function App() {
   useEffect(() => { completedSegmentsRef.current = completedSegments; }, [completedSegments]);
   useEffect(() => { completedCountRef.current = completedCount; }, [completedCount]);
   useEffect(() => { stateRef.current = { fontSize, rate, chunkMaxChars, voiceName }; }, [fontSize, rate, chunkMaxChars, voiceName]);
+  useEffect(() => { hasGoogleSessionRef.current = Boolean(googleSession?.accessToken); }, [googleSession]);
 
   useEffect(() => () => {
     if (copiedTimerRef.current !== null) {
@@ -170,6 +178,10 @@ export default function App() {
           updatedAt: Date.now(),
         })
       );
+
+      if (hasGoogleSessionRef.current) {
+        setHasUnsyncedChanges(true);
+      }
     } catch {}
   }, []);
 
@@ -893,6 +905,9 @@ export default function App() {
       }
     }
 
+    setHasUnsyncedChanges(false);
+    setSyncStatus('synced');
+    setSyncMessage('Sincronizado');
     setProgressVersion((v) => v + 1);
   }, []);
 
@@ -903,6 +918,13 @@ export default function App() {
         activeView={activeView}
         onChangeView={handleChangeView}
         onSynced={handleSyncedSnapshot}
+        onSessionChange={setGoogleSession}
+        onSyncStatusChange={({ status, message }) => {
+          setSyncStatus(status);
+          setSyncMessage(message);
+        }}
+        manualSyncSignal={manualSyncSignal}
+        hasUnsyncedChanges={hasUnsyncedChanges}
       />
 
       <main id="top" className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
@@ -1074,6 +1096,11 @@ export default function App() {
                 onSelectPdfFile={handlePdfFile}
               />
             }
+            hasGoogleSession={Boolean(googleSession?.accessToken)}
+            syncStatus={syncStatus}
+            syncMessage={syncMessage}
+            hasUnsyncedChanges={hasUnsyncedChanges}
+            onManualSync={() => setManualSyncSignal((n) => n + 1)}
           />
         </div>
 

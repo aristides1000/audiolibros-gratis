@@ -41,12 +41,58 @@ export default function EditorPanel({
   recordBtnRef,
   onToggleListening,
   onCopyText,
+  hasGoogleSession = false,
+  syncStatus = 'signed_out',
+  syncMessage = '',
+  hasUnsyncedChanges = false,
+  onManualSync,
 }) {
   const isSttMode = mode === 'stt';
   const backdropRef = useRef(null);
   const dragCounterRef = useRef(0);
   const [isDragging, setIsDragging] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
+
+  const syncBadge = useMemo(() => {
+    if (!hasGoogleSession) {
+      return {
+        dot: 'bg-slate-500',
+        text: 'Sin sesión en nube',
+        btnText: 'Guardar progreso',
+        disabled: true,
+      };
+    }
+    if (syncStatus === 'syncing') {
+      return {
+        dot: 'bg-indigo-400 animate-pulse',
+        text: syncMessage || 'Guardando...',
+        btnText: 'Guardando...',
+        disabled: true,
+      };
+    }
+    if (hasUnsyncedChanges) {
+      return {
+        dot: 'bg-amber-400',
+        text: 'Progreso sin guardar',
+        btnText: 'Guardar progreso',
+        disabled: false,
+      };
+    }
+    if (syncStatus === 'error') {
+      return {
+        dot: 'bg-rose-500',
+        text: syncMessage || 'Error al guardar',
+        btnText: 'Reintentar',
+        disabled: false,
+      };
+    }
+    return {
+      dot: 'bg-emerald-400',
+      text: syncMessage || 'Sincronizado',
+      btnText: 'Guardar progreso',
+      disabled: false,
+    };
+  }, [hasGoogleSession, syncStatus, syncMessage, hasUnsyncedChanges]);
 
   const highlightHtml = useMemo(() => {
     if (!highlightChunk) return '';
@@ -255,6 +301,19 @@ export default function EditorPanel({
               Limpiar, pegar y leer
             </button>
           )}
+
+            <div className="flex flex-wrap items-center gap-1.5 bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1 text-xs">
+              <span className={`w-2 h-2 rounded-full shrink-0 ${syncBadge.dot}`} />
+              <span className="text-slate-200 font-medium">{syncBadge.text}</span>
+              <button
+                type="button"
+                onClick={onManualSync}
+                disabled={syncBadge.disabled}
+                className="ml-1 px-2 py-0.5 rounded bg-indigo-600/25 hover:bg-indigo-600/40 disabled:opacity-40 disabled:pointer-events-none text-indigo-200 border border-indigo-500/40 font-semibold transition cursor-pointer"
+              >
+                {syncBadge.btnText}
+              </button>
+            </div>
           </div>
 
           <button

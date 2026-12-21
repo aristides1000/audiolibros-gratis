@@ -1,6 +1,15 @@
 import GoogleSyncButton from './GoogleSyncButton';
 
-export default function Navbar({ statusState, activeView = 'reader', onChangeView, onSynced }) {
+export default function Navbar({
+  statusState,
+  activeView = 'reader',
+  onChangeView,
+  onSynced,
+  onSessionChange,
+  onSyncStatusChange,
+  manualSyncSignal = 0,
+  hasUnsyncedChanges = false,
+}) {
   const statusMap = {
     dictating: { dot: 'bg-rose-500 animate-ping', text: 'Grabando voz...' },
     recording: { dot: 'bg-rose-500 animate-ping', text: 'Grabando MP3...' },
@@ -32,7 +41,7 @@ export default function Navbar({ statusState, activeView = 'reader', onChangeVie
             <h1 className="font-bold text-base sm:text-lg tracking-tight text-white truncate">
               Texto a Voz ✨ Gratis ✨ <span className="text-indigo-400">TTS STT</span>
             </h1>
-            <p className="text-xs text-slate-400 hidden md:block">
+            <p className="text-xs text-slate-400 hidden lg:block">
               Lectura en vivo, PDFs, exportación a MP3 y catálogo de libros
             </p>
           </div>
@@ -63,12 +72,18 @@ export default function Navbar({ statusState, activeView = 'reader', onChangeVie
             )}
           </button>
 
-          <div className="hidden sm:flex items-center gap-2 bg-slate-800/80 border border-slate-700/80 px-3 py-1.5 rounded-full whitespace-nowrap">
+          <div className="hidden md:flex items-center gap-2 bg-slate-800/80 border border-slate-700/80 px-3 py-1.5 rounded-full whitespace-nowrap">
             <span className={`w-2.5 h-2.5 rounded-full transition-colors ${current.dot}`} />
             <span className="text-xs font-medium text-slate-300">{current.text}</span>
           </div>
 
-          <GoogleSyncButton onSynced={onSynced} />
+          <GoogleSyncButton
+            onSynced={onSynced}
+            onSessionChange={onSessionChange}
+            onSyncStatusChange={onSyncStatusChange}
+            manualSyncSignal={manualSyncSignal}
+            hasUnsyncedChanges={hasUnsyncedChanges}
+          />
         </div>
       </div>
     </header>
