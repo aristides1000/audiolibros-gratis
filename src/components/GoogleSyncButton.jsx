@@ -67,7 +67,7 @@ export function GoogleSyncButton({
       if (!activeSession?.accessToken || syncingRef.current) return;
       syncingRef.current = true;
       setSyncing(true);
-      updateSyncStatus('syncing', 'Guardando en la nube...');
+      updateSyncStatus('syncing', 'Sincronizando...');
       try {
         const result = await syncWithGoogleDrive(activeSession.accessToken);
         onSynced?.(result.snapshot);
@@ -124,7 +124,7 @@ export function GoogleSyncButton({
       if (hasUnsyncedRef.current && !syncingRef.current) {
         executeDriveSync(session);
       }
-    }, 5000);
+    }, 15000);
 
     return () => clearInterval(timer);
   }, [session, executeDriveSync]);

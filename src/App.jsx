@@ -77,6 +77,11 @@ export default function App() {
   const [hasUnsyncedChanges, setHasUnsyncedChanges] = useState(false);
   const [manualSyncSignal, setManualSyncSignal] = useState(0);
 
+  const handleSyncStatusChange = useCallback(({ status, message }) => {
+    setSyncStatus(status);
+    setSyncMessage(message);
+  }, []);
+
   const [completedSegments, setCompletedSegments] = useState(() =>
     Array.isArray(initialProgressEntry?.completedSegments)
       ? initialProgressEntry.completedSegments
@@ -107,6 +112,8 @@ export default function App() {
   const passAwardedRef = useRef(false);
   const stateRef = useRef({ fontSize, rate, chunkMaxChars, voiceName });
   const hasGoogleSessionRef = useRef(false);
+  const isApplyingRemoteRef = useRef(false);
+  const remoteSyncCooldownUntilRef = useRef(0);
 
   useEffect(() => { textRef.current = text; }, [text]);
   useEffect(() => { modeRef.current = mode; }, [mode]);
@@ -179,7 +186,10 @@ export default function App() {
         })
       );
 
-      if (hasGoogleSessionRef.current) {
+      if (
+        hasGoogleSessionRef.current && !isApplyingRemoteRef.current &&
+        Date.now() > remoteSyncCooldownUntilRef.current
+      ) {
         setHasUnsyncedChanges(true);
       }
     } catch {}
@@ -850,6 +860,8 @@ export default function App() {
 
   const handleSyncedSnapshot = useCallback((syncedSnap) => {
     if (!syncedSnap) return;
+    isApplyingRemoteRef.current = true;
+    remoteSyncCooldownUntilRef.current = Date.now() + 800;
     const saved = applySnapshotToLocalStorage(syncedSnap);
 
     if (typeof saved.preferences?.fontSize === 'number') {
@@ -909,6 +921,11 @@ export default function App() {
     setSyncStatus('synced');
     setSyncMessage('Sincronizado');
     setProgressVersion((v) => v + 1);
+    isApplyingRemoteRef.current = false;
+    setTimeout(() => {
+      isApplyingRemoteRef.current = false;
+      setHasUnsyncedChanges(false);
+    }, 0);
   }, []);
 
   return (
@@ -919,10 +936,7 @@ export default function App() {
         onChangeView={handleChangeView}
         onSynced={handleSyncedSnapshot}
         onSessionChange={setGoogleSession}
-        onSyncStatusChange={({ status, message }) => {
-          setSyncStatus(status);
-          setSyncMessage(message);
-        }}
+        onSyncStatusChange={handleSyncStatusChange}
         manualSyncSignal={manualSyncSignal}
         hasUnsyncedChanges={hasUnsyncedChanges}
       />
